@@ -6,6 +6,9 @@ namespace OasisReborn.Core.Objects.Spawn;
 
 public class SpawnedEntity
 {
+
+    /// <summary>The session this entity belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
     private bool _lastCollisionResult;
 
     private long _lastCollisionTick;
@@ -60,7 +63,7 @@ public class SpawnedEntity
     /// <value>
     ///     The record.
     /// </value>
-    public RefObjChar Record => Game.ReferenceManager.GetRefObjChar(Id);
+    public RefObjChar Record => Session.ReferenceManager.GetRefObjChar(Id);
 
     /// <summary>
     ///     Gets the race.
@@ -108,7 +111,7 @@ public class SpawnedEntity
             if (Kernel.TickCount - _lastCollisionTick >= 1000)
             {
                 _lastCollisionTick = Kernel.TickCount;
-                _lastCollisionResult = Game.Player.Position.HasCollisionBetween(Position);
+                _lastCollisionResult = Session.Player.Position.HasCollisionBetween(Position);
             }
 
             return _lastCollisionResult;

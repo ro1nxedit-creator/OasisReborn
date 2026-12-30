@@ -28,7 +28,7 @@ public class SpawnedBionic : SpawnedEntity
     /// <value>
     ///     The distance to player.
     /// </value>
-    public double DistanceToPlayer => Game.Player.Movement.Source.DistanceTo(Movement.Source);
+    public double DistanceToPlayer => Session.Player.Movement.Source.DistanceTo(Movement.Source);
 
     /// <summary>
     ///     Gets a value indicating whether [attacking player].
@@ -116,7 +116,7 @@ public class SpawnedBionic : SpawnedEntity
     /// <returns></returns>
     public bool TrySelect()
     {
-        if (Game.SelectedEntity?.UniqueId == UniqueId)
+        if (Session.SelectedEntity?.UniqueId == UniqueId)
             return true;
 
         Log.Debug(
@@ -140,7 +140,7 @@ public class SpawnedBionic : SpawnedEntity
             0xB045
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
         awaitCallback.AwaitResponse();
 
         return awaitCallback.IsCompleted;
@@ -176,7 +176,7 @@ public class SpawnedBionic : SpawnedEntity
             0xB04B
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
 
         return awaitResult.IsCompleted;
@@ -188,7 +188,7 @@ public class SpawnedBionic : SpawnedEntity
     /// <returns></returns>
     public List<SpawnedBionic> GetAttackers()
     {
-        return !Game.SpawnManager.TryGetEntities<SpawnedBionic>(e => e.TargetId == UniqueId, out var attackers)
+        return !Session.SpawnManager.TryGetEntities<SpawnedBionic>(e => e.TargetId == UniqueId, out var attackers)
             ? null
             : attackers.ToList();
     }

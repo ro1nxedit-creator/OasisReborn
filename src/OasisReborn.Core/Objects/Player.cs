@@ -662,7 +662,7 @@ public class Player : SpawnedBionic
     /// <returns></returns>
     public AmmunitionType GetCurrentAmmunitionType()
     {
-        return Game.Player.Race switch
+        return Session.Player.Race switch
         {
             ObjectCountry.Europe => AmmunitionType.Bolt,
             ObjectCountry.Chinese => AmmunitionType.Arrow,
@@ -678,7 +678,7 @@ public class Player : SpawnedBionic
     /// <returns></returns>
     public bool MoveTo(Position destination, bool sleep = true)
     {
-        var distance = Game.Player.Movement.Source.DistanceTo(destination);
+        var distance = Session.Player.Movement.Source.DistanceTo(destination);
         if (distance > 150)
         {
             Log.Debug($"Player.Move: Target position too far away! Target distance: {Math.Round(distance, 2)}");
@@ -695,7 +695,7 @@ public class Player : SpawnedBionic
         var packet = new Packet(0x7021);
         packet.WriteByte(1);
 
-        if (!Game.Player.IsInDungeon)
+        if (!Session.Player.IsInDungeon)
         {
             destination.Region.Serialize(packet);
             packet.WriteShort(destination.XOffset);
@@ -704,7 +704,7 @@ public class Player : SpawnedBionic
         }
         else
         {
-            Game.Player.Position.Region.Serialize(packet);
+            Session.Player.Position.Region.Serialize(packet);
             packet.WriteInt(destination.XOffset);
             packet.WriteInt(destination.ZOffset);
             packet.WriteInt(destination.YOffset);
@@ -714,14 +714,14 @@ public class Player : SpawnedBionic
             response =>
             {
                 var uniqueId = response.ReadUInt();
-                return uniqueId == Game.Player.UniqueId
+                return uniqueId == Session.Player.UniqueId
                     ? AwaitCallbackResult.Success
                     : AwaitCallbackResult.ConditionFailed;
             },
             0xB021
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
         awaitCallback.AwaitResponse();
 
         if (awaitCallback.IsCompleted)
@@ -730,7 +730,7 @@ public class Player : SpawnedBionic
                 return true;
 
             //Wait to finish the step
-            Thread.Sleep(Convert.ToInt32(distance / Game.Player.ActualSpeed * 10000));
+            Thread.Sleep(Convert.ToInt32(distance / Session.Player.ActualSpeed * 10000));
 
             return true;
         }
@@ -745,7 +745,7 @@ public class Player : SpawnedBionic
             if (State.LifeState == LifeState.Dead)
                 return false;
 
-            if (Game.SelectedEntity is SpawnedNpcNpc)
+            if (Session.SelectedEntity is SpawnedNpcNpc)
                 return false;
 
             var potionItem = Inventory.GetItem(filter);
@@ -896,15 +896,15 @@ public class Player : SpawnedBionic
     {
         if (
             HasActiveVehicle
-            || Game.Player.State.BattleState == BattleState.InBattle
-            || Game.Player.JobTransport != null
+            || Session.Player.State.BattleState == BattleState.InBattle
+            || Session.Player.JobTransport != null
         )
             return false;
 
         var typeIdFilter = new TypeIdFilter(3, 3, 3, 2);
         var vehicleItem = Inventory.GetItem(item =>
             typeIdFilter.EqualsRefItem(item.Record)
-            && item.Record.ReqLevel1 <= Game.Player.Level
+            && item.Record.ReqLevel1 <= Session.Player.Level
             && !item.Record.CodeName.Contains("COS_T")
         );
         if (vehicleItem == null)
@@ -924,7 +924,7 @@ public class Player : SpawnedBionic
 
         var typeIdFilter = new TypeIdFilter(3, 3, 3, 1);
         var slotItem = Inventory.GetItem(item =>
-            typeIdFilter.EqualsRefItem(item.Record) && item.Record.ReqLevel1 <= Game.Player.Level
+            typeIdFilter.EqualsRefItem(item.Record) && item.Record.ReqLevel1 <= Session.Player.Level
         );
         if (slotItem == null)
             return false;
@@ -1054,7 +1054,7 @@ public class Player : SpawnedBionic
         if (petItem.State == InventoryItemState.Summoned || petItem.State == InventoryItemState.Dead)
             return false;
 
-        var usingItem = Game.Player.Inventory.GetItem(p => p.Record.IsFellowHpPotion);
+        var usingItem = Session.Player.Inventory.GetItem(p => p.Record.IsFellowHpPotion);
         if (usingItem == null)
             return false;
 
@@ -1073,7 +1073,7 @@ public class Player : SpawnedBionic
         packet.WriteByte(0x1); //Enter HWAN
 
         var callback = new AwaitCallback(null, 0xB0A7);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
         callback.AwaitResponse(500);
     }
 
@@ -1083,7 +1083,7 @@ public class Player : SpawnedBionic
     /// <param name="abilitySkills">The ability skills</param>
     public bool TryGetAbilitySkills(out List<SkillInfo> abilitySkills)
     {
-        var player = Game.Player;
+        var player = Session.Player;
         abilitySkills = new List<SkillInfo>();
 
         foreach (var item in player.Inventory.GetEquippedPartItems().Union(player.Avatars))
@@ -1091,7 +1091,7 @@ public class Player : SpawnedBionic
             if (item.HasAbility(out var abilityItem))
                 abilitySkills.AddRange(abilityItem.GetLinks().Select(skillId => new SkillInfo(skillId, true)));
 
-            if (Game.ClientType >= GameClientType.Chinese_Old)
+            if (Session.ClientType >= GameClientType.Chinese_Old)
             {
                 if (!item.HasExtraAbility(out var extraAbilityItems))
                     continue;

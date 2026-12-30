@@ -200,18 +200,18 @@ public sealed class SpawnedPlayer : SpawnedBionic
     {
         Scale = packet.ReadByte();
 
-        if (Game.ClientType > GameClientType.Japanese_Old)
+        if (Session.ClientType > GameClientType.Japanese_Old)
             HwanLevel = packet.ReadByte();
 
-        if (Game.ClientType > GameClientType.Thailand)
+        if (Session.ClientType > GameClientType.Thailand)
             PvpCape = (PvpFlag)packet.ReadByte();
 
         AutoInverstExp = (AutoInverstType)packet.ReadByte();
 
-        if (Game.ClientType > GameClientType.Chinese)
+        if (Session.ClientType > GameClientType.Chinese)
             packet.ReadByte(); // Archievement Title
 
-        if (Game.ClientType == GameClientType.Taiwan)
+        if (Session.ClientType == GameClientType.Taiwan)
             packet.ReadUInt();
 
         InventorySize = packet.ReadByte();
@@ -222,18 +222,18 @@ public sealed class SpawnedPlayer : SpawnedBionic
         for (var i = 0; i < itemCount; i++)
         {
             var itemId = packet.ReadUInt();
-            var itemObj = Game.ReferenceManager.GetRefItem(itemId);
+            var itemObj = Session.ReferenceManager.GetRefItem(itemId);
 
             if (itemObj == null)
             {
-                if (Game.ClientType != GameClientType.Global)
+                if (Session.ClientType != GameClientType.Global)
                     packet.ReadByte();
 
                 Log.Debug($"unknown item [{itemId}]");
                 continue;
             }
 
-            if (Game.ClientType == GameClientType.Global)
+            if (Session.ClientType == GameClientType.Global)
             {
                 if (!itemObj.IsEquip)
                     continue;
@@ -253,18 +253,18 @@ public sealed class SpawnedPlayer : SpawnedBionic
         }
 
         Avatars = new Dictionary<RefObjItem, byte>();
-        if (Game.ClientType >= GameClientType.Thailand)
+        if (Session.ClientType >= GameClientType.Thailand)
         {
             AvatarInventorySize = packet.ReadByte();
             itemCount = packet.ReadByte();
 
-            if (Game.ClientType == GameClientType.Global)
+            if (Session.ClientType == GameClientType.Global)
             {
                 for (var i = 0; i < itemCount; i++)
                 {
                     var itemPosition = packet.SeekRead(0, System.IO.SeekOrigin.Current);
                     var itemId = packet.ReadUInt();
-                    var itemObj = Game.ReferenceManager.GetRefItem(itemId);
+                    var itemObj = Session.ReferenceManager.GetRefItem(itemId);
                     if (itemObj == null)
                     {
                         if ((byte)itemId <= 1)
@@ -286,15 +286,15 @@ public sealed class SpawnedPlayer : SpawnedBionic
                 }
             }
             else if (
-                Game.ClientType == GameClientType.Korean
-                || Game.ClientType == GameClientType.Rigid
-                || Game.ClientType == GameClientType.RuSro
+                Session.ClientType == GameClientType.Korean
+                || Session.ClientType == GameClientType.Rigid
+                || Session.ClientType == GameClientType.RuSro
             )
             {
                 for (var i = 0; i < itemCount; i++)
                 {
                     var itemId = packet.ReadUInt();
-                    var itemObj = Game.ReferenceManager.GetRefItem(itemId);
+                    var itemObj = Session.ReferenceManager.GetRefItem(itemId);
                     if (itemObj == null)
                     {
                         packet.ReadByte();
@@ -313,7 +313,7 @@ public sealed class SpawnedPlayer : SpawnedBionic
                 for (var i = 0; i < itemCount; i++)
                 {
                     var itemId = packet.ReadUInt();
-                    var itemObj = Game.ReferenceManager.GetRefItem(itemId);
+                    var itemObj = Session.ReferenceManager.GetRefItem(itemId);
                     if (itemObj == null)
                     {
                         packet.ReadByte();
@@ -330,11 +330,11 @@ public sealed class SpawnedPlayer : SpawnedBionic
         if (hasMask)
         {
             var maskId = packet.ReadUInt();
-            var maskObj = Game.ReferenceManager.GetRefObjCommon(maskId);
+            var maskObj = Session.ReferenceManager.GetRefObjCommon(maskId);
             if (maskObj == null)
             {
                 Log.Debug("Unknown mask item [" + maskId + "]");
-                if (Game.ClientType != GameClientType.Global)
+                if (Session.ClientType != GameClientType.Global)
                     return;
             }
             else if (maskObj.TypeID1 == Record.TypeID1 || maskObj.TypeID2 == Record.TypeID2)
@@ -352,7 +352,7 @@ public sealed class SpawnedPlayer : SpawnedBionic
         Name = packet.ReadString();
         Job = (JobType)packet.ReadByte();
 
-        if (Game.ClientType >= GameClientType.Vietnam274 && WearsJobSuite)
+        if (Session.ClientType >= GameClientType.Vietnam274 && WearsJobSuite)
             if (WearsJobSuite)
             {
                 packet.ReadByte(); // JobRank
@@ -360,7 +360,7 @@ public sealed class SpawnedPlayer : SpawnedBionic
                 packet.ReadByte(); // ??
             }
 
-        if (Game.ClientType < GameClientType.Vietnam274)
+        if (Session.ClientType < GameClientType.Vietnam274)
         {
             JobLevel = packet.ReadByte();
             PvpState = (PvpState)packet.ReadByte();
@@ -375,7 +375,7 @@ public sealed class SpawnedPlayer : SpawnedBionic
         ScrollMode = (ScrollMode)packet.ReadByte();
         InteractMode = (InteractMode)packet.ReadByte();
 
-        if (Game.ClientType < GameClientType.Vietnam274)
+        if (Session.ClientType < GameClientType.Vietnam274)
             packet.ReadByte(); //unkByte4
 
         var guildName = packet.ReadString();
@@ -391,12 +391,12 @@ public sealed class SpawnedPlayer : SpawnedBionic
             Guild = new SpawnedPlayerGuild { Name = guildName };
         }
 
-        if (Game.ClientType >= GameClientType.Chinese && InteractMode == InteractMode.P2N_TALK2)
+        if (Session.ClientType >= GameClientType.Chinese && InteractMode == InteractMode.P2N_TALK2)
             Stall = SpawnedPlayerStall.FromPacket(packet);
-        else if (Game.ClientType < GameClientType.Chinese && InteractMode == InteractMode.P2N_TALK)
+        else if (Session.ClientType < GameClientType.Chinese && InteractMode == InteractMode.P2N_TALK)
             Stall = SpawnedPlayerStall.FromPacket(packet);
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (Session.ClientType >= GameClientType.Chinese)
         {
             packet.ReadByte();
 
@@ -411,7 +411,7 @@ public sealed class SpawnedPlayer : SpawnedBionic
             packet.ReadUInt();
 
             PKFlag = packet.ReadByte();
-            if (Game.ClientType != GameClientType.Rigid)
+            if (Session.ClientType != GameClientType.Rigid)
                 packet.ReadByte();
         }
         else

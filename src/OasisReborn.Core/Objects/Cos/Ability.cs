@@ -27,7 +27,7 @@ public class Ability : Cos
     {
         var packet = new Packet(0x7116);
         packet.WriteInt(UniqueId);
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
 
         return true;
     }
@@ -38,10 +38,10 @@ public class Ability : Cos
     /// <param name="slot">The slot.</param>
     public byte MoveItemToPlayer(byte slot)
     {
-        if (Game.Player.Inventory.Full)
+        if (Session.Player.Inventory.Full)
             return 0xFF;
 
-        var destinationSlot = Game.Player.Inventory.GetFreeSlot();
+        var destinationSlot = Session.Player.Inventory.GetFreeSlot();
 
         var packet = new Packet(0x7034);
         packet.WriteByte(0x1A);
@@ -50,7 +50,7 @@ public class Ability : Cos
         packet.WriteByte(destinationSlot);
 
         var callback = new AwaitCallback(null, 0xB034);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
         callback.AwaitResponse();
 
         if (callback.IsCompleted)

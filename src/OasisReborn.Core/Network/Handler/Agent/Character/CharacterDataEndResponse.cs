@@ -41,6 +41,7 @@ internal class CharacterDataEndResponse : IPacketHandler
         var modelId = packet.ReadUInt();
 
         var character = new Player(modelId);
+        character.Session = session;
         character.Scale = packet.ReadByte();
         character.Level = packet.ReadByte();
         character.MaxLevel = packet.ReadByte();

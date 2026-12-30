@@ -1,4 +1,5 @@
 using OasisReborn.Core;
+using OasisReborn.Core.Objects.Spawn;
 using OasisReborn.Core.Sessions;
 using Xunit;
 
@@ -108,5 +109,14 @@ public class SessionTests
         Assert.Same(session, session.AlchemyManager.Session);
         Assert.Same(session, session.PickupManager.Session);
         Assert.Same(session, session.CommandManager.Session);
+    }
+
+    [Fact]
+    public void Spawned_entities_carry_their_session()
+    {
+        var session = SessionManager.Create("Entities");
+        var entity = new SpawnedEntity { Session = session };
+
+        Assert.Same(session, entity.Session);
     }
 }

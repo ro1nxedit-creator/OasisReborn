@@ -60,7 +60,7 @@ public class SpawnedItem : SpawnedEntity
     /// <value>
     ///     The record.
     /// </value>
-    public new RefObjItem Record => Game.ReferenceManager.GetRefItem(Id);
+    public new RefObjItem Record => Session.ReferenceManager.GetRefItem(Id);
 
     /// <summary>
     ///     Froms the packet.
@@ -101,7 +101,7 @@ public class SpawnedItem : SpawnedEntity
         if (IsBehindObstacle)
             return false;
 
-        if (Game.Player.InAction)
+        if (Session.Player.InAction)
             return false;
 
         var packet = new Packet(0x7074);
@@ -126,7 +126,7 @@ public class SpawnedItem : SpawnedEntity
         );
 
         Log.Status("Picking up...");
-        Game.Packets.SendPacket(packet, PacketDestination.Server, asyncResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, asyncResult);
         asyncResult.AwaitResponse(500);
         Log.StatusLang("Ready");
 

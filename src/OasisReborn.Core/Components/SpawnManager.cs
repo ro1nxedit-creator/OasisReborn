@@ -209,7 +209,9 @@ public class SpawnManager
 
             if (refObjId == uint.MaxValue)
             {
-                _entities.Add(SpawnedSpellArea.FromPacket(packet));
+                var spellArea = SpawnedSpellArea.FromPacket(packet);
+                spellArea.Session = Session;
+                _entities.Add(spellArea);
                 return;
             }
 
@@ -239,6 +241,7 @@ public class SpawnManager
                         case 1:
                             {
                                 var spawnedPlayer = new SpawnedPlayer(refObjId);
+                                spawnedPlayer.Session = Session;
                                 spawnedPlayer.Deserialize(packet);
 
                                 _entities.Add(spawnedPlayer);
@@ -253,6 +256,7 @@ public class SpawnManager
                                 case 1:
                                     {
                                         var spawnedMonster = new SpawnedMonster(refObjId);
+                                        spawnedMonster.Session = Session;
                                         spawnedMonster.Deserialize(packet);
 
                                         _entities.Add(spawnedMonster);
@@ -263,6 +267,7 @@ public class SpawnManager
                                 case 3:
                                     {
                                         var spawnedCos = new SpawnedCos(refObjId);
+                                        spawnedCos.Session = Session;
                                         spawnedCos.Deserialize(packet);
                                         _entities.Add(spawnedCos);
                                         EventManager.FireEvent("OnSpawnCos", spawnedCos);
@@ -272,6 +277,7 @@ public class SpawnManager
                                 case 5:
                                     {
                                         var spawnedFortressStructure = new SpawnedFortressStructure(refObjId);
+                                        spawnedFortressStructure.Session = Session;
                                         spawnedFortressStructure.Deserialize(packet);
                                         _entities.Add(spawnedFortressStructure);
 
@@ -282,6 +288,7 @@ public class SpawnManager
                                 default:
                                     {
                                         var spawnedNpc = new SpawnedNpcNpc(refObjId);
+                                        spawnedNpc.Session = Session;
                                         spawnedNpc.ParseBionicDetails(packet);
                                         spawnedNpc.Deserialize(packet);
                                         _entities.Add(spawnedNpc);
@@ -297,6 +304,7 @@ public class SpawnManager
 
                 case 3:
                     var spawnedItem = SpawnedItem.FromPacket(packet, refObjId);
+                    spawnedItem.Session = Session;
                     _entities.Add(spawnedItem);
 
                     EventManager.FireEvent("OnSpawnItem", spawnedItem);
@@ -304,6 +312,7 @@ public class SpawnManager
 
                 case 4:
                     var spawnedPortal = SpawnedPortal.FromPacket(packet, refObjId);
+                    spawnedPortal.Session = Session;
                     _entities.Add(spawnedPortal);
                     EventManager.FireEvent("OnSpawnPortal", spawnedPortal);
                     break;

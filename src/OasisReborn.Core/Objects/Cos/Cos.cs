@@ -81,7 +81,7 @@ public class Cos : SpawnedEntity
     /// <value>
     ///     The maximum experience.
     /// </value>
-    public virtual long MaxExperience => Game.ReferenceManager.GetRefLevel(Level).Exp_C;
+    public virtual long MaxExperience => Session.ReferenceManager.GetRefLevel(Level).Exp_C;
 
     /// <summary>
     ///     Gets or sets the bad effect.
@@ -105,7 +105,7 @@ public class Cos : SpawnedEntity
     /// <value>
     ///     The bionic.
     /// </value>
-    public SpawnedBionic Bionic => Game.SpawnManager.GetEntity<SpawnedBionic>(UniqueId);
+    public SpawnedBionic Bionic => Session.SpawnManager.GetEntity<SpawnedBionic>(UniqueId);
 
     /// <summary>
     ///     Uses the health potion.
@@ -113,7 +113,7 @@ public class Cos : SpawnedEntity
     /// <returns></returns>
     public virtual bool UseHealthPotion()
     {
-        var usingItem = Game.Player.Inventory.GetItem(p => p.Record.IsCosHpPotion);
+        var usingItem = Session.Player.Inventory.GetItem(p => p.Record.IsCosHpPotion);
         if (usingItem == null)
             return false;
 
@@ -129,7 +129,7 @@ public class Cos : SpawnedEntity
     public virtual bool UseBadStatusPotion()
     {
         var typeIdFilter = new TypeIdFilter(3, 3, 2, 7);
-        var item = Game.Player.Inventory.GetItem(typeIdFilter);
+        var item = Session.Player.Inventory.GetItem(typeIdFilter);
         if (item == null)
             return false;
 
@@ -143,7 +143,7 @@ public class Cos : SpawnedEntity
         var packet = new Packet(0x70CB);
         packet.WriteByte(1);
         packet.WriteInt(UniqueId);
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
 
         return true;
     }
@@ -164,7 +164,7 @@ public class Cos : SpawnedEntity
             0xB0CB
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
         awaitCallback.AwaitResponse();
 
         return true;
@@ -183,7 +183,7 @@ public class Cos : SpawnedEntity
             0xB0C6
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
         awaitCallback.AwaitResponse();
 
         return awaitCallback.IsCompleted;
@@ -244,7 +244,7 @@ public class Cos : SpawnedEntity
         var callbackItemGrabbed = new AwaitCallback(predicate, 0xB034);
         var callbackItemStolen = new AwaitCallback(predicate, 0xB0C5);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callbackItemGrabbed, callbackItemStolen);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callbackItemGrabbed, callbackItemStolen);
 
         using var cts = new CancellationTokenSource();
 
@@ -289,20 +289,20 @@ public class Cos : SpawnedEntity
             0xB021
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
         awaitCallback.AwaitResponse();
-        var distance = Game.Player.Movement.Source.DistanceTo(destination);
+        var distance = Session.Player.Movement.Source.DistanceTo(destination);
         //Wait to finish the step
         if (sleep)
         {
-            var vehicle = Game.Player.Vehicle;
-            if (vehicle != null && Game.SpawnManager.TryGetEntity<SpawnedCos>(vehicle.UniqueId, out SpawnedCos spawnedCos))
+            var vehicle = Session.Player.Vehicle;
+            if (vehicle != null && Session.SpawnManager.TryGetEntity<SpawnedCos>(vehicle.UniqueId, out SpawnedCos spawnedCos))
             {
                 Thread.Sleep(Convert.ToInt32(distance / spawnedCos.ActualSpeed * 10000));
             }
             else
             {
-                Thread.Sleep(Convert.ToInt32(distance / Game.Player.ActualSpeed * 10000));
+                Thread.Sleep(Convert.ToInt32(distance / Session.Player.ActualSpeed * 10000));
             }
         }
     }
@@ -316,10 +316,10 @@ public class Cos : SpawnedEntity
         var packet = new Packet(0x70C5);
         packet.WriteUInt(UniqueId);
         packet.WriteByte(CosCommand.Cast);
-        packet.WriteUInt(Game.ReferenceManager.GetRefSkill(codeName).ID);
-        packet.WriteUInt(Game.Player.UniqueId);
+        packet.WriteUInt(Session.ReferenceManager.GetRefSkill(codeName).ID);
+        packet.WriteUInt(Session.Player.UniqueId);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -330,7 +330,7 @@ public class Cos : SpawnedEntity
     /// <param name="amount">The amount.</param>
     public bool PurchaseItemFromNpc(int tab, int slot, ushort amount)
     {
-        var npc = Game.SelectedEntity;
+        var npc = Session.SelectedEntity;
         if (npc == null)
         {
             Log.Debug("Cannot buy items for cos, because no shop is selected!");
@@ -349,7 +349,7 @@ public class Cos : SpawnedEntity
             packet => packet.ReadByte() == 1 ? AwaitCallbackResult.Success : AwaitCallbackResult.Fail,
             0xB034
         );
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
 
         awaitResult.AwaitResponse();
 
@@ -366,7 +366,7 @@ public class Cos : SpawnedEntity
         if (item == null)
             return false;
 
-        var entity = Game.SelectedEntity;
+        var entity = Session.SelectedEntity;
         if (entity == null)
             return false;
 
@@ -384,7 +384,7 @@ public class Cos : SpawnedEntity
             },
             0xB034
         );
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
 
         Log.Debug("Sold item (pet): " + item.Record.GetRealName());

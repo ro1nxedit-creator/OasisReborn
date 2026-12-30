@@ -14,7 +14,7 @@ public class Transport : Cos
         packet.WriteByte(0);
         packet.WriteUInt(UniqueId);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
 
         return base.Dismount();
     }

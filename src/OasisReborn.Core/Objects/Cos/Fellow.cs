@@ -109,7 +109,7 @@ public class Fellow : Cos
     /// <value>
     ///     The maximum experience.
     /// </value>
-    public override long MaxExperience => Game.ReferenceManager.GetRefLevel(Level).Exp_C_Pet2;
+    public override long MaxExperience => Session.ReferenceManager.GetRefLevel(Level).Exp_C_Pet2;
 
     /// <summary>
     ///     Gets the maximum stored sp.
@@ -117,11 +117,11 @@ public class Fellow : Cos
     /// <value>
     ///     The maximum stored sp.
     /// </value>
-    public int MaxStoredSp => Game.ReferenceManager.GetRefLevel(Level).StoredSp_Pet2;
+    public int MaxStoredSp => Session.ReferenceManager.GetRefLevel(Level).StoredSp_Pet2;
 
     public override bool UseHealthPotion()
     {
-        var usingItem = Game.Player.Inventory.GetItem(p => p.Record.IsFellowHpPotion);
+        var usingItem = Session.Player.Inventory.GetItem(p => p.Record.IsFellowHpPotion);
         if (usingItem == null)
             return false;
 
@@ -136,7 +136,7 @@ public class Fellow : Cos
     /// <returns></returns>
     public bool UseSatietyPotion()
     {
-        var item = Game.Player.Inventory.GetItem(p =>
+        var item = Session.Player.Inventory.GetItem(p =>
             p.Record.IsPet2SatietyPotion
             && (
                 p.Record.ReqLevelType1 == ObjectReqLevelType.None

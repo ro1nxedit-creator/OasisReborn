@@ -63,7 +63,7 @@ public class Growth : Cos
     /// <returns></returns>
     public bool UseHungerPotion()
     {
-        var item = Game.Player.Inventory.GetItem(p => p.Record.IsHgpPotion);
+        var item = Session.Player.Inventory.GetItem(p => p.Record.IsHgpPotion);
         if (item == null)
             return false;
 
@@ -76,7 +76,7 @@ public class Growth : Cos
     {
         var packet = new Packet(0x7116);
         packet.WriteInt(UniqueId);
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
 
         return true;
     }
