@@ -8,6 +8,9 @@ namespace OasisReborn.Core.Components;
 
 public class CommandManager
 {
+    /// <summary>The session that owns this manager.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     private List<ICommandExecutor> _commands;
 
     /// <summary>

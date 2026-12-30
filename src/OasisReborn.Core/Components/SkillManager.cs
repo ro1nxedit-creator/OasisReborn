@@ -14,6 +14,9 @@ namespace OasisReborn.Core.Components;
 
 public class SkillManager
 {
+
+    /// <summary>The session that owns this manager.</summary>
+    public Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Get the skill using index
     /// </summary>
@@ -94,7 +97,7 @@ public class SkillManager
 
     private void OnLoadGamedData()
     {
-        _baseSkills = Game.ReferenceManager.GetBaseSkills();
+        _baseSkills = Session.ReferenceManager.GetBaseSkills();
     }
 
     /// <summary>
@@ -125,7 +128,7 @@ public class SkillManager
     /// <returns></returns>
     public SkillInfo GetNextSkill()
     {
-        var entity = Game.SelectedEntity;
+        var entity = Session.SelectedEntity;
         if (entity == null)
             return null;
 
@@ -135,7 +138,7 @@ public class SkillManager
             if (Skills[monster.Rarity].Count > 0)
                 rarity = monster.Rarity;
 
-        var distance = Game.Player.Movement.Source.DistanceTo(entity.Movement.Source);
+        var distance = Session.Player.Movement.Source.DistanceTo(entity.Movement.Source);
 
         var minDifference = int.MaxValue;
         //var weaponRange = 0;
@@ -173,7 +176,7 @@ public class SkillManager
         }
         else
         {
-            /*var weapon = Game.Player.Inventory.GetItemAt(6);
+            /*var weapon = Session.Player.Inventory.GetItemAt(6);
             if (weapon != null)
                 weaponRange = weapon.Record.Range / 10;
             */
@@ -211,7 +214,7 @@ public class SkillManager
         InventoryItem requiredItem = null;
         TypeIdFilter filter = null;
 
-        var currentWeapon = Game.Player.Inventory.GetItemAt(6);
+        var currentWeapon = Session.Player.Inventory.GetItemAt(6);
         if (skill.ReqCast_Weapon1 == WeaponType.Any)
         {
             var list = new List<TypeIdFilter>(8);
@@ -250,7 +253,7 @@ public class SkillManager
             );
         }
 
-        requiredItem = Game.Player.Inventory.GetItemBest(filter);
+        requiredItem = Session.Player.Inventory.GetItemBest(filter);
         if (requiredItem == null)
             return false;
 
@@ -263,8 +266,8 @@ public class SkillManager
         if (movingSlot == 6 && requiredItem.Record.TwoHanded == 0)
         {
             // find and equip the shield item automatically
-            filter = new TypeIdFilter(3, 1, 4, (byte)(Game.Player.Race == ObjectCountry.Chinese ? 1 : 2));
-            var shieldItem = Game.Player.Inventory.GetItemBest(filter);
+            filter = new TypeIdFilter(3, 1, 4, (byte)(Session.Player.Race == ObjectCountry.Chinese ? 1 : 2));
+            var shieldItem = Session.Player.Inventory.GetItemBest(filter);
             if (shieldItem != null && shieldItem.Slot != 7)
                 shieldItem.Equip(7);
         }
@@ -274,10 +277,10 @@ public class SkillManager
 
     public bool CastSkill(SkillInfo skill, uint targetId = 0)
     {
-        if (!Game.Player.Skills.HasSkill(skill.Id))
+        if (!Session.Player.Skills.HasSkill(skill.Id))
             return false;
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
+        if (!Session.SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
             return false;
 
         if (entity.State.LifeState == LifeState.Dead)
@@ -293,7 +296,7 @@ public class SkillManager
         packet.WriteByte(ActionTarget.Entity);
 
         // unknown byte
-        if (Game.ClientType < GameClientType.Thailand)
+        if (Session.ClientType < GameClientType.Thailand)
             packet.WriteByte(1);
 
         packet.WriteUInt(targetId);
@@ -302,7 +305,7 @@ public class SkillManager
             $"Skill Attacking to: {targetId} State: {entity.State.LifeState} Health: {entity.Health} HasHealth: {entity.HasHealth} Dst: {Math.Round(entity.DistanceToPlayer, 1)}"
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
 
         return true;
     }
@@ -315,22 +318,22 @@ public class SkillManager
     /// <returns> <c>true</c> if this successfully used the selected skill; otherwise, <c>false</c>.</returns>
     public bool CastSkillOld(SkillInfo skill, uint targetId = 0)
     {
-        if (!Game.Player.Skills.HasSkill(skill.Id))
+        if (!Session.Player.Skills.HasSkill(skill.Id))
             return false;
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
+        if (!Session.SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
             return false;
 
         if (entity.State.LifeState == LifeState.Dead)
             return false;
 
-        var weapon = Game.Player.Inventory.GetItemAt(6);
+        var weapon = Session.Player.Inventory.GetItemAt(6);
 
         if (!CheckSkillRequired(skill.Record))
             return false;
 
         var distance = entity.DistanceToPlayer;
-        var speed = Game.Player.ActualSpeed;
+        var speed = Session.Player.ActualSpeed;
         var movingSleep = 0d;
 
         // tel3 warrior sprint teleport
@@ -383,7 +386,7 @@ public class SkillManager
             duration += altSkill.Action_CastingTime + altSkill.Action_ActionDuration + altSkill.Action_PreparingTime;
 
             if (altSkill.Basic_ChainCode != 0)
-                altSkill = Game.ReferenceManager.GetRefSkill(altSkill.Basic_ChainCode);
+                altSkill = Session.ReferenceManager.GetRefSkill(altSkill.Basic_ChainCode);
             else
                 break;
         }
@@ -395,7 +398,7 @@ public class SkillManager
             $"Skill Attacking to: {targetId} State: {entity.State.LifeState} Health: {entity.Health} HasHealth: {entity.HasHealth} Dst: {Math.Round(entity.DistanceToPlayer, 1)}"
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
         Thread.Sleep(duration);
 
         if (skill.Record.Basic_Activity != 1)
@@ -417,7 +420,7 @@ public class SkillManager
             return;
 
         /*
-        if (!Game.Player.Skills.HasSkill(skill.Id))
+        if (!Session.Player.Skills.HasSkill(skill.Id))
             return;
         */
         if (!CheckSkillRequired(skill.Record))
@@ -433,7 +436,7 @@ public class SkillManager
         if (skill.Record.TargetGroup_Self || skill.Record.TargetGroup_Party)
         {
             packet.WriteByte(ActionTarget.Entity);
-            packet.WriteUInt(target == 0 ? Game.Player.UniqueId : target);
+            packet.WriteUInt(target == 0 ? Session.Player.UniqueId : target);
         }
         else
         {
@@ -476,14 +479,14 @@ public class SkillManager
 
         if (!awaitBuffResponse)
         {
-            Game.Packets.SendPacket(packet, PacketDestination.Server);
+            Session.Packets.SendPacket(packet, PacketDestination.Server);
             return;
         }
 
         if (skill.Record.Basic_Activity != 1)
-            Game.Packets.SendPacket(packet, PacketDestination.Server, castCallback, actionStateCallback);
+            Session.Packets.SendPacket(packet, PacketDestination.Server, castCallback, actionStateCallback);
         else
-            Game.Packets.SendPacket(packet, PacketDestination.Server, castCallback);
+            Session.Packets.SendPacket(packet, PacketDestination.Server, castCallback);
 
         var timeout =
             skill.Record.Action_CastingTime
@@ -546,7 +549,7 @@ public class SkillManager
             0xB074
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
 
         if (skill.Record.Basic_Activity != 1)
             callback.AwaitResponse(1000);
@@ -560,7 +563,7 @@ public class SkillManager
     /// <returns></returns>
     public bool CastAutoAttack()
     {
-        var entity = Game.SelectedEntity;
+        var entity = Session.SelectedEntity;
         if (entity == null)
             return false;
 
@@ -573,7 +576,7 @@ public class SkillManager
         packet.WriteByte(ActionTarget.Entity);
 
         // unknown byte
-        if (Game.ClientType < GameClientType.Thailand)
+        if (Session.ClientType < GameClientType.Thailand)
             packet.WriteByte(1);
 
         packet.WriteUInt(entity.UniqueId);
@@ -582,7 +585,7 @@ public class SkillManager
             $"Normal Attacking to: {entity.UniqueId} State: {entity.State.LifeState} Health: {entity.Health} HasHealth: {entity.HasHealth} Dst: {Math.Round(entity.DistanceToPlayer, 1)}"
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
 
         return true;
     }
@@ -594,7 +597,7 @@ public class SkillManager
     /// <param name="position">The position.</param>
     public void CastSkillAt(uint skillId, Position position)
     {
-        if (!Game.Player.Skills.HasSkill(skillId))
+        if (!Session.Player.Skills.HasSkill(skillId))
             return;
 
         var packet = new Packet(0x7074);
@@ -607,7 +610,7 @@ public class SkillManager
         packet.WriteFloat(position.ZOffset);
         packet.WriteFloat(position.YOffset);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -616,7 +619,7 @@ public class SkillManager
     /// <param name="skillId">The skill identifier.</param>
     public void CancelBuff(uint skillId)
     {
-        if (!Game.Player.Skills.HasSkill(skillId))
+        if (!Session.Player.Skills.HasSkill(skillId))
             return;
 
         var packet = new Packet(0x7074);
@@ -625,7 +628,7 @@ public class SkillManager
         packet.WriteUInt(skillId);
         packet.WriteByte(ActionTarget.None);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -636,7 +639,7 @@ public class SkillManager
     {
         if (timeout <= 0)
         {
-            Game.Packets.SendPacket(CreateCancelActionPacket(), PacketDestination.Server);
+            Session.Packets.SendPacket(CreateCancelActionPacket(), PacketDestination.Server);
             return true;
         }
 
@@ -657,7 +660,7 @@ public class SkillManager
             0xB074
         );
 
-        Game.Packets.SendPacket(CreateCancelActionPacket(), PacketDestination.Server, callback);
+        Session.Packets.SendPacket(CreateCancelActionPacket(), PacketDestination.Server, callback);
         callback.AwaitResponse(timeout);
 
         return callback.IsCompleted;

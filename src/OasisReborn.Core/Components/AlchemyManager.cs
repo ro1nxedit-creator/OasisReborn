@@ -16,6 +16,9 @@ namespace OasisReborn.Core.Components;
 /// </summary>
 public class AlchemyManager
 {
+
+    /// <summary>The session that owns this manager.</summary>
+    public Sessions.BotSession Session { get; internal set; }
     #region Members
 
     private System.Timers.Timer _fusingTimer;
@@ -63,9 +66,9 @@ public class AlchemyManager
     /// <param name="powder">The powder.</param>
     public bool TryFuseElixir(InventoryItem item, InventoryItem elixir, InventoryItem? powder)
     {
-        var itemInInventory = Game.Player.Inventory.GetItemAt(item.Slot);
-        var elixirInInventory = Game.Player.Inventory.GetItemAt(elixir.Slot);
-        var powderInInventory = Game.Player.Inventory.GetItemAt(powder.Slot);
+        var itemInInventory = Session.Player.Inventory.GetItemAt(item.Slot);
+        var elixirInInventory = Session.Player.Inventory.GetItemAt(elixir.Slot);
+        var powderInInventory = Session.Player.Inventory.GetItemAt(powder.Slot);
         var isProofItem =
             powderInInventory != null ? new TypeIdFilter(3, 3, 10, 8).EqualsRefItem(powderInInventory!.Record) : false;
         var alchemyType = isProofItem ? AlchemyType.EnhancerElixir : AlchemyType.Elixir;
@@ -113,8 +116,8 @@ public class AlchemyManager
     /// <param name="magicStone">The elixir.</param>
     public bool TryFuseMagicStone(InventoryItem item, InventoryItem magicStone)
     {
-        var itemInInventory = Game.Player.Inventory.GetItemAt(item.Slot);
-        var stoneInInventory = Game.Player.Inventory.GetItemAt(magicStone.Slot);
+        var itemInInventory = Session.Player.Inventory.GetItemAt(item.Slot);
+        var stoneInInventory = Session.Player.Inventory.GetItemAt(magicStone.Slot);
 
         if (itemInInventory?.ItemId != item.ItemId || stoneInInventory?.ItemId != magicStone.ItemId)
         {
@@ -154,8 +157,8 @@ public class AlchemyManager
     /// <param name="attributeStone">The attribute stone.</param>
     public bool TryFuseAttributeStone(InventoryItem item, InventoryItem attributeStone)
     {
-        var itemInInventory = Game.Player.Inventory.GetItemAt(item.Slot);
-        var stoneInInventory = Game.Player.Inventory.GetItemAt(attributeStone.Slot);
+        var itemInInventory = Session.Player.Inventory.GetItemAt(item.Slot);
+        var stoneInInventory = Session.Player.Inventory.GetItemAt(attributeStone.Slot);
 
         if (itemInInventory?.ItemId != item.ItemId || stoneInInventory?.ItemId != attributeStone.ItemId)
         {

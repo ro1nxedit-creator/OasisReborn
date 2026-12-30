@@ -11,6 +11,9 @@ namespace OasisReborn.Core.Components;
 
 public class ScriptManager
 {
+
+    /// <summary>The session that owns this manager.</summary>
+    public Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Gets the initial directory
     /// </summary>
@@ -295,7 +298,7 @@ public class ScriptManager
     /// <returns></returns>
     private int FindNearestMoveCommandLine()
     {
-        var playerPos = Game.Player.Movement.Source;
+        var playerPos = Session.Player.Movement.Source;
 
         var line = -1;
         var moveCommands = new Dictionary<int, Position>();

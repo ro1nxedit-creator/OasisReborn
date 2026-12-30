@@ -11,6 +11,9 @@ namespace OasisReborn.Core.Components;
 
 public class PickupManager
 {
+
+    /// <summary>The session that owns this manager.</summary>
+    public Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Gets or sets a value indicating whether this <see cref="PickupManager" /> is running.
     /// </summary>
@@ -113,9 +116,9 @@ public class PickupManager
         RunningPlayerPickup = true;
         try
         {
-            var flag = UseAbilityPet && Game.Player.HasActiveAbilityPet;
+            var flag = UseAbilityPet && Session.Player.HasActiveAbilityPet;
             if (
-                !Game.SpawnManager.TryGetEntities<SpawnedItem>(
+                !Session.SpawnManager.TryGetEntities<SpawnedItem>(
                     i => Condition(i, centerPosition, radius, flag, flag),
                     out var entities
                 )
@@ -134,14 +137,14 @@ public class PickupManager
                 if (!RunningPlayerPickup)
                     return;
 
-                while (Game.Player.InAction)
+                while (Session.Player.InAction)
                     Thread.Sleep(50);
 
-                if (item.Record.IsSpecialtyGoodBox && Game.Player.Job2SpecialtyBag.Full)
+                if (item.Record.IsSpecialtyGoodBox && Session.Player.Job2SpecialtyBag.Full)
                     continue;
 
                 //Make sure the player is at the item's location
-                //Game.Player.MoveTo(item.Movement.Source);
+                //Session.Player.MoveTo(item.Movement.Source);
                 item.Pickup();
             }
         }
@@ -165,7 +168,7 @@ public class PickupManager
         try
         {
             if (
-                !Game.SpawnManager.TryGetEntities<SpawnedItem>(
+                !Session.SpawnManager.TryGetEntities<SpawnedItem>(
                     i => Condition(i, centerPosition, radius, true),
                     out var entities
                 )
@@ -176,16 +179,16 @@ public class PickupManager
             }
 
             foreach (
-                var item in entities.OrderBy(item => item.Movement.Source.DistanceTo(Game.Player.AbilityPet.Position))
+                var item in entities.OrderBy(item => item.Movement.Source.DistanceTo(Session.Player.AbilityPet.Position))
             )
             {
                 if (!RunningAbilityPetPickup)
                     return;
 
-                if (item.Record.IsSpecialtyGoodBox && Game.Player.Job2SpecialtyBag.Full)
+                if (item.Record.IsSpecialtyGoodBox && Session.Player.Job2SpecialtyBag.Full)
                     continue;
 
-                await Game.Player.AbilityPet.PickupAsync(item.UniqueId);
+                await Session.Player.AbilityPet.PickupAsync(item.UniqueId);
                 await Task.Yield();
             }
         }
@@ -207,7 +210,7 @@ public class PickupManager
         bool pickOnlyChar = false
     )
     {
-        var playerJid = Game.Player.JID;
+        var playerJid = Session.Player.JID;
 
         if (JustPickMyItems && e.OwnerJID != playerJid)
             return false;
@@ -220,7 +223,7 @@ public class PickupManager
         if (applyPickOnlyChar && e.IsBehindObstacle)
             return false;
 
-        bool isItemAutoShareParty = Game.Party.IsInParty && Game.Party.Settings.GetPartyType() is 2 or 3 or 6 or 7;
+        bool isItemAutoShareParty = Session.Party.IsInParty && Session.Party.Settings.GetPartyType() is 2 or 3 or 6 or 7;
 
         if (isItemAutoShareParty && PickupGold && e.Record.IsGold)
         {
@@ -233,7 +236,7 @@ public class PickupManager
             if (!isItemAutoShareParty)
                 return false;
 
-            if (e.Record.IsQuest && Game.Party.Members.Any(m => m.MemberId == e.OwnerJID))
+            if (e.Record.IsQuest && Session.Party.Members.Any(m => m.MemberId == e.OwnerJID))
                 return false;
         }
 

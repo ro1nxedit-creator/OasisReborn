@@ -94,4 +94,19 @@ public class SessionTests
 
         Assert.NotSame(first.CommandManager, second.CommandManager);
     }
+
+    [Fact]
+    public void Session_gives_each_manager_its_session()
+    {
+        var session = new BotSession();
+
+        Assert.Same(session, session.Packets.Session);
+        Assert.Same(session, session.SpawnManager.Session);
+        Assert.Same(session, session.SkillManager.Session);
+        Assert.Same(session, session.ShoppingManager.Session);
+        Assert.Same(session, session.ScriptManager.Session);
+        Assert.Same(session, session.AlchemyManager.Session);
+        Assert.Same(session, session.PickupManager.Session);
+        Assert.Same(session, session.CommandManager.Session);
+    }
 }

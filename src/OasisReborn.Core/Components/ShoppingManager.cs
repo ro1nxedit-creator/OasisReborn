@@ -16,6 +16,9 @@ namespace OasisReborn.Core.Components;
 
 public class ShoppingManager
 {
+
+    /// <summary>The session that owns this manager.</summary>
+    public Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Gets or sets the shopping list.
     /// </summary>
@@ -125,24 +128,24 @@ public class ShoppingManager
         Log.Status("Selling items");
 
         //Prevent modification during the for-each loop
-        var tempItemSellList = Game.Player.Inventory.GetNormalPartItems(item =>
+        var tempItemSellList = Session.Player.Inventory.GetNormalPartItems(item =>
             SellFilter.Any(p => p == item.Record.CodeName)
         );
 
         foreach (var item in tempItemSellList)
             SellItem(item);
 
-        if (Game.Player.HasActiveAbilityPet && SellPetItems)
+        if (Session.Player.HasActiveAbilityPet && SellPetItems)
         {
-            tempItemSellList = Game.Player.AbilityPet.Inventory.GetItems(item =>
+            tempItemSellList = Session.Player.AbilityPet.Inventory.GetItems(item =>
                 SellFilter.Any(p => p == item.Record.CodeName)
             );
 
             foreach (var item in tempItemSellList)
             {
-                var playerSlot = Game.Player.AbilityPet.MoveItemToPlayer(item.Slot);
+                var playerSlot = Session.Player.AbilityPet.MoveItemToPlayer(item.Slot);
                 if (playerSlot != 0xFF)
-                    SellItem(Game.Player.Inventory.GetItemAt(playerSlot));
+                    SellItem(Session.Player.Inventory.GetItemAt(playerSlot));
             }
         }
 
@@ -176,7 +179,7 @@ public class ShoppingManager
 
             var refPackageItem = ReferenceManager.GetRefPackageItem(item.Key.RefPackageItemCodeName);
 
-            var holdingAmount = Game.Player.Inventory.GetSumAmount(refPackageItem.RefItemCodeName);
+            var holdingAmount = Session.Player.Inventory.GetSumAmount(refPackageItem.RefItemCodeName);
             var totalAmountToBuy = item.Value - holdingAmount;
 
             var refItem = ReferenceManager.GetRefItem(refPackageItem.RefItemCodeName);
@@ -185,7 +188,7 @@ public class ShoppingManager
 
             Log.Status("Buying items");
 
-            while (totalAmountToBuy > 0 && !Game.Player.Inventory.Full)
+            while (totalAmountToBuy > 0 && !Session.Player.Inventory.Full)
             {
                 var amountStep = totalAmountToBuy;
                 if (totalAmountToBuy >= refItem.MaxStack)
@@ -201,7 +204,7 @@ public class ShoppingManager
             {
                 IList<InventoryItem> getItems()
                 {
-                    return Game.Player.Inventory.GetItems(i =>
+                    return Session.Player.Inventory.GetItems(i =>
                         i.Record.CodeName == refPackageItem.RefItemCodeName && i.Amount < refItem.MaxStack
                     );
                 }
@@ -209,7 +212,7 @@ public class ShoppingManager
                 var nonFullStacks = getItems();
                 while (nonFullStacks.Count >= 2)
                 {
-                    Game.Player.Inventory.MoveItem(
+                    Session.Player.Inventory.MoveItem(
                         nonFullStacks[1].Slot,
                         nonFullStacks[0].Slot,
                         (ushort)Math.Min(refItem.MaxStack - nonFullStacks[0].Amount, nonFullStacks[1].Amount)
@@ -247,7 +250,7 @@ public class ShoppingManager
         packet.WriteUInt(SelectedEntity.UniqueId);
 
         var awaitResult = new AwaitCallback(null, 0xB034);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
 
         Log.Debug("[Shopping manager] - Sold item: " + item.Record.GetRealName());
@@ -275,7 +278,7 @@ public class ShoppingManager
         packet.WriteUInt(SelectedEntity.UniqueId);
 
         var awaitResult = new AwaitCallback(null, 0xB034);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
     }
 
@@ -304,7 +307,7 @@ public class ShoppingManager
         packet.WriteUInt(SelectedEntity.UniqueId);
 
         var awaitResult = new AwaitCallback(null, 0xB034);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
     }
 
@@ -316,7 +319,7 @@ public class ShoppingManager
         uint questId = GetQuestId(npcCodeName);
         CloseShop();
 
-        var currentWeapon = Game.Player.Weapon;
+        var currentWeapon = Session.Player.Weapon;
         IEnumerable<RefEventRewardItems> items = null;
 
         var excludedItemCodeNames = new List<string>();
@@ -331,8 +334,8 @@ public class ShoppingManager
         items = ReferenceManager
             .GetEventRewardItems(questId)
             .Where(r =>
-                Game.Player.Level >= r.MinRequiredLevel
-                && Game.Player.Level <= r.MaxRequiredLevel
+                Session.Player.Level >= r.MinRequiredLevel
+                && Session.Player.Level <= r.MaxRequiredLevel
                 && !excludedItemCodeNames.Contains(r.ItemCodeName)
             );
 
@@ -363,7 +366,7 @@ public class ShoppingManager
             0x3514
         ); //AGENT_QUEST_REWARD_TALK
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
         awaitCallback.AwaitResponse();
 
         return questId;
@@ -377,7 +380,7 @@ public class ShoppingManager
         packet.WriteUInt(questId);
         packet.WriteByte(1);
         packet.WriteUInt(rewardId);
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
 
         CloseShop();
     }
@@ -421,7 +424,7 @@ public class ShoppingManager
             0xB03E
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitCallback);
         awaitCallback.AwaitResponse();
 
         CloseShop();
@@ -435,17 +438,17 @@ public class ShoppingManager
     {
         int firstSlot = 13;
         if (
-            Game.ClientType == GameClientType.Global
-            || Game.ClientType == GameClientType.Korean
-            || Game.ClientType == GameClientType.VTC_Game
-            || Game.ClientType == GameClientType.RuSro
-            || Game.ClientType == GameClientType.Turkey
-            || Game.ClientType == GameClientType.Taiwan
-            || Game.ClientType == GameClientType.Japanese
+            Session.ClientType == GameClientType.Global
+            || Session.ClientType == GameClientType.Korean
+            || Session.ClientType == GameClientType.VTC_Game
+            || Session.ClientType == GameClientType.RuSro
+            || Session.ClientType == GameClientType.Turkey
+            || Session.ClientType == GameClientType.Taiwan
+            || Session.ClientType == GameClientType.Japanese
         )
             firstSlot = 17; //4 slots for relics
 
-        var tempInventory = Game.Player.Inventory.GetItems(item =>
+        var tempInventory = Session.Player.Inventory.GetItems(item =>
             item.Slot >= firstSlot && StoreFilter.Any(p => p == item.Record.CodeName)
         );
 
@@ -460,13 +463,13 @@ public class ShoppingManager
         if (npc.Record.CodeName.Contains("WAREHOUSE"))
         {
             OpenStorage(npc.UniqueId);
-            if (Game.Player.Storage == null)
+            if (Session.Player.Storage == null)
                 return;
         }
         else
         {
             OpenGuildStorage(npc.UniqueId);
-            if (Game.Player.GuildStorage == null)
+            if (Session.Player.GuildStorage == null)
                 return;
         }
 
@@ -474,18 +477,18 @@ public class ShoppingManager
         foreach (var item in tempInventory)
             StoreItem(item, npc);
 
-        if (Game.Player.HasActiveAbilityPet && StorePetItems)
+        if (Session.Player.HasActiveAbilityPet && StorePetItems)
         {
-            var petItemStoreList = Game.Player.AbilityPet.Inventory.GetItems(item =>
+            var petItemStoreList = Session.Player.AbilityPet.Inventory.GetItems(item =>
                 StoreFilter.Any(p => p == item.Record.CodeName)
             );
 
             foreach (var item in petItemStoreList)
             {
-                var playerSlot = Game.Player.AbilityPet.MoveItemToPlayer(item.Slot);
+                var playerSlot = Session.Player.AbilityPet.MoveItemToPlayer(item.Slot);
                 if (playerSlot != 0xFF)
                 {
-                    var movedItem = Game.Player.Inventory.GetItemAt(playerSlot);
+                    var movedItem = Session.Player.Inventory.GetItemAt(playerSlot);
                     StoreItem(movedItem, npc);
                 }
             }
@@ -493,7 +496,7 @@ public class ShoppingManager
         if (!npc.Record.CodeName.Contains("WAREHOUSE"))
             CloseGuildStorage(npc.UniqueId);
 
-        if (Game.Clientless || npc.Record.CodeName.Contains("WAREHOUSE"))
+        if (Session.Clientless || npc.Record.CodeName.Contains("WAREHOUSE"))
             CloseShop();
         else
             CloseGuildShop();
@@ -514,14 +517,14 @@ public class ShoppingManager
         if (npc.Record.CodeName.Contains("WAREHOUSE"))
         {
             OpenStorage(npc.UniqueId);
-            Game.Player.Storage.Sort(npc);
-            allStorageItems = Game.Player.Storage.GetItems(item => true);
+            Session.Player.Storage.Sort(npc);
+            allStorageItems = Session.Player.Storage.GetItems(item => true);
         }
         else
         {
             OpenGuildStorage(npc.UniqueId);
-            Game.Player.GuildStorage.Sort(npc);
-            allStorageItems = Game.Player.GuildStorage.GetItems(item => true);
+            Session.Player.GuildStorage.Sort(npc);
+            allStorageItems = Session.Player.GuildStorage.GetItems(item => true);
         }
 
         if (allStorageItems == null || allStorageItems.Count == 0)
@@ -529,7 +532,7 @@ public class ShoppingManager
             if (!npc.Record.CodeName.Contains("WAREHOUSE"))
                 CloseGuildStorage(npc.UniqueId);
 
-            if (Game.Clientless || npc.Record.CodeName.Contains("WAREHOUSE"))
+            if (Session.Clientless || npc.Record.CodeName.Contains("WAREHOUSE"))
                 CloseShop();
             else
                 CloseGuildShop();
@@ -587,19 +590,19 @@ public class ShoppingManager
             InventoryItem itemToMove;
             if (npc.Record.CodeName.Contains("WAREHOUSE"))
             {
-                itemToMove = Game.Player.Storage.GetItemAt(fromSlot);
+                itemToMove = Session.Player.Storage.GetItemAt(fromSlot);
                 if (itemToMove != null)
                 {
-                    Game.Player.Storage.MoveItem(fromSlot, i, (ushort)itemToMove.Amount, npc);
+                    Session.Player.Storage.MoveItem(fromSlot, i, (ushort)itemToMove.Amount, npc);
                     Thread.Sleep(500);
                 }
             }
             else
             {
-                itemToMove = Game.Player.GuildStorage.GetItemAt(fromSlot);
+                itemToMove = Session.Player.GuildStorage.GetItemAt(fromSlot);
                 if (itemToMove != null)
                 {
-                    Game.Player.GuildStorage.MoveItem(fromSlot, i, (ushort)itemToMove.Amount, npc);
+                    Session.Player.GuildStorage.MoveItem(fromSlot, i, (ushort)itemToMove.Amount, npc);
                     Thread.Sleep(500);
                 }
             }
@@ -608,7 +611,7 @@ public class ShoppingManager
         if (!npc.Record.CodeName.Contains("WAREHOUSE"))
             CloseGuildStorage(npc.UniqueId);
 
-        if (Game.Clientless || npc.Record.CodeName.Contains("WAREHOUSE"))
+        if (Session.Clientless || npc.Record.CodeName.Contains("WAREHOUSE"))
             CloseShop();
         else
             CloseGuildShop();
@@ -644,7 +647,7 @@ public class ShoppingManager
         var packet = new Packet(0x7251);
         packet.WriteUInt(uniqueId);
         var awaitResult = new AwaitCallback(null, 0xB251);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
 
         Thread.Sleep(2000);
@@ -655,7 +658,7 @@ public class ShoppingManager
     /// </summary>
     private void OpenStorage(uint uniqueId)
     {
-        if (Game.Player.Storage != null)
+        if (Session.Player.Storage != null)
             return;
 
         var packet = new Packet(0x703C);
@@ -663,7 +666,7 @@ public class ShoppingManager
         packet.WriteByte(0);
 
         var awaitResult = new AwaitCallback(null, 0x3049);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
 
         packet = new Packet(0x7046);
@@ -672,7 +675,7 @@ public class ShoppingManager
 
         awaitResult = new AwaitCallback(null, 0xB046);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
     }
 
@@ -685,22 +688,22 @@ public class ShoppingManager
         packet.WriteUInt(uniqueId);
         packet.WriteByte(0x0D);
         var awaitResult = new AwaitCallback(null, 0xB046);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
 
         Thread.Sleep(2000);
 
-        if (Game.Clientless)
+        if (Session.Clientless)
         {
             packet = new Packet(0x7250);
             packet.WriteInt(uniqueId);
             awaitResult = new AwaitCallback(null, 0xB250);
-            Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+            Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
             awaitResult.AwaitResponse();
 
             packet = new Packet(0x7252);
             packet.WriteInt(uniqueId);
-            Game.Packets.SendPacket(packet, PacketDestination.Server);
+            Session.Packets.SendPacket(packet, PacketDestination.Server);
         }
     }
 
@@ -713,7 +716,7 @@ public class ShoppingManager
         if (SelectedEntity != null && SelectedEntity.Record.CodeName == npcCodeName)
             return;
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))
+        if (!Session.SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))
         {
             Log.Warn("Cannot access the NPC [" + npcCodeName + "] because it does not exist nearby.");
 
@@ -733,11 +736,11 @@ public class ShoppingManager
         byte destinationSlot;
         if (npc.Record.CodeName.Contains("WAREHOUSE"))
         {
-            destinationSlot = Game.Player.Storage.GetFreeSlot();
+            destinationSlot = Session.Player.Storage.GetFreeSlot();
         }
         else
         {
-            destinationSlot = Game.Player.GuildStorage.GetFreeSlot();
+            destinationSlot = Session.Player.GuildStorage.GetFreeSlot();
         }
         var packet = new Packet(0x7034);
         packet.WriteByte(npc.Record.CodeName.Contains("WAREHOUSE") ? 0x02 : 0x1E); //Store Item Flag (02 - warehouse; 1E - guild)
@@ -746,7 +749,7 @@ public class ShoppingManager
         packet.WriteUInt(npc.UniqueId);
 
         var awaitResult = new AwaitCallback(null, 0xB034);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse();
     }
 
@@ -775,7 +778,7 @@ public class ShoppingManager
     /// <param name="option"></param>
     public void ChooseTalkOption(string npcCodeName, TalkOption option)
     {
-        if (!Game.SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))
+        if (!Session.SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))
         {
             Log.Debug("Cannot access the NPC [" + npcCodeName + "] because it does not exist nearby.");
 
@@ -798,7 +801,7 @@ public class ShoppingManager
             },
             0xB046
         );
-        Game.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
         awaitResult.AwaitResponse(1000);
     }
 

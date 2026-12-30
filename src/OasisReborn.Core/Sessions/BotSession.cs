@@ -53,6 +53,14 @@ public sealed class BotSession
     public BotSession()
     {
         Packets.Session = this;
+
+        SpawnManager.Session = this;
+        SkillManager.Session = this;
+        ShoppingManager.Session = this;
+        ScriptManager.Session = this;
+        AlchemyManager.Session = this;
+        PickupManager.Session = this;
+        CommandManager.Session = this;
     }
 
     public SpawnManager SpawnManager { get; } = new();

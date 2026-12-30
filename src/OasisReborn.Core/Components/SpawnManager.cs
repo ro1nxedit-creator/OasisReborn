@@ -10,6 +10,9 @@ namespace OasisReborn.Core.Components;
 
 public class SpawnManager
 {
+
+    /// <summary>The session that owns this manager.</summary>
+    public Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     The locking object
     /// </summary>
@@ -65,16 +68,16 @@ public class SpawnManager
     {
         entity = null;
 
-        if (uniqueId == Game.Player.UniqueId)
-            entity = Game.Player;
-        else if (Game.Player.Transport?.UniqueId == uniqueId)
-            entity = Game.Player.Transport;
-        else if (Game.Player.JobTransport?.UniqueId == uniqueId)
-            entity = Game.Player.JobTransport;
-        else if (Game.Player.Growth?.UniqueId == uniqueId)
-            entity = Game.Player.Growth;
-        else if (Game.Player.Fellow?.UniqueId == uniqueId)
-            entity = Game.Player.Fellow;
+        if (uniqueId == Session.Player.UniqueId)
+            entity = Session.Player;
+        else if (Session.Player.Transport?.UniqueId == uniqueId)
+            entity = Session.Player.Transport;
+        else if (Session.Player.JobTransport?.UniqueId == uniqueId)
+            entity = Session.Player.JobTransport;
+        else if (Session.Player.Growth?.UniqueId == uniqueId)
+            entity = Session.Player.Growth;
+        else if (Session.Player.Fellow?.UniqueId == uniqueId)
+            entity = Session.Player.Fellow;
         else if (!TryGetEntity(uniqueId, out entity))
             return false;
 
@@ -175,8 +178,8 @@ public class SpawnManager
             if (removedEntity == null)
                 return false;
 
-            if (Game.SelectedEntity?.UniqueId == uniqueId)
-                Game.SelectedEntity = null;
+            if (Session.SelectedEntity?.UniqueId == uniqueId)
+                Session.SelectedEntity = null;
 
             removedEntity.Dispose();
             return _entities.Remove(removedEntity);
@@ -217,7 +220,7 @@ public class SpawnManager
                 packet.ReadUInt();
             }
 
-            var obj = Game.ReferenceManager.GetRefObjCommon(refObjId);
+            var obj = Session.ReferenceManager.GetRefObjCommon(refObjId);
             if (obj == null)
             {
                 Log.Debug($"SpawnManager::Parse error while getting RefObjCommon by id {refObjId}");
@@ -316,7 +319,7 @@ public class SpawnManager
                 {
                     var dropSource = packet.ReadByte();
 
-                    if (Game.ClientType != GameClientType.RuSro || dropSource is 5 or 6)
+                    if (Session.ClientType != GameClientType.RuSro || dropSource is 5 or 6)
                         packet.ReadUInt(); // DropUID
                 }
             }
