@@ -7,4 +7,5 @@
   <Project Path="src/OasisReborn.App/OasisReborn.App.csproj" />
   <Project Path="plugins/OasisReborn.Plugins.Python/OasisReborn.Plugins.Python.csproj" />
   <Project Path="tests/OasisReborn.Core.Tests/OasisReborn.Core.Tests.csproj" />
+  <Project Path="tests/OasisReborn.App.Tests/OasisReborn.App.Tests.csproj" />
 </Solution>
