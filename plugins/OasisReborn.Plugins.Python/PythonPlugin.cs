@@ -1,5 +1,4 @@
-﻿using OasisReborn.Core.Plugins;
-using OasisReborn.Plugins.Python.Views;
+using OasisReborn.Core.Plugins;
 
 namespace OasisReborn.Plugins.Python
 {
@@ -13,7 +12,6 @@ namespace OasisReborn.Plugins.Python
         {
             Instance = this;
             Manager = new PythonManager();
-            View.Instance.AttachManager(Manager);
             Manager.Initialize();
         }
 
