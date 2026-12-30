@@ -7,11 +7,13 @@ using OasisReborn.Engine.Lure.Components;
 
 namespace OasisReborn.Engine.Lure.Bundle;
 
-internal static class HowlingShoutBundle
+internal class HowlingShoutBundle
 {
-    public static void Tick()
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
+    public void Tick()
     {
-        if (Game.Player.Race != ObjectCountry.Europe)
+        if (Session.Player.Race != ObjectCountry.Europe)
             return;
 
         if (LureConfig.NoHowlingAtCenter && LureConfig.Area.Position.DistanceToPlayer() < 15)
@@ -27,6 +29,6 @@ internal static class HowlingShoutBundle
         if (howlingShout == null || howlingShout.CanNotBeCasted || howlingShout.HasCooldown)
             return;
 
-        Game.SkillManager.CastBuff(howlingShout);
+        Session.SkillManager.CastBuff(howlingShout);
     }
 }

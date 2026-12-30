@@ -5,39 +5,41 @@ using OasisReborn.Engine.Lure.Components;
 
 namespace OasisReborn.Engine.Lure.Bundle;
 
-internal static class AttackBundle
+internal class AttackBundle
 {
-    private static uint _lastTargetId;
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
 
-    public static void Tick()
+    private uint _lastTargetId;
+
+    public void Tick()
     {
         if (
-            Game.SelectedEntity == null
-            || Game.Player.InAction
-            || !Game.Player.CanAttack
-            || Game.SelectedEntity.IsBehindObstacle
+            Session.SelectedEntity == null
+            || Session.Player.InAction
+            || !Session.Player.CanAttack
+            || Session.SelectedEntity.IsBehindObstacle
         )
             return;
 
-        if (_lastTargetId == Game.SelectedEntity.UniqueId)
+        if (_lastTargetId == Session.SelectedEntity.UniqueId)
         {
-            if (Game.Player.InAction)
-                Game.SkillManager.CancelAction();
+            if (Session.Player.InAction)
+                Session.SkillManager.CancelAction();
 
             return;
         }
 
         if (LureConfig.UseAttackingSkills)
         {
-            var skill = Game.SkillManager.GetNextSkill();
+            var skill = Session.SkillManager.GetNextSkill();
 
             if (skill == null && !LureConfig.UseNormalAttack)
                 return;
 
             Log.Status("Attacking");
-            Game.SkillManager.CancelAction();
+            Session.SkillManager.CancelAction();
 
-            var uniqueId = Game.SelectedEntity?.UniqueId;
+            var uniqueId = Session.SelectedEntity?.UniqueId;
             if (uniqueId == null)
                 return;
 
@@ -45,7 +47,7 @@ internal static class AttackBundle
             _lastTargetId = uniqueId.Value;
         }
 
-        if (LureConfig.UseNormalAttack && !Game.Player.InAction)
-            Game.SkillManager.CastAutoAttack();
+        if (LureConfig.UseNormalAttack && !Session.Player.InAction)
+            Session.SkillManager.CastAutoAttack();
     }
 }

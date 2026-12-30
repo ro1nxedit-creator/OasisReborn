@@ -8,22 +8,24 @@ namespace OasisReborn.Engine.Lure.Bundle;
 
 internal class TargetBundle
 {
-    public static void Tick()
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
+    public void Tick()
     {
         if (!LureConfig.UseAttackingSkills && !LureConfig.UseNormalAttack)
             return;
 
-        Game.SpawnManager.TryGetEntity<SpawnedMonster>(
+        Session.SpawnManager.TryGetEntity<SpawnedMonster>(
             f =>
                 f.AttackingPlayer == false
-                && Game.SelectedEntity?.UniqueId != f.UniqueId
+                && Session.SelectedEntity?.UniqueId != f.UniqueId
                 && f.Position.DistanceTo(LureConfig.Area.Position) > 15
                 && f.Position.DistanceTo(LureConfig.Area.Position) <= LureConfig.Area.Radius,
             out var mob
         );
 
-        if (Game.Player.InAction)
-            Game.SkillManager.CancelAction();
+        if (Session.Player.InAction)
+            Session.SkillManager.CancelAction();
 
         mob?.TrySelect();
     }

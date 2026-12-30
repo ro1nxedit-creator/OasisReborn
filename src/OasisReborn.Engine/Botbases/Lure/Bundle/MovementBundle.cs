@@ -10,29 +10,31 @@ using OasisReborn.Engine.Lure.Components;
 
 namespace OasisReborn.Engine.Lure.Bundle;
 
-internal static class MovementBundle
+internal class MovementBundle
 {
-    public static void Tick()
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
+    public void Tick()
     {
         if (
             LureConfig.UseSpeedDrug
-            && Game.Player.State.ActiveBuffs.FindIndex(p => p.Record.Params.Contains(1752396901)) < 0
+            && Session.Player.State.ActiveBuffs.FindIndex(p => p.Record.Params.Contains(1752396901)) < 0
         )
         {
-            var item = Game.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 1), p =>
+            var item = Session.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 1), p =>
                 p.Record.Desc1.Contains("_SPEED_")
             );
             item?.Use();
         }
 
         //Return to center?
-        if (LureConfig.Area.Position.DistanceToPlayer() > 5 && LureConfig.StayAtCenterFor && !Game.ScriptManager.Running)
+        if (LureConfig.Area.Position.DistanceToPlayer() > 5 && LureConfig.StayAtCenterFor && !Session.ScriptManager.Running)
         {
             Log.Status("Walking back to center...");
 
             Log.Debug("[Lure] Walking back to center");
 
-            var moved = Game.Player.MoveTo(LureConfig.Area.Position, false);
+            var moved = Session.Player.MoveTo(LureConfig.Area.Position, false);
             if (!moved)
                 return;
 
@@ -58,26 +60,26 @@ internal static class MovementBundle
                 return;
             }
 
-            if (Game.ScriptManager.Running)
+            if (Session.ScriptManager.Running)
                 return;
 
             Log.Status("Running lure script...");
-            Game.ScriptManager.Load(LureConfig.SelectedScriptPath);
-            Task.Run(() => Game.ScriptManager.RunScript(false));
+            Session.ScriptManager.Load(LureConfig.SelectedScriptPath);
+            Task.Run(() => Session.ScriptManager.RunScript(false));
         }
 
-        if (LureConfig.StayAtCenter || Game.Player.Movement.Moving)
+        if (LureConfig.StayAtCenter || Session.Player.Movement.Moving)
             return;
 
         var minDistance = LureConfig.Area.Radius / 1.5f;
         var destination = LureConfig.Area.GetRandomPosition();
-        while (destination.DistanceToPlayer() < minDistance || Game.Player.Position.HasCollisionBetween(destination))
+        while (destination.DistanceToPlayer() < minDistance || Session.Player.Position.HasCollisionBetween(destination))
             destination = LureConfig.Area.GetRandomPosition();
 
         Log.Status("Walking to random position...");
         Log.Debug(
             $"[Lure] Moving to random position {destination} (distance={destination.DistanceToPlayer()}, min. distance={minDistance})"
         );
-        Game.Player.MoveTo(destination);
+        Session.Player.MoveTo(destination);
     }
 }

@@ -13,6 +13,11 @@ public class LureBotbase : IBotbase
 {
         public OasisReborn.Core.Sessions.BotSession Session { get; set; }
 
+    private readonly AttackBundle _attackBundle = new();
+    private readonly MovementBundle _movementBundle = new();
+    private readonly TargetBundle _targetBundle = new();
+    private readonly HowlingShoutBundle _howlingShoutBundle = new();
+
     private bool _interrupted;
     public string Name => "OasisReborn.Engine.Lure";
     public Area Area => LureConfig.Area;
@@ -64,11 +69,11 @@ public class LureBotbase : IBotbase
             Session.Player.Vehicle.Dismount();
 
         if (LureConfig.UseHowlingShout)
-            HowlingShoutBundle.Tick();
+            _howlingShoutBundle.Tick();
 
-        TargetBundle.Tick();
-        AttackBundle.Tick();
-        MovementBundle.Tick();
+        _targetBundle.Tick();
+        _attackBundle.Tick();
+        _movementBundle.Tick();
 
         if (!Session.PickupManager.RunningPlayerPickup && !Session.PickupManager.RunningAbilityPetPickup)
             EventManager.FireEvent("Bundle.Loot.Invoke");
@@ -97,6 +102,11 @@ public class LureBotbase : IBotbase
 
     public void Register()
     {
+        _attackBundle.Session = Session;
+        _movementBundle.Session = Session;
+        _targetBundle.Session = Session;
+        _howlingShoutBundle.Session = Session;
+
         Log.Debug("[Lure] Botbase registered to the kernel!");
     }
 }
