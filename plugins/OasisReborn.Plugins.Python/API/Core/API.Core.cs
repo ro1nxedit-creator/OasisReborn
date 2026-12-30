@@ -51,7 +51,7 @@ namespace OasisReborn.Plugins.Python.API.Core
 
             Packet packet = new Packet(opcode, encrypted);
             packet.WriteBytes(data);
-            PacketManager.SendPacket(packet, PacketDestination.Server);
+            Game.Packets.SendPacket(packet, PacketDestination.Server);
             return true;
         }
 
@@ -62,7 +62,7 @@ namespace OasisReborn.Plugins.Python.API.Core
 
             Packet packet = new Packet(opcode, encrypted);
             packet.WriteBytes(data);
-            PacketManager.SendPacket(packet, PacketDestination.Client);
+            Game.Packets.SendPacket(packet, PacketDestination.Client);
             return true;
         }
 
@@ -87,7 +87,7 @@ namespace OasisReborn.Plugins.Python.API.Core
             {
                 var packet = new Packet(0x3053);
                 packet.WriteByte(1);
-                PacketManager.SendPacket(packet, PacketDestination.Server);
+                Game.Packets.SendPacket(packet, PacketDestination.Server);
                 return true;
             }
 
