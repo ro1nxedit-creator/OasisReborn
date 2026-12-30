@@ -26,4 +26,24 @@ public static class BuiltInHandlers
 
         return count;
     }
+
+    /// <summary>
+    ///     Creates one instance of every <see cref="IPacketHook" /> in this assembly and registers it.
+    /// </summary>
+    /// <returns>The number of registered hooks.</returns>
+    public static int RegisterHooks(PacketManager manager)
+    {
+        var count = 0;
+
+        foreach (var type in typeof(BuiltInHandlers).Assembly.GetTypes())
+        {
+            if (type.IsAbstract || type.IsInterface || !typeof(IPacketHook).IsAssignableFrom(type))
+                continue;
+
+            manager.RegisterHook((IPacketHook)Activator.CreateInstance(type, nonPublic: true)!);
+            count++;
+        }
+
+        return count;
+    }
 }

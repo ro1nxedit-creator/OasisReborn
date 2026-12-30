@@ -46,6 +46,11 @@ public sealed class Proxy : IDisposable
 
     public bool IsClientConnected { get; private set; }
 
+    /// <summary>
+    ///     The session token the gateway hands out at login and the client must echo.
+    /// </summary>
+    public uint Token { get; set; }
+
     public ushort Port { get; private set; }
 
     public Client Client { get; private set; }

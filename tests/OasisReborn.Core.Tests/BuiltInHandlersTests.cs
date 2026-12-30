@@ -17,6 +17,18 @@ public class BuiltInHandlersTests
     }
 
     [Fact]
+    public void RegisterHooks_adds_the_six_built_in_hooks()
+    {
+        var manager = new PacketManager();
+
+        var count = BuiltInHandlers.RegisterHooks(manager);
+
+        Assert.Equal(6, count);
+        Assert.Equal(6, manager.Hooks.Count);
+        Assert.Contains(manager.Hooks, h => h.Opcode == 0xA102 && h.Destination == PacketDestination.Client);
+    }
+
+    [Fact]
     public void Every_built_in_handler_has_an_opcode()
     {
         var manager = new PacketManager();
