@@ -1,11 +1,122 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:OasisReborn.App.ViewModels"
         x:Class="OasisReborn.App.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
         Title="OasisReborn"
-        Width="1180" Height="720"
+        Width="1180" Height="720" MinWidth="960" MinHeight="600"
         Background="#0b0e13">
-  <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-    <TextBlock Text="OasisReborn" FontSize="28" FontWeight="Bold" Foreground="#e6edf3" HorizontalAlignment="Center" />
-    <TextBlock Text="skeleton — UI comes next" FontSize="14" Foreground="#8b98a8" HorizontalAlignment="Center" />
-  </StackPanel>
+
+  <Grid RowDefinitions="Auto,*">
+
+    <!-- Title bar: brand + session tabs + add account -->
+    <Border Grid.Row="0" Background="#0e1319" BorderBrush="#242c39" BorderThickness="0,0,0,1" Padding="12,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Column="0" Text="OasisReborn" FontSize="15" FontWeight="Bold" Foreground="#e6edf3" VerticalAlignment="Center" />
+
+        <ListBox Grid.Column="1" Margin="16,0" Padding="0"
+                 ItemsSource="{Binding Sessions}"
+                 SelectedItem="{Binding SelectedSession}"
+                 SelectionMode="Single"
+                 Background="Transparent" BorderThickness="0">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="6" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SessionTabViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="8" Height="8" Fill="{Binding StateColor}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="#e6edf3" />
+                <TextBlock Text="{Binding LevelText}" Foreground="#8b98a8" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Button Grid.Column="2" Content="+" Width="30" Height="30" Padding="0"
+                Background="Transparent" Foreground="#8b98a8"
+                BorderBrush="#242c39" BorderThickness="1" CornerRadius="8"
+                ToolTip.Tip="حساب جديد" />
+      </Grid>
+    </Border>
+
+    <!-- Body: sidebar + main area -->
+    <Grid Grid.Row="1" ColumnDefinitions="190,*">
+
+      <Border Grid.Column="0" Background="#10151d" BorderBrush="#242c39" BorderThickness="0,0,1,0">
+        <ListBox ItemsSource="{Binding NavItems}" SelectedIndex="0"
+                 Background="Transparent" BorderThickness="0" Padding="8" />
+      </Border>
+
+      <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" Margin="14">
+
+        <!-- Status card -->
+        <Border Grid.Row="0" Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding SelectedSession.Name}" FontSize="18" FontWeight="Bold" Foreground="#e6edf3" />
+              <TextBlock Text="{Binding SelectedSession.LocationText}" FontSize="12" Foreground="#8b98a8" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="20,0" Spacing="6" VerticalAlignment="Center">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="HP" FontSize="12" Foreground="#8b98a8" />
+                <TextBlock Grid.Column="1" Text="{Binding SelectedSession.HpText}" FontSize="12" Foreground="#8b98a8" />
+              </Grid>
+              <ProgressBar Value="{Binding SelectedSession.HpPercent}" Maximum="100" MinHeight="10" Foreground="#e5534b" Background="#0d1117" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="MP" FontSize="12" Foreground="#8b98a8" />
+                <TextBlock Grid.Column="1" Text="{Binding SelectedSession.MpText}" FontSize="12" Foreground="#8b98a8" />
+              </Grid>
+              <ProgressBar Value="{Binding SelectedSession.MpPercent}" Maximum="100" MinHeight="10" Foreground="#3fb6a8" Background="#0d1117" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Margin="0,0,20,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding SelectedSession.ExpPerHour}" FontSize="16" FontWeight="Bold" Foreground="#e6edf3" />
+              <TextBlock Text="EXP في الساعة" FontSize="11" Foreground="#8b98a8" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="3" VerticalAlignment="Center">
+              <TextBlock Text="{Binding SelectedSession.Gold}" FontSize="16" FontWeight="Bold" Foreground="#e6edf3" />
+              <TextBlock Text="Gold" FontSize="11" Foreground="#8b98a8" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Training panel + log -->
+        <Grid Grid.Row="1" ColumnDefinitions="1.4*,*" Margin="0,12,0,12">
+
+          <Border Grid.Column="0" Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
+            <DockPanel>
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Spacing="2">
+                  <TextBlock Text="{Binding SelectedSession.StatusText}" FontSize="12" Foreground="#8b98a8" />
+                  <TextBlock Text="{Binding SelectedSession.TargetText}" FontSize="15" FontWeight="SemiBold" Foreground="#e6edf3" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Stop" VerticalAlignment="Center" Padding="18,8"
+                        Background="#3a2020" Foreground="#e5534b" BorderBrush="#5a2c2c" BorderThickness="1" CornerRadius="8" />
+              </Grid>
+
+              <TextBlock DockPanel.Dock="Top" Text="المناطق المحفوظة" FontSize="12" Foreground="#8b98a8" Margin="0,14,0,6" />
+              <ListBox ItemsSource="{Binding SelectedSession.Areas}" SelectedIndex="0"
+                       Background="Transparent" BorderThickness="0" Padding="0" />
+            </DockPanel>
+          </Border>
+
+          <Border Grid.Column="1" Margin="12,0,0,0" Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="اللوج" FontSize="12" Foreground="#8b98a8" Margin="0,0,0,6" />
+              <ListBox ItemsSource="{Binding SelectedSession.Log}"
+                       Background="Transparent" BorderThickness="0" Padding="0" />
+            </DockPanel>
+          </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <TextBlock Grid.Row="2" Text="OasisReborn · UI shell (Avalonia)" FontSize="11" Foreground="#5f6b7a" />
+      </Grid>
+    </Grid>
+  </Grid>
 </Window>
