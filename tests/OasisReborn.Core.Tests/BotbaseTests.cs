@@ -19,4 +19,15 @@ public class BotbaseTests
         Assert.Contains(botbases, t => t.Name == "TradeBase");
         Assert.Contains(botbases, t => t.Name == "AlchemyBase");
     }
+
+    [Fact]
+    public void Engine_ships_thirteen_plugins()
+    {
+        var plugins = typeof(OasisReborn.Engine.Training.TrainingBase)
+            .Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && typeof(IPlugin).IsAssignableFrom(t))
+            .ToList();
+
+        Assert.Equal(13, plugins.Count);
+    }
 }

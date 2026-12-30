@@ -63,4 +63,40 @@ public static class Game
 
         Packets.SendPacket(chatPacket, PacketDestination.Client);
     }
+
+    /// <summary>
+    ///     Starts the session proxy against the gateway of the configured division/server.
+    /// </summary>
+    public static void Start()
+    {
+        Started = false;
+
+        if (Kernel.Bot.Running)
+            Kernel.Bot.Stop();
+
+        Kernel.Proxy?.Shutdown();
+
+        var divisionIndex = GlobalConfig.Profile.DivisionIndex;
+        var serverIndex = GlobalConfig.Profile.GatewayIndex;
+
+        Port = 0;
+
+        Kernel.Proxy = new Proxy(Packets);
+
+        Started = true;
+        try
+        {
+            Kernel.Proxy.Start(
+                Port,
+                ReferenceManager.DivisionInfo.Divisions[divisionIndex].GatewayServers[serverIndex],
+                ReferenceManager.GatewayInfo.Port
+            );
+            Port = Kernel.Proxy.Port;
+        }
+        catch
+        {
+            Kernel.Proxy.Shutdown();
+            throw;
+        }
+    }
 }
