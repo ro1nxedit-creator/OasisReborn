@@ -9,6 +9,8 @@ namespace OasisReborn.Engine.Training.Bundle.Resurrect;
 
 internal class ResurrectBundle : IBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     The Last resurrect party members
     /// </summary>
@@ -16,7 +18,7 @@ internal class ResurrectBundle : IBundle
 
     public void Invoke()
     {
-        if (Game.Party == null || Game.Party.Members == null || Game.Player.HasActiveVehicle)
+        if (Session.Party == null || Session.Party.Members == null || Session.Player.HasActiveVehicle)
             return;
 
         var skills = PlayerConfig.Profile.Skills;
@@ -26,7 +28,7 @@ internal class ResurrectBundle : IBundle
         ushort resDelay = skills.ResDelaySeconds ?? SkillConfig.DefaultResDelaySeconds;
         ushort resRadius = skills.ResRadius ?? SkillConfig.DefaultResRadius;
 
-        foreach (var member in Game.Party.Members)
+        foreach (var member in Session.Party.Members)
         {
             if (
                 _lastResurrectedPlayers.ContainsKey(member.Name)
@@ -36,12 +38,12 @@ internal class ResurrectBundle : IBundle
 
             if (
                 (
-                    member.Player?.Movement.Source.DistanceTo(Game.Player.Movement.Source)
-                    ?? member.Position.DistanceTo(Game.Player.Movement.Source)
+                    member.Player?.Movement.Source.DistanceTo(Session.Player.Movement.Source)
+                    ?? member.Position.DistanceTo(Session.Player.Movement.Source)
                 ) > resRadius
                 || (
-                    member.Player?.Movement.Source.HasCollisionBetween(Game.Player.Movement.Source)
-                    ?? member.Position.HasCollisionBetween(Game.Player.Movement.Source)
+                    member.Player?.Movement.Source.HasCollisionBetween(Session.Player.Movement.Source)
+                    ?? member.Position.HasCollisionBetween(Session.Player.Movement.Source)
                 )
             )
                 continue;
@@ -54,12 +56,12 @@ internal class ResurrectBundle : IBundle
             else
                 _lastResurrectedPlayers[member.Name] = Kernel.TickCount;
 
-            var moved = Game.Player.MoveTo(member.Player?.Movement.Source ?? member.Position, true);
+            var moved = Session.Player.MoveTo(member.Player?.Movement.Source ?? member.Position, true);
             if (!moved)
                 continue;
 
             Log.Status($"Resurrecting player {member.Name}");
-            Game.SkillManager.ResurrectionSkill?.Cast(member.Player?.UniqueId ?? member.MemberId, true);
+            Session.SkillManager.ResurrectionSkill?.Cast(member.Player?.UniqueId ?? member.MemberId, true);
         }
     }
 

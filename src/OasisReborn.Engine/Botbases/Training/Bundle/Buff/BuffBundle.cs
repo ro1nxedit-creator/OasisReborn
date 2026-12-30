@@ -9,6 +9,8 @@ namespace OasisReborn.Engine.Training.Bundle.Buff;
 
 internal class BuffBundle : IBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     private bool _invoked;
     private bool _buffBetweenAttacks { get; set; }
 
@@ -20,9 +22,9 @@ internal class BuffBundle : IBundle
         if (_invoked)
             return;
 
-        if ((Game.Player.Untouchable || Game.Player.InAction) && !_buffBetweenAttacks)
+        if ((Session.Player.Untouchable || Session.Player.InAction) && !_buffBetweenAttacks)
             return;
-        if ((Game.Player.Untouchable || Game.Player.Berzerking) && _buffBetweenAttacks)
+        if ((Session.Player.Untouchable || Session.Player.Berzerking) && _buffBetweenAttacks)
             return;
 
         try
@@ -40,13 +42,13 @@ internal class BuffBundle : IBundle
              *          There have another opcode for remove buff with token
              */
             foreach (
-                var buff in Game.SkillManager.Buffs.Union(new[] { Game.SkillManager.ImbueSkill, Game.SkillManager.ResurrectionSkill })
+                var buff in Session.SkillManager.Buffs.Union(new[] { Session.SkillManager.ImbueSkill, Session.SkillManager.ResurrectionSkill })
             )
             {
                 if (buff == null)
                     continue;
 
-                var isActive = Game.Player.State.HasActiveBuff(buff, out var info);
+                var isActive = Session.Player.State.HasActiveBuff(buff, out var info);
                 if (isActive && buff.Isbugged && info.Isbugged)
                 {
                     //#377 bug detected!
@@ -54,13 +56,13 @@ internal class BuffBundle : IBundle
 
                     EventManager.FireEvent("OnRemoveBuff", info);
 
-                    var playerSkill = Game.Player.Skills.GetSkillInfoById(info.Id);
+                    var playerSkill = Session.Player.Skills.GetSkillInfoById(info.Id);
                     playerSkill?.Reset();
-                    Game.Player.State.TryRemoveActiveBuff(info.Token, out _);
+                    Session.Player.State.TryRemoveActiveBuff(info.Token, out _);
                 }
             }
 
-            var buffs = Game.SkillManager.Buffs.FindAll(p => !Game.Player.State.HasActiveBuff(p, out _) && p.CanBeCasted);
+            var buffs = Session.SkillManager.Buffs.FindAll(p => !Session.Player.State.HasActiveBuff(p, out _) && p.CanBeCasted);
             if (buffs == null || buffs.Count == 0)
                 return;
 
@@ -68,10 +70,10 @@ internal class BuffBundle : IBundle
 
             foreach (var buff in buffs)
             {
-                if (Game.Player.State.LifeState != LifeState.Alive || Game.Player.HasActiveVehicle)
+                if (Session.Player.State.LifeState != LifeState.Alive || Session.Player.HasActiveVehicle)
                     break;
 
-                if (Game.Player.State.HasActiveBuff(buff, out _) && !buff.HasCooldown)
+                if (Session.Player.State.HasActiveBuff(buff, out _) && !buff.HasCooldown)
                     break;
 
                 Log.Debug($"Trying to cast buff: {buff} {buff.Record.Basic_Code}");

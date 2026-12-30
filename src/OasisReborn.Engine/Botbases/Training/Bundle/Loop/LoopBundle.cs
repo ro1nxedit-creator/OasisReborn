@@ -10,6 +10,8 @@ namespace OasisReborn.Engine.Training.Bundle.Loop;
 
 internal class LoopBundle : IBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     private System.DateTime _lastAutopathAttempt = System.DateTime.MinValue;
 
     /// <summary>
@@ -44,9 +46,9 @@ internal class LoopBundle : IBundle
         if (!Running)
             return;
 
-        if (Config.UseVehicle && !Game.Player.HasActiveVehicle && !Game.Player.IsInDungeon)
+        if (Config.UseVehicle && !Session.Player.HasActiveVehicle && !Session.Player.IsInDungeon)
         {
-            Game.Player.SummonVehicle();
+            Session.Player.SummonVehicle();
 
             //Wait for the vehicle to spawn
             Thread.Sleep(1000);
@@ -74,11 +76,11 @@ internal class LoopBundle : IBundle
 
     public void Stop()
     {
-        if (Game.ScriptManager.Running)
-            Game.ScriptManager.Stop();
+        if (Session.ScriptManager.Running)
+            Session.ScriptManager.Stop();
 
-        if (Game.ShoppingManager.Running)
-            Game.ShoppingManager.Stop();
+        if (Session.ShoppingManager.Running)
+            Session.ShoppingManager.Stop();
 
         Running = false;
         _lastAutopathAttempt = System.DateTime.MinValue;
@@ -102,13 +104,13 @@ internal class LoopBundle : IBundle
     /// </summary>
     public void CheckForTownScript()
     {
-        if (Game.ScriptManager.Running)
+        if (Session.ScriptManager.Running)
             return;
 
         var filename = Path.Combine(
-            Game.ScriptManager.InitialDirectory,
+            Session.ScriptManager.InitialDirectory,
             "Towns",
-            Game.Player.Movement.Source.Region + ".rbs"
+            Session.Player.Movement.Source.Region + ".rbs"
         );
 
         //The player is in town, therefore, we need to run the town script first.
@@ -128,13 +130,13 @@ internal class LoopBundle : IBundle
 
         TownscriptRunning = true;
 
-        Game.ScriptManager.Load(filename);
-        Game.ScriptManager.RunScript(false);
+        Session.ScriptManager.Load(filename);
+        Session.ScriptManager.RunScript(false);
 
         if (Running && Config.UseReverse)
         {
             var filter = new TypeIdFilter(3, 3, 3, 3);
-            var item = Game.Player.Inventory.GetItem(filter);
+            var item = Session.Player.Inventory.GetItem(filter);
             if (item != null)
                 /*
                     2 => go to last recall point
@@ -164,7 +166,7 @@ internal class LoopBundle : IBundle
     /// </summary>
     public void CheckForWalkbackScript(bool startFromTown = false)
     {
-        if (Game.ScriptManager.Running || !Kernel.Bot.Running)
+        if (Session.ScriptManager.Running || !Kernel.Bot.Running)
             return;
 
         if (Config.WalkScript == null || !File.Exists(Config.WalkScript))
@@ -194,7 +196,7 @@ internal class LoopBundle : IBundle
         Invoke();
         Log.NotifyLang("LoadingWalkScript", Config.WalkScript);
 
-        Game.ScriptManager.Load(Config.WalkScript);
-        Game.ScriptManager.RunScript(!startFromTown);
+        Session.ScriptManager.Load(Config.WalkScript);
+        Session.ScriptManager.RunScript(!startFromTown);
     }
 }

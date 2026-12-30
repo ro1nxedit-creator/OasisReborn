@@ -13,6 +13,8 @@ namespace OasisReborn.Engine.Training.Bundle.PartyBuffing;
 
 internal class PartyBuffingBundle : IBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     <c>true</c> if refreshing this bundle; otherwise <c>false</c>
     /// </summary>
@@ -39,12 +41,12 @@ internal class PartyBuffingBundle : IBundle
         if (_refreshing)
             return;
 
-        if (Game.Player.HasActiveVehicle)
+        if (Session.Player.HasActiveVehicle)
             return;
 
         var selectedGroup = PlayerConfig.Profile.Party.Buffing.SelectedGroup;
 
-        Game.SpawnManager.TryGetEntities<SpawnedPlayer>(
+        Session.SpawnManager.TryGetEntities<SpawnedPlayer>(
             p => BuffingPartyMembers.Any(s => s.Group == selectedGroup && s.Name == p.Name),
             out var members
         );
@@ -68,7 +70,7 @@ internal class PartyBuffingBundle : IBundle
 
             foreach (var buff in buffingMember.Buffs)
             {
-                var skill = Game.Player.Skills.GetSkillInfoById(buff);
+                var skill = Session.Player.Skills.GetSkillInfoById(buff);
 
                 if (skill == null || skill.HasCooldown)
                     continue;
@@ -76,7 +78,7 @@ internal class PartyBuffingBundle : IBundle
                 if (
                     !skill.Record.TargetGroup_Ally
                     && skill.Record.TargetGroup_Party
-                    && !(Game.Party?.Members?.Any(p => p.Name == member.Name) ?? false)
+                    && !(Session.Party?.Members?.Any(p => p.Name == member.Name) ?? false)
                 )
                 {
                     continue;

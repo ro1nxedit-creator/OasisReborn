@@ -12,6 +12,8 @@ namespace OasisReborn.Engine.Training.Bundle.Target;
 
 internal class TargetBundle : IBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     private const int BLACKLIST_TIMEOUT = 5_000;
 
     #region Fields
@@ -33,12 +35,12 @@ internal class TargetBundle : IBundle
 
     private void OnTargetBehindObstacle()
     {
-        if (Game.SelectedEntity == null)
+        if (Session.SelectedEntity == null)
             return;
 
-        var selectedEntityUniqueId = Game.SelectedEntity.UniqueId;
-        Game.SelectedEntity?.TryDeselect();
-        Game.SelectedEntity = null;
+        var selectedEntityUniqueId = Session.SelectedEntity.UniqueId;
+        Session.SelectedEntity?.TryDeselect();
+        Session.SelectedEntity = null;
 
         Bundles.Movement.LastEntityWasBehindObstacle = true;
 
@@ -72,7 +74,7 @@ internal class TargetBundle : IBundle
         );
 
         var attacker = GetFromCurrentAttackers();
-        if (attacker != null && Container.Bot.Area.IsInSight(attacker) && Game.SelectedEntity == null)
+        if (attacker != null && Container.Bot.Area.IsInSight(attacker) && Session.SelectedEntity == null)
         {
             Log.Debug("[TargetBundle] Emergency situation: Attacking the weaker mob first!");
 
@@ -85,7 +87,7 @@ internal class TargetBundle : IBundle
         if (
             attacker != null
             && Container.Bot.Area.IsInSight(attacker)
-            && Game.SpawnManager.TryGetEntity<SpawnedMonster>(Game.SelectedEntity.UniqueId, out var selectedMonster)
+            && Session.SpawnManager.TryGetEntity<SpawnedMonster>(Session.SelectedEntity.UniqueId, out var selectedMonster)
             && (byte)attacker.Rarity < (byte)selectedMonster.Rarity
         )
         {
@@ -98,13 +100,13 @@ internal class TargetBundle : IBundle
         }
 
         var warlockModeEnabled = PlayerConfig.Profile.Skills.WarlockMode;
-        if (warlockModeEnabled && Game.SelectedEntity?.State.HasTwoDots() == true)
+        if (warlockModeEnabled && Session.SelectedEntity?.State.HasTwoDots() == true)
             return;
 
-        if (Game.SelectedEntity != null && Game.SelectedEntity is not SpawnedMonster)
-            Game.SelectedEntity = null;
+        if (Session.SelectedEntity != null && Session.SelectedEntity is not SpawnedMonster)
+            Session.SelectedEntity = null;
 
-        if (Game.SelectedEntity?.State.LifeState == LifeState.Alive)
+        if (Session.SelectedEntity?.State.LifeState == LifeState.Alive)
             return;
 
         var monster = GetNearestEnemy();
@@ -125,7 +127,7 @@ internal class TargetBundle : IBundle
             return null;
 
         if (
-            !Game.SpawnManager.TryGetEntities<SpawnedMonster>(
+            !Session.SpawnManager.TryGetEntities<SpawnedMonster>(
                 e =>
                     e.AttackingPlayer
                     && e.State.LifeState == LifeState.Alive
@@ -144,7 +146,7 @@ internal class TargetBundle : IBundle
 
     private bool IsEmergencySituation()
     {
-        return Game.SpawnManager.Any<SpawnedMonster>(e =>
+        return Session.SpawnManager.Any<SpawnedMonster>(e =>
             e.AttackingPlayer && e.State.LifeState == LifeState.Alive && Bundles.Avoidance.AvoidMonster(e.Rarity)
         );
     }
@@ -159,7 +161,7 @@ internal class TargetBundle : IBundle
         var ignorePillar = PlayerConfig.Profile.Training.AttackWeakerFirst;
 
         if (
-            !Game.SpawnManager.TryGetEntities<SpawnedMonster>(
+            !Session.SpawnManager.TryGetEntities<SpawnedMonster>(
                 m =>
                     m.State.LifeState == LifeState.Alive
                     && //Only alive

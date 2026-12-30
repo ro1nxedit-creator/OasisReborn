@@ -106,6 +106,24 @@ internal static class Bundles
     /// <summary>
     ///     Reloads this instance.
     /// </summary>
+    /// <summary>
+    ///     Gives every bundle the session it runs in.
+    /// </summary>
+    public static void Attach(OasisReborn.Core.Sessions.BotSession session)
+    {
+        Berzerk.Session = session;
+        Avoidance.Session = session;
+        Movement.Session = session;
+        Buff.Session = session;
+        PartyBuff.Session = session;
+        Target.Session = session;
+        Attack.Session = session;
+        Loot.Session = session;
+        Loop.Session = session;
+        Resurrect.Session = session;
+        Protection.Session = session;
+    }
+
     public static void Reload()
     {
         Berzerk.Refresh();

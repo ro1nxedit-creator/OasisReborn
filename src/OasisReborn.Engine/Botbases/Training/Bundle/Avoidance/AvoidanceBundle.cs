@@ -9,6 +9,8 @@ namespace OasisReborn.Engine.Training.Bundle.Avoidance;
 
 internal class AvoidanceBundle : IBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets the avoidance list.
     /// </summary>

@@ -1,6 +1,7 @@
 using OasisReborn.Core;
 using OasisReborn.Core.Sessions;
 using OasisReborn.Engine;
+using OasisReborn.Engine.Training.Bundle;
 using Xunit;
 
 namespace OasisReborn.Core.Tests;
@@ -54,5 +55,15 @@ public class StartupTests
         Startup.Initialize();
 
         Assert.Same(SessionManager.Current, Kernel.Bot.Botbase.Session);
+    }
+
+    [Fact]
+    public void Startup_attaches_the_training_bundles_to_the_session()
+    {
+        Startup.Initialize();
+
+        Assert.Same(SessionManager.Current, Bundles.Attack.Session);
+        Assert.Same(SessionManager.Current, Bundles.Loop.Session);
+        Assert.Same(SessionManager.Current, Bundles.Protection.Session);
     }
 }

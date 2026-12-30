@@ -98,11 +98,13 @@ namespace OasisReborn.Engine.Training
 
             //Bundles.Reload();
 
+            Bundles.Attach(Session);
+
             BundleSubscriber.SubscribeEvents();
             ConfigSubscriber.SubscribeEvents();
             TeleportSubscriber.SubscribeEvents();
 
-            Session.ScriptManager.CommandHandlers.Add(new TrainingAreaScriptCommand());
+            Session.ScriptManager.AddCommand(new TrainingAreaScriptCommand());
             Log.Debug("[Training] Botbase registered to the kernel!");
         }
     }

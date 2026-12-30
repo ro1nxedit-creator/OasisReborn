@@ -7,6 +7,8 @@ namespace OasisReborn.Engine.Training.Bundle.Berzerk;
 
 internal class BerzerkBundle : IBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets or sets the configuration.
     /// </summary>
@@ -21,31 +23,31 @@ internal class BerzerkBundle : IBundle
     /// <exception cref="System.NotImplementedException"></exception>
     public void Invoke()
     {
-        if (!Game.Player.CanEnterBerzerk || Game.Player.HasActiveVehicle)
+        if (!Session.Player.CanEnterBerzerk || Session.Player.HasActiveVehicle)
             return;
 
         if (Config.WhenFull)
         {
-            Game.Player.EnterBerzerkMode();
+            Session.Player.EnterBerzerkMode();
 
             return;
         }
 
         if (Config.SurroundedByMonsters)
         {
-            var mobAmount = Game.SpawnManager.Count<SpawnedMonster>(m => m.AttackingPlayer && m.DistanceToPlayer < 20);
+            var mobAmount = Session.SpawnManager.Count<SpawnedMonster>(m => m.AttackingPlayer && m.DistanceToPlayer < 20);
             if (mobAmount >= Config.SurroundingMonsterAmount)
             {
-                Game.Player.EnterBerzerkMode();
+                Session.Player.EnterBerzerkMode();
                 return;
             }
         }
 
         if (Config.WhenTargetSpecificRartiyMonster)
         {
-            if (Game.SelectedEntity is SpawnedMonster e && Bundles.Avoidance.UseBerserkOnMonster(e.Rarity))
+            if (Session.SelectedEntity is SpawnedMonster e && Bundles.Avoidance.UseBerserkOnMonster(e.Rarity))
             {
-                Game.Player.EnterBerzerkMode();
+                Session.Player.EnterBerzerkMode();
                 return;
             }
         }
@@ -53,11 +55,11 @@ internal class BerzerkBundle : IBundle
         if (!Config.BeeingAttackedByAwareMonster)
             return;
 
-        if (Game.SelectedEntity is not SpawnedMonster entity)
+        if (Session.SelectedEntity is not SpawnedMonster entity)
             return;
 
         if (Bundles.Avoidance.AvoidMonster(entity.Rarity))
-            Game.Player.EnterBerzerkMode();
+            Session.Player.EnterBerzerkMode();
     }
 
     /// <summary>

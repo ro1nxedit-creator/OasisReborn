@@ -8,6 +8,8 @@ namespace OasisReborn.Engine.Training.Bundle.Movement;
 
 internal class MovementBundle : IBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets or sets the configuration.
     /// </summary>
@@ -30,38 +32,38 @@ internal class MovementBundle : IBundle
     /// </summary>
     public void Invoke()
     {
-        if (Game.SelectedEntity != null && !LastEntityWasBehindObstacle)
+        if (Session.SelectedEntity != null && !LastEntityWasBehindObstacle)
             return;
 
-        var playerUnderAttack = Game.SpawnManager.Any<SpawnedMonster>(m =>
+        var playerUnderAttack = Session.SpawnManager.Any<SpawnedMonster>(m =>
             m.AttackingPlayer && Container.Bot.Area.IsInSight(m)
         );
         if (playerUnderAttack && !LastEntityWasBehindObstacle)
             return;
 
-        if (Game.Player.Movement.Moving)
+        if (Session.Player.Movement.Moving)
             return;
 
-        if (PlayerConfig.Profile.Party.AlwaysFollowPartyMaster && Game.Party.IsInParty && !Game.Party.IsLeader)
+        if (PlayerConfig.Profile.Party.AlwaysFollowPartyMaster && Session.Party.IsInParty && !Session.Party.IsLeader)
         {
-            if (Game.Player.InAction)
+            if (Session.Player.InAction)
                 return;
 
-            var player = Game.Party.Leader?.Player;
+            var player = Session.Party.Leader?.Player;
             if (player != null && player.Position.DistanceToPlayer() >= 10)
-                Game.Player.MoveTo(player.Position);
+                Session.Player.MoveTo(player.Position);
 
             return;
         }
 
-        var distance = Game.Player.Position.DistanceTo(Container.Bot.Area.Position);
-        var hasCollision = Game.Player.Position.HasCollisionBetween(Container.Bot.Area.Position);
+        var distance = Session.Player.Position.DistanceTo(Container.Bot.Area.Position);
+        var hasCollision = Session.Player.Position.HasCollisionBetween(Container.Bot.Area.Position);
 
         //Go back if the player is out of the radius
         if ((distance > Container.Bot.Area.Radius || (Config.WalkToCenter && distance > 3)) && !hasCollision)
         {
             Log.Status("Walking to center");
-            Game.Player.MoveTo(Container.Bot.Area.Position);
+            Session.Player.MoveTo(Container.Bot.Area.Position);
 
             return;
         }
@@ -76,7 +78,7 @@ internal class MovementBundle : IBundle
         var destination = Container.Bot.Area.GetRandomPosition();
 
         var attempt = 0;
-        while (Game.Player.Position.HasCollisionBetween(destination) && distance < Container.Bot.Area.Radius)
+        while (Session.Player.Position.HasCollisionBetween(destination) && distance < Container.Bot.Area.Radius)
         {
             destination = Container.Bot.Area.GetRandomPosition();
             if (attempt++ > 3)
@@ -85,7 +87,7 @@ internal class MovementBundle : IBundle
             Thread.Sleep(100);
         }
 
-        Game.Player.MoveTo(destination, false);
+        Session.Player.MoveTo(destination, false);
     }
 
     /// <summary>

@@ -59,7 +59,7 @@ public class TradeBase : IBotbase
     {
         Log.Debug("[Trade] Botbase registered to the kernel!");
 
-        Session.ScriptManager.CommandHandlers.Add(new BuyGoodsScriptCommand());
+        Session.ScriptManager.AddCommand(new BuyGoodsScriptCommand());
 
         Bundles.Initialize(Session);
     }
