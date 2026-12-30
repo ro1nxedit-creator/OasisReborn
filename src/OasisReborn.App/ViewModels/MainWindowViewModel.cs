@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -6,12 +7,21 @@ using OasisReborn.Core.Sessions;
 namespace OasisReborn.App.ViewModels;
 
 /// <summary>
-///     The main window: one tab per <see cref="BotSession" /> in <see cref="SessionManager" />.
+///     The main window: one tab per <see cref="BotSession" /> in <see cref="SessionManager" />,
+///     and the sidebar page of the selected section.
 /// </summary>
 public partial class MainWindowViewModel : ObservableObject
 {
+    private readonly Dictionary<SidebarSection, SectionPageViewModel> _sections = new();
+
     [ObservableProperty]
     private SessionTabViewModel? _selectedSession;
+
+    [ObservableProperty]
+    private int _selectedNavIndex;
+
+    [ObservableProperty]
+    private object? _currentPage;
 
     public ObservableCollection<SessionTabViewModel> Sessions { get; } = new();
 
@@ -31,7 +41,21 @@ public partial class MainWindowViewModel : ObservableObject
 
     public MainWindowViewModel()
     {
+        foreach (var section in System.Enum.GetValues<SidebarSection>())
+        {
+            if (section != SidebarSection.Training)
+                _sections[section] = new SectionPageViewModel(section);
+        }
+
+        CurrentPage = Training;
+
         Refresh();
+    }
+
+    partial void OnSelectedNavIndexChanged(int value)
+    {
+        CurrentPage =
+            value > 0 && _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training;
     }
 
     /// <summary>
@@ -51,5 +75,8 @@ public partial class MainWindowViewModel : ObservableObject
             tab.Refresh();
 
         Training.Refresh();
+
+        if (CurrentPage is SectionPageViewModel section)
+            section.Refresh();
     }
 }

@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OasisReborn.App.ViewModels"
+             x:Class="OasisReborn.App.Views.SectionPage"
+             x:DataType="vm:SectionPageViewModel">
+
+  <Border Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" FontSize="16" FontWeight="SemiBold"
+                 Foreground="#e6edf3" Margin="0,0,0,10" />
+
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SectionRow">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+              <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="12" Foreground="#8b98a8" />
+              <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13" Foreground="#e6edf3" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DockPanel>
+  </Border>
+</UserControl>
