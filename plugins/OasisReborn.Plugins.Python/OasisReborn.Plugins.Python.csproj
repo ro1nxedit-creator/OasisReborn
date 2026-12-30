@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>OasisReborn.Plugins.Python</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="pythonnet" Version="3.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OasisReborn.Core\OasisReborn.Core.csproj" />
+    <ProjectReference Include="..\..\src\OasisReborn.Engine\OasisReborn.Engine.csproj" />
+  </ItemGroup>
+</Project>
