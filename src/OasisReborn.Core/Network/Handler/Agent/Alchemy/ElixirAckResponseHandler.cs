@@ -7,7 +7,7 @@ internal class ElixirAckResponseHandler : IPacketHandler
 {
     public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        GenericAlchemyAckResponse.Invoke(packet, AlchemyType.Elixir);
+        GenericAlchemyAckResponse.Invoke(session, packet, AlchemyType.Elixir);
     }
 
     #region Properties

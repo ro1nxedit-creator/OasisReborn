@@ -9,7 +9,7 @@ namespace OasisReborn.Core.Network.Handler.Agent.Alchemy;
 
 internal static class GenericAlchemyRequestHandler
 {
-    public static void Invoke(Packet packet)
+    public static void Invoke(Sessions.BotSession session, Packet packet)
     {
         var action = (AlchemyAction)packet.ReadByte();
 
@@ -19,30 +19,30 @@ internal static class GenericAlchemyRequestHandler
         var type = (AlchemyType)packet.ReadByte();
         if (type == AlchemyType.SocketInsert)
         {
-            var item = Game.Player.Inventory.GetItemAt(packet.ReadByte()); //Target item
-            var socketItem = Game.Player.Inventory.GetItemAt(packet.ReadByte()); //Target item
+            var item = session.Player.Inventory.GetItemAt(packet.ReadByte()); //Target item
+            var socketItem = session.Player.Inventory.GetItemAt(packet.ReadByte()); //Target item
 
             if (item != null && socketItem != null)
-                Game.AlchemyManager.ActiveAlchemyItems = new List<InventoryItem> { item, socketItem };
+                session.AlchemyManager.ActiveAlchemyItems = new List<InventoryItem> { item, socketItem };
 
             return;
         }
 
         var slots = packet.ReadBytes(packet.ReadByte());
 
-        Game.AlchemyManager.ActiveAlchemyItems = new List<InventoryItem>(slots.Length);
+        session.AlchemyManager.ActiveAlchemyItems = new List<InventoryItem>(slots.Length);
 
         foreach (var slot in slots)
         {
-            var item = Game.Player.Inventory.GetItemAt(slot);
+            var item = session.Player.Inventory.GetItemAt(slot);
 
             if (item != null)
-                Game.AlchemyManager.ActiveAlchemyItems.Add(item);
+                session.AlchemyManager.ActiveAlchemyItems.Add(item);
         }
 
         EventManager.FireEvent("OnFuseRequest", action, type);
 
-        Game.AlchemyManager.IsFusing = true;
-        Game.AlchemyManager.StartTimer();
+        session.AlchemyManager.IsFusing = true;
+        session.AlchemyManager.StartTimer();
     }
 }

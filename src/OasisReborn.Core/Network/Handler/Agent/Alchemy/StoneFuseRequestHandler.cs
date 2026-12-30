@@ -9,6 +9,6 @@ internal class StoneFuseRequestHandler : IPacketHandler
 
     public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        GenericAlchemyRequestHandler.Invoke(packet);
+        GenericAlchemyRequestHandler.Invoke(session, packet);
     }
 }

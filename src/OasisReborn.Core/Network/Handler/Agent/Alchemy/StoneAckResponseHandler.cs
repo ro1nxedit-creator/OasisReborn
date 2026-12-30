@@ -19,7 +19,7 @@ internal class StoneAckResponseHandler : IPacketHandler
                 type = AlchemyType.AttributeStone;
         }
 
-        GenericAlchemyAckResponse.Invoke(packet, type);
+        GenericAlchemyAckResponse.Invoke(session, packet, type);
     }
 
     #endregion Methods

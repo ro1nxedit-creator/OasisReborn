@@ -104,7 +104,7 @@ public class AlchemyManager
 
         Kernel.Proxy.Server.Send(packet);
 
-        GenericAlchemyRequestHandler.Invoke(packet);
+        GenericAlchemyRequestHandler.Invoke(Session, packet);
 
         return true;
     }
@@ -145,7 +145,7 @@ public class AlchemyManager
 
         Kernel.Proxy.Server.Send(packet);
 
-        GenericAlchemyRequestHandler.Invoke(packet);
+        GenericAlchemyRequestHandler.Invoke(Session, packet);
 
         return true;
     }
@@ -183,7 +183,7 @@ public class AlchemyManager
         packet.Lock();
         Kernel.Proxy.Server.Send(packet);
 
-        GenericAlchemyRequestHandler.Invoke(packet);
+        GenericAlchemyRequestHandler.Invoke(Session, packet);
 
         return true;
     }

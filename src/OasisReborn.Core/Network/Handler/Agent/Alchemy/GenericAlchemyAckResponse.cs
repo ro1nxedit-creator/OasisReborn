@@ -8,9 +8,9 @@ namespace OasisReborn.Core.Network.Handler.Agent.Alchemy;
 
 internal static class GenericAlchemyAckResponse
 {
-    public static void Invoke(Packet packet, AlchemyType type)
+    public static void Invoke(Sessions.BotSession session, Packet packet, AlchemyType type)
     {
-        Game.AlchemyManager.IsFusing = false;
+        session.AlchemyManager.IsFusing = false;
 
         EventManager.FireEvent("OnAlchemy", type);
 
@@ -20,7 +20,7 @@ internal static class GenericAlchemyAckResponse
         if (result == 2)
         {
             EventManager.FireEvent("OnAlchemyError", packet.ReadUShort(), type);
-            Game.AlchemyManager.ActiveAlchemyItems = null;
+            session.AlchemyManager.ActiveAlchemyItems = null;
 
             return;
         }
@@ -29,19 +29,19 @@ internal static class GenericAlchemyAckResponse
         if (action == AlchemyAction.Cancel)
         {
             EventManager.FireEvent("OnAlchemyCanceled", type);
-            Game.AlchemyManager.ActiveAlchemyItems = null;
+            session.AlchemyManager.ActiveAlchemyItems = null;
 
             return;
         }
 
         var isSuccess = packet.ReadBool();
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (session.ClientType >= GameClientType.Chinese)
             packet.ReadByte(); //???
 
         var slot = packet.ReadByte();
 
-        var oldItem = Game.Player.Inventory.GetItemAt(slot);
+        var oldItem = session.Player.Inventory.GetItemAt(slot);
 
         if (!isSuccess)
         {
@@ -50,8 +50,8 @@ internal static class GenericAlchemyAckResponse
             if (isDestroyed)
             {
                 EventManager.FireEvent("OnAlchemyDestroyed", oldItem, type);
-                Game.Player.Inventory.RemoveAt(slot);
-                Game.AlchemyManager.ActiveAlchemyItems = null;
+                session.Player.Inventory.RemoveAt(slot);
+                session.AlchemyManager.ActiveAlchemyItems = null;
 
                 return;
             }
@@ -59,11 +59,11 @@ internal static class GenericAlchemyAckResponse
 
         var newItem = InventoryItem.FromPacket(packet, slot);
 
-        Game.Player.Inventory.RemoveAt(slot);
-        Game.Player.Inventory.Add(newItem);
+        session.Player.Inventory.RemoveAt(slot);
+        session.Player.Inventory.Add(newItem);
 
         EventManager.FireEvent(isSuccess ? "OnAlchemySuccess" : "OnAlchemyFailed", oldItem, newItem, type);
         EventManager.FireEvent("OnInventoryUpdate");
-        Game.AlchemyManager.ActiveAlchemyItems = null;
+        session.AlchemyManager.ActiveAlchemyItems = null;
     }
 }
