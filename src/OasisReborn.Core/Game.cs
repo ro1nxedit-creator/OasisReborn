@@ -123,6 +123,8 @@ public static class Game
 
     public static Components.ShoppingManager ShoppingManager => Session.ShoppingManager;
 
+    public static Components.AlchemyManager AlchemyManager => Session.AlchemyManager;
+
     /// <summary>
     ///     Shows a notification in the game client using the notice chat type.
     /// </summary>

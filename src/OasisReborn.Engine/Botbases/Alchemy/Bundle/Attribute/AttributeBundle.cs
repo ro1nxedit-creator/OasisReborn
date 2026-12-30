@@ -77,7 +77,7 @@ internal class AttributeBundle : IAlchemyBundle
             if (currentValue >= attribute.MaxValue && attribute.MaxValue > 0)
                 continue;
 
-            if (!AlchemyManager.TryFuseAttributeStone(config.Item, attribute.Stone))
+            if (!Game.AlchemyManager.TryFuseAttributeStone(config.Item, attribute.Stone))
                 continue;
 
             _shouldRun = false;

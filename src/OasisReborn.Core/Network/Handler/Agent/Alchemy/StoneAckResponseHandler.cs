@@ -12,9 +12,9 @@ internal class StoneAckResponseHandler : IPacketHandler
     {
         var type = AlchemyType.MagicStone;
 
-        if (AlchemyManager.ActiveAlchemyItems != null && AlchemyManager.ActiveAlchemyItems.Count >= 2)
+        if (Game.AlchemyManager.ActiveAlchemyItems != null && Game.AlchemyManager.ActiveAlchemyItems.Count >= 2)
         {
-            var stone = AlchemyManager.ActiveAlchemyItems[1].Record;
+            var stone = Game.AlchemyManager.ActiveAlchemyItems[1].Record;
             if (stone.TypeID3 == 11 && stone.TypeID4 == 2)
                 type = AlchemyType.AttributeStone;
         }

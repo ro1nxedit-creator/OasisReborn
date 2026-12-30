@@ -56,11 +56,11 @@ internal class AlchemyEventsSubscriber
     /// <param name="type">The type of alchemy</param>
     private static void OnFuseRequest(AlchemyAction action, AlchemyType type)
     {
-        if (AlchemyManager.ActiveAlchemyItems == null)
+        if (Game.AlchemyManager.ActiveAlchemyItems == null)
             return;
 
-        var ingredient = AlchemyManager.ActiveAlchemyItems.ElementAtOrDefault(1);
-        var item = AlchemyManager.ActiveAlchemyItems.ElementAtOrDefault(0);
+        var ingredient = Game.AlchemyManager.ActiveAlchemyItems.ElementAtOrDefault(1);
+        var item = Game.AlchemyManager.ActiveAlchemyItems.ElementAtOrDefault(0);
 
         switch (type)
         {

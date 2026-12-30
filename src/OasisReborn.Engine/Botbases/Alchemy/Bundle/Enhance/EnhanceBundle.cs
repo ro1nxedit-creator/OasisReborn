@@ -48,7 +48,7 @@ internal class EnhanceBundle : IAlchemyBundle
         _shouldRun = false;
         _config = null;
 
-        AlchemyManager.CancelPending();
+        Game.AlchemyManager.CancelPending();
     }
 
     /// <summary>
@@ -157,7 +157,7 @@ internal class EnhanceBundle : IAlchemyBundle
                 && !AlchemyItemHelper.HasMagicOption(config.Item, RefMagicOpt.MaterialSteady)
             )
             {
-                if (!AlchemyManager.TryFuseMagicStone(_config.Item, steadyStone))
+                if (!Game.AlchemyManager.TryFuseMagicStone(_config.Item, steadyStone))
                     return;
 
                 _shouldRun = false;
@@ -178,7 +178,7 @@ internal class EnhanceBundle : IAlchemyBundle
                 && !AlchemyItemHelper.HasMagicOption(config.Item, RefMagicOpt.MaterialLuck)
             )
             {
-                if (!AlchemyManager.TryFuseMagicStone(_config.Item, luckyStone))
+                if (!Game.AlchemyManager.TryFuseMagicStone(_config.Item, luckyStone))
                     return;
 
                 _shouldRun = false;
@@ -198,7 +198,7 @@ internal class EnhanceBundle : IAlchemyBundle
                 && !AlchemyItemHelper.HasMagicOption(config.Item, RefMagicOpt.MaterialImmortal)
             )
             {
-                if (!AlchemyManager.TryFuseMagicStone(_config.Item, immortalStone))
+                if (!Game.AlchemyManager.TryFuseMagicStone(_config.Item, immortalStone))
                     return;
 
                 _shouldRun = false;
@@ -237,7 +237,7 @@ internal class EnhanceBundle : IAlchemyBundle
                     return;
                 }
 
-                if (!AlchemyManager.TryFuseMagicStone(_config.Item, astralStone))
+                if (!Game.AlchemyManager.TryFuseMagicStone(_config.Item, astralStone))
                     return;
 
                 _shouldRun = false;
@@ -267,7 +267,7 @@ internal class EnhanceBundle : IAlchemyBundle
         var powder = _luckyPowders.FirstOrDefault();
         var elixir = Game.Player.Inventory.GetItem(_config.Elixirs.First().ItemId);
 
-        AlchemyManager.TryFuseElixir(_config.Item, elixir, powder);
+        Game.AlchemyManager.TryFuseElixir(_config.Item, elixir, powder);
     }
 
     #endregion Methods

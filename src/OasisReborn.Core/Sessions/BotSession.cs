@@ -58,6 +58,8 @@ public sealed class BotSession
 
     public ShoppingManager ShoppingManager { get; } = new();
 
+    public AlchemyManager AlchemyManager { get; } = new();
+
     public Proxy Proxy { get; set; }
 
     internal SpawnPacketInfo SpawnInfo { get; set; }

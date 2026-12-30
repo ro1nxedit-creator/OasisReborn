@@ -67,4 +67,13 @@ public class SessionTests
 
         Assert.NotSame(first.ShoppingManager, second.ShoppingManager);
     }
+
+    [Fact]
+    public void Every_session_owns_its_own_alchemy_manager()
+    {
+        var first = SessionManager.Create("A");
+        var second = SessionManager.Create("B");
+
+        Assert.NotSame(first.AlchemyManager, second.AlchemyManager);
+    }
 }

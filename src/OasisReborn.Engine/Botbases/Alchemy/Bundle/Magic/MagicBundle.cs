@@ -56,7 +56,7 @@ internal class MagicBundle : IAlchemyBundle
     {
         _shouldRun = false;
 
-        AlchemyManager.CancelPending();
+        Game.AlchemyManager.CancelPending();
     }
 
     /// <summary>
@@ -171,7 +171,7 @@ internal class MagicBundle : IAlchemyBundle
 
             if (current == null || current.Value < current.Record.GetMaxValue())
             {
-                if (!AlchemyManager.TryFuseMagicStone(config.Item, magicStone))
+                if (!Game.AlchemyManager.TryFuseMagicStone(config.Item, magicStone))
                     continue;
 
                 _shouldRun = false;
@@ -308,8 +308,8 @@ internal class MagicBundle : IAlchemyBundle
         var translationName = GetErrorTranslationName(errorCode);
 
         Globals.View.AddLog(
-            AlchemyManager.ActiveAlchemyItems?.Count > 0
-                ? AlchemyManager.ActiveAlchemyItems.First().Record.GetRealName()
+            Game.AlchemyManager.ActiveAlchemyItems?.Count > 0
+                ? Game.AlchemyManager.ActiveAlchemyItems.First().Record.GetRealName()
                 : "",
             Game.ReferenceManager.GetTranslation(translationName)
         );

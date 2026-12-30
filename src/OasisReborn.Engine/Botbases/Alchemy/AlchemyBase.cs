@@ -40,7 +40,7 @@ public class AlchemyBase : IBotbase
 
     public void Tick()
     {
-        if (!Globals.View.IsRefreshing && !AlchemyManager.IsFusing)
+        if (!Globals.View.IsRefreshing && !Game.AlchemyManager.IsFusing)
             Globals.Botbase.Tick();
     }
 

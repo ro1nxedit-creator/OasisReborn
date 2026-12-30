@@ -18,7 +18,7 @@ public class AlchemyManager
 {
     #region Members
 
-    private static System.Timers.Timer _fusingTimer;
+    private System.Timers.Timer _fusingTimer;
 
     #endregion Members
 
@@ -29,7 +29,7 @@ public class AlchemyManager
     ///     Attention! This object is only set during alchemy operations and will be set to NULL if any ACK response has been
     ///     received!
     /// </summary>
-    public static List<InventoryItem>? ActiveAlchemyItems { get; internal set; }
+    public List<InventoryItem>? ActiveAlchemyItems { get; internal set; }
 
     /// <summary>
     ///     Gets a value indicating whether this instance is fusing.
@@ -37,7 +37,7 @@ public class AlchemyManager
     /// <value>
     ///     <c>true</c> if this instance is fusing; otherwise, <c>false</c>.
     /// </value>
-    public static bool IsFusing { get; internal set; }
+    public bool IsFusing { get; internal set; }
 
     #endregion Properties
 
@@ -46,7 +46,7 @@ public class AlchemyManager
     /// <summary>
     ///     Cancels the pending alchemy operation.
     /// </summary>
-    public static void CancelPending()
+    public void CancelPending()
     {
         var packet = new Packet(0x7150);
         packet.WriteByte(0x01);
@@ -61,7 +61,7 @@ public class AlchemyManager
     /// <param name="item">The item.</param>
     /// <param name="elixir">The elixir.</param>
     /// <param name="powder">The powder.</param>
-    public static bool TryFuseElixir(InventoryItem item, InventoryItem elixir, InventoryItem? powder)
+    public bool TryFuseElixir(InventoryItem item, InventoryItem elixir, InventoryItem? powder)
     {
         var itemInInventory = Game.Player.Inventory.GetItemAt(item.Slot);
         var elixirInInventory = Game.Player.Inventory.GetItemAt(elixir.Slot);
@@ -111,7 +111,7 @@ public class AlchemyManager
     /// </summary>
     /// <param name="item">The item.</param>
     /// <param name="magicStone">The elixir.</param>
-    public static bool TryFuseMagicStone(InventoryItem item, InventoryItem magicStone)
+    public bool TryFuseMagicStone(InventoryItem item, InventoryItem magicStone)
     {
         var itemInInventory = Game.Player.Inventory.GetItemAt(item.Slot);
         var stoneInInventory = Game.Player.Inventory.GetItemAt(magicStone.Slot);
@@ -152,7 +152,7 @@ public class AlchemyManager
     /// </summary>
     /// <param name="item">The item.</param>
     /// <param name="attributeStone">The attribute stone.</param>
-    public static bool TryFuseAttributeStone(InventoryItem item, InventoryItem attributeStone)
+    public bool TryFuseAttributeStone(InventoryItem item, InventoryItem attributeStone)
     {
         var itemInInventory = Game.Player.Inventory.GetItemAt(item.Slot);
         var stoneInInventory = Game.Player.Inventory.GetItemAt(attributeStone.Slot);
@@ -188,7 +188,7 @@ public class AlchemyManager
     /// <summary>
     ///     Starts the alchemy timer.
     /// </summary>
-    internal static void StartTimer()
+    internal void StartTimer()
     {
         IsFusing = true;
 
@@ -202,7 +202,7 @@ public class AlchemyManager
     /// <summary>
     ///     Stops the alchemy timer.
     /// </summary>
-    internal static void StopTimer()
+    internal void StopTimer()
     {
         IsFusing = false;
 
@@ -215,7 +215,7 @@ public class AlchemyManager
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The <see cref="ElapsedEventArgs" /> instance containing the event data.</param>
-    private static void FusingActionFusingTimerElapsed(object? sender, ElapsedEventArgs e)
+    private void FusingActionFusingTimerElapsed(object? sender, ElapsedEventArgs e)
     {
         StopTimer();
     }

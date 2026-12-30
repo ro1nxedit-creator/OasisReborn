@@ -23,26 +23,26 @@ internal static class GenericAlchemyRequestHandler
             var socketItem = Game.Player.Inventory.GetItemAt(packet.ReadByte()); //Target item
 
             if (item != null && socketItem != null)
-                AlchemyManager.ActiveAlchemyItems = new List<InventoryItem> { item, socketItem };
+                Game.AlchemyManager.ActiveAlchemyItems = new List<InventoryItem> { item, socketItem };
 
             return;
         }
 
         var slots = packet.ReadBytes(packet.ReadByte());
 
-        AlchemyManager.ActiveAlchemyItems = new List<InventoryItem>(slots.Length);
+        Game.AlchemyManager.ActiveAlchemyItems = new List<InventoryItem>(slots.Length);
 
         foreach (var slot in slots)
         {
             var item = Game.Player.Inventory.GetItemAt(slot);
 
             if (item != null)
-                AlchemyManager.ActiveAlchemyItems.Add(item);
+                Game.AlchemyManager.ActiveAlchemyItems.Add(item);
         }
 
         EventManager.FireEvent("OnFuseRequest", action, type);
 
-        AlchemyManager.IsFusing = true;
-        AlchemyManager.StartTimer();
+        Game.AlchemyManager.IsFusing = true;
+        Game.AlchemyManager.StartTimer();
     }
 }
