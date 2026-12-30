@@ -15,6 +15,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public ObservableCollection<SessionTabViewModel> Sessions { get; } = new();
 
+    public TrainingPageViewModel Training { get; } = new();
+
     public ObservableCollection<string> NavItems { get; } = new()
     {
         "التدريب",
@@ -47,5 +49,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         foreach (var tab in Sessions)
             tab.Refresh();
+
+        Training.Refresh();
     }
 }
