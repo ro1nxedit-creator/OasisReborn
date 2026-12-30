@@ -42,23 +42,23 @@ public partial class LogPageViewModel : ObservableObject
 {
     private const int MaxLines = 500;
 
+    private readonly Action<Action> _post;
+
     public ObservableCollection<LogLineViewModel> Lines { get; } = new();
 
     public LogPageViewModel()
+        : this(action => Dispatcher.UIThread.Post(action)) { }
+
+    /// <summary>
+    ///     <paramref name="post" /> runs an update on the UI thread (tests pass a synchronous one).
+    /// </summary>
+    public LogPageViewModel(Action<Action> post)
     {
+        _post = post;
         Log.MessageLogged += OnMessageLogged;
     }
 
-    private void OnMessageLogged(LogLevel level, string message)
-    {
-        if (!Dispatcher.UIThread.CheckAccess())
-        {
-            Dispatcher.UIThread.Post(() => Append(level, message));
-            return;
-        }
-
-        Append(level, message);
-    }
+    private void OnMessageLogged(LogLevel level, string message) => _post(() => Append(level, message));
 
     private void Append(LogLevel level, string message)
     {
