@@ -127,6 +127,8 @@ public static class Game
 
     public static Components.PickupManager PickupManager => Session.PickupManager;
 
+    public static Components.CommandManager CommandManager => Session.CommandManager;
+
     /// <summary>
     ///     Shows a notification in the game client using the notice chat type.
     /// </summary>

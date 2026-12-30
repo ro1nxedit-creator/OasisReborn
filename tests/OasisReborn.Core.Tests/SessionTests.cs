@@ -85,4 +85,13 @@ public class SessionTests
 
         Assert.NotSame(first.PickupManager, second.PickupManager);
     }
+
+    [Fact]
+    public void Every_session_owns_its_own_command_manager()
+    {
+        var first = SessionManager.Create("A");
+        var second = SessionManager.Create("B");
+
+        Assert.NotSame(first.CommandManager, second.CommandManager);
+    }
 }

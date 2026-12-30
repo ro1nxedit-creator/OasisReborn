@@ -37,7 +37,7 @@ internal class ChatRequestHook : IPacketHook
 
         var commandName = message.Split('\\')[1];
 
-        CommandManager.Execute(commandName);
+        Game.CommandManager.Execute(commandName);
 
         return null;
     }

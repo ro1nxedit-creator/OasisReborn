@@ -62,6 +62,8 @@ public sealed class BotSession
 
     public PickupManager PickupManager { get; } = new();
 
+    public CommandManager CommandManager { get; } = new();
+
     public Proxy Proxy { get; set; }
 
     internal SpawnPacketInfo SpawnInfo { get; set; }

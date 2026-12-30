@@ -41,6 +41,7 @@ public static class Startup
         Game.SkillManager.Initialize();
         Game.ShoppingManager.Initialize();
         Game.ScriptManager.Initialize();
+        Game.CommandManager.Initialize();
 
         var botbases = CreateBotbases();
         foreach (var botbase in botbases)

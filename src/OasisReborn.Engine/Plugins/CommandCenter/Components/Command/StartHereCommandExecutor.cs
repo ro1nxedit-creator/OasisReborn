@@ -16,6 +16,6 @@ internal class StartHereCommandExecutor : ICommandExecutor
         if (!silent)
             Game.ShowNotification("[RSBot] Starting bot at the current location");
 
-        return CommandManager.Execute("area", true) && CommandManager.Execute("start", true);
+        return Game.CommandManager.Execute("area", true) && Game.CommandManager.Execute("start", true);
     }
 }

@@ -6,14 +6,14 @@ using OasisReborn.Core.Components.Command;
 
 namespace OasisReborn.Core.Components;
 
-public static class CommandManager
+public class CommandManager
 {
-    private static List<ICommandExecutor> _commands;
+    private List<ICommandExecutor> _commands;
 
     /// <summary>
     ///     Initializes the command manager.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         _commands = new List<ICommandExecutor>(16);
 
@@ -40,7 +40,7 @@ public static class CommandManager
     /// <param name="command"></param>
     /// <param name="silent"></param>
     /// <returns></returns>
-    public static bool Execute(string command, bool silent = false)
+    public bool Execute(string command, bool silent = false)
     {
         if (string.IsNullOrEmpty(command) || command == "none")
             return true;
@@ -57,7 +57,7 @@ public static class CommandManager
     /// </summary>
     /// <param name="commandName"></param>
     /// <returns></returns>
-    public static ICommandExecutor GetExecutor(string commandName)
+    public ICommandExecutor GetExecutor(string commandName)
     {
         return _commands.FirstOrDefault(c => c.CommandName == commandName);
     }
@@ -68,7 +68,7 @@ public static class CommandManager
     ///     Value = Command description
     /// </summary>
     /// <returns></returns>
-    public static Dictionary<string, string> GetCommandDescriptions()
+    public Dictionary<string, string> GetCommandDescriptions()
     {
         var result = new Dictionary<string, string>(16) { { "none", "No action" } };
 

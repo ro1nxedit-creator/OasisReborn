@@ -39,4 +39,12 @@ public class StartupTests
             GlobalConfig.Save();
         }
     }
+
+    [Fact]
+    public void Startup_initializes_the_command_manager()
+    {
+        Startup.Initialize();
+
+        Assert.True(Game.CommandManager.GetCommandDescriptions().Count > 1);
+    }
 }
