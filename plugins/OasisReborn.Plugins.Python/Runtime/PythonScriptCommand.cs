@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -11,6 +11,8 @@ namespace OasisReborn.Plugins.Python.Runtime
     public class PythonScriptCommand : IScriptCommand
     {
         #region Properties
+
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
 
         public string Name => "python";
 
