@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -6,7 +8,7 @@ using OasisReborn.Core;
 namespace OasisReborn.App.ViewModels;
 
 /// <summary>
-///     The sidebar sections other than Training, in sidebar order.
+///     The sidebar sections, in sidebar order.
 /// </summary>
 public enum SidebarSection
 {
@@ -21,18 +23,66 @@ public enum SidebarSection
     Log = 8,
 }
 
-public sealed record SectionRow(string Label, string Value);
+/// <summary>
+///     One row of a sidebar page: a label and a text box, a check box, or a read-only value.
+/// </summary>
+public partial class SectionRowViewModel : ObservableObject
+{
+    private readonly Action<string>? _setText;
+    private readonly Action<bool>? _setBool;
+
+    [ObservableProperty]
+    private string _textValue = string.Empty;
+
+    [ObservableProperty]
+    private bool _boolValue;
+
+    public SectionRowViewModel(string label, string value)
+    {
+        Label = label;
+        _textValue = value;
+    }
+
+    public SectionRowViewModel(string label, bool value, Action<bool> setBool)
+    {
+        Label = label;
+        _boolValue = value;
+        _setBool = setBool;
+    }
+
+    public SectionRowViewModel(string label, string value, Action<string> setText)
+    {
+        Label = label;
+        _textValue = value;
+        _setText = setText;
+    }
+
+    public string Label { get; }
+
+    public bool IsBool => _setBool != null;
+
+    public bool IsText => _setText != null;
+
+    public bool IsReadOnly => !IsBool && !IsText;
+
+    partial void OnTextValueChanged(string value) => _setText?.Invoke(value);
+
+    partial void OnBoolValueChanged(bool value) => _setBool?.Invoke(value);
+}
 
 /// <summary>
-///     A read-only sidebar page: a title and a few label/value rows read from the game state.
+///     A sidebar page: editable settings (bound to the config, saved on change) plus a few read-only values.
 /// </summary>
 public partial class SectionPageViewModel : ObservableObject
 {
     private readonly SidebarSection _section;
+    private readonly List<(SectionRowViewModel Row, Func<string> Get)> _readOnly = new();
 
     public SectionPageViewModel(SidebarSection section)
     {
         _section = section;
+        BuildRows();
+        Refresh();
     }
 
     public string Title =>
@@ -48,61 +98,96 @@ public partial class SectionPageViewModel : ObservableObject
             _ => "التدريب",
         };
 
-    public ObservableCollection<SectionRow> Rows { get; } = new();
+    public ObservableCollection<SectionRowViewModel> Rows { get; } = new();
 
+    /// <summary>
+    ///     Re-reads the read-only rows. Editable rows keep what the user typed.
+    /// </summary>
     public void Refresh()
     {
-        Rows.Clear();
+        foreach (var (row, get) in _readOnly)
+            row.TextValue = get();
+    }
 
+    private void BuildRows()
+    {
         switch (_section)
         {
             case SidebarSection.Lure:
                 var lure = PlayerConfig.Profile.Lure;
-                Add("المنطقة", string.IsNullOrEmpty(lure.Area?.Name) ? "—" : lure.Area.Name);
-                Add("السكربت", string.IsNullOrEmpty(lure.SelectedScriptPath) ? "—" : lure.SelectedScriptPath);
-                Add("Walk randomly", YesNo(lure.WalkRandomly));
+                AddBool("Walk randomly", lure.WalkRandomly, v => { lure.WalkRandomly = v; PlayerConfig.Save(); });
+                AddBool("Stay at center", lure.StayAtCenter, v => { lure.StayAtCenter = v; PlayerConfig.Save(); });
+                AddBool("Use script", lure.UseScript, v => { lure.UseScript = v; PlayerConfig.Save(); });
+                AddBool("Use speed drug", lure.UseSpeedDrug, v => { lure.UseSpeedDrug = v; PlayerConfig.Save(); });
+                AddText("Script path", lure.SelectedScriptPath, v => { lure.SelectedScriptPath = v; PlayerConfig.Save(); });
+                AddReadOnly("المنطقة", () => string.IsNullOrEmpty(lure.Area?.Name) ? "—" : lure.Area.Name);
                 break;
 
             case SidebarSection.Trade:
                 var trade = PlayerConfig.Profile.Trade;
-                Add("المسار", trade.SelectedRouteListIndex.ToString(CultureInfo.InvariantCulture));
-                Add("Trace player", trade.TracePlayer ? trade.TracePlayerName : "لا");
-                Add("Town script", YesNo(trade.RunTownScript));
+                AddBool("Trace player", trade.TracePlayer, v => { trade.TracePlayer = v; PlayerConfig.Save(); });
+                AddText("Trace player name", trade.TracePlayerName, v => { trade.TracePlayerName = v; PlayerConfig.Save(); });
+                AddBool("Run town script", trade.RunTownScript, v => { trade.RunTownScript = v; PlayerConfig.Save(); });
+                AddBool("Use route scripts", trade.UseRouteScripts, v => { trade.UseRouteScripts = v; PlayerConfig.Save(); });
+                AddBool("Mount transport", trade.MountTransport, v => { trade.MountTransport = v; PlayerConfig.Save(); });
+                AddBool("Wait for hunter", trade.WaitForHunter, v => { trade.WaitForHunter = v; PlayerConfig.Save(); });
+                AddReadOnly("المسار", () => trade.SelectedRouteListIndex.ToString(CultureInfo.InvariantCulture));
                 break;
 
             case SidebarSection.Alchemy:
-                Add("الإعدادات", "بتتظبط من botbase الـ Alchemy");
+                AddReadOnly("الإعدادات", () => "بتتظبط من botbase الـ Alchemy");
                 break;
 
             case SidebarSection.Skills:
-                Add("المهارات المتعلمة", Game.Player?.Skills?.KnownSkills?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
-                Add("الماستري", Game.Player?.Skills?.Masteries?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
-                Add("Use skills in order", YesNo(PlayerConfig.Profile.Skills.UseSkillsInOrder));
+                var skills = PlayerConfig.Profile.Skills;
+                AddBool("Use skills in order", skills.UseSkillsInOrder, v => { skills.UseSkillsInOrder = v; PlayerConfig.Save(); });
+                AddReadOnly("المهارات المتعلمة", () => Game.Player?.Skills?.KnownSkills?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
+                AddReadOnly("الماستري", () => Game.Player?.Skills?.Masteries?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
                 break;
 
             case SidebarSection.Inventory:
-                Add("العناصر", Game.Player?.Inventory?.GetNormalPartItems().Count.ToString(CultureInfo.InvariantCulture) ?? "—");
-                Add("الفاضي", Game.Player?.Inventory?.FreeSlots.ToString(CultureInfo.InvariantCulture) ?? "—");
-                Add("Gold", Game.Player?.Gold.ToString("N0", CultureInfo.InvariantCulture) ?? "—");
+                var inventory = PlayerConfig.Profile.Inventory;
+                AddBool("Auto sort", inventory.AutoSort, v => { inventory.AutoSort = v; PlayerConfig.Save(); });
+                AddReadOnly("العناصر", () => Game.Player?.Inventory?.GetNormalPartItems().Count.ToString(CultureInfo.InvariantCulture) ?? "—");
+                AddReadOnly("الفاضي", () => Game.Player?.Inventory?.FreeSlots.ToString(CultureInfo.InvariantCulture) ?? "—");
+                AddReadOnly("Gold", () => Game.Player?.Gold.ToString("N0", CultureInfo.InvariantCulture) ?? "—");
                 break;
 
             case SidebarSection.Party:
-                Add("في بارتي", YesNo(Game.Party?.IsInParty ?? false));
-                Add("الأعضاء", Game.Party?.Members?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
+                var party = PlayerConfig.Profile.Party;
+                AddBool("Allow invitations", party.AllowInvitations, v => { party.AllowInvitations = v; PlayerConfig.Save(); });
+                AddBool("Accept all", party.AcceptAll, v => { party.AcceptAll = v; PlayerConfig.Save(); });
+                AddBool("Accept if bot stopped", party.AcceptIfBotStopped, v => { party.AcceptIfBotStopped = v; PlayerConfig.Save(); });
+                AddBool("Invite all", party.InviteAll, v => { party.InviteAll = v; PlayerConfig.Save(); });
+                AddBool("EXP auto share", party.ExpAutoShare, v => { party.ExpAutoShare = v; PlayerConfig.Save(); });
+                AddBool("Item auto share", party.ItemAutoShare, v => { party.ItemAutoShare = v; PlayerConfig.Save(); });
+                AddReadOnly("في بارتي", () => YesNo(Game.Party?.IsInParty ?? false));
+                AddReadOnly("الأعضاء", () => Game.Party?.Members?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
                 break;
 
             case SidebarSection.Settings:
-                Add("Client type", GlobalConfig.Profile.Bot.ClientType.ToString());
-                Add("Silkroad directory", string.IsNullOrEmpty(GlobalConfig.Profile.SilkroadDirectory) ? "—" : GlobalConfig.Profile.SilkroadDirectory);
-                Add("Division / Gateway", $"{GlobalConfig.Profile.DivisionIndex} / {GlobalConfig.Profile.GatewayIndex}");
-                Add("اللغة", Kernel.Language);
+                AddText(
+                    "Silkroad directory",
+                    GlobalConfig.Profile.SilkroadDirectory,
+                    v => { GlobalConfig.Profile.SilkroadDirectory = v; GlobalConfig.Save(); }
+                );
+                AddReadOnly("Client type", () => GlobalConfig.Profile.Bot.ClientType.ToString());
+                AddReadOnly("Division / Gateway", () => $"{GlobalConfig.Profile.DivisionIndex} / {GlobalConfig.Profile.GatewayIndex}");
+                AddReadOnly("اللغة", () => Kernel.Language);
                 break;
         }
-
-        OnPropertyChanged(string.Empty);
     }
 
-    private void Add(string label, string value) => Rows.Add(new SectionRow(label, value));
+    private void AddBool(string label, bool value, Action<bool> set) => Rows.Add(new SectionRowViewModel(label, value, set));
+
+    private void AddText(string label, string value, Action<string> set) => Rows.Add(new SectionRowViewModel(label, value, set));
+
+    private void AddReadOnly(string label, Func<string> get)
+    {
+        var row = new SectionRowViewModel(label, get());
+        Rows.Add(row);
+        _readOnly.Add((row, get));
+    }
 
     private static string YesNo(bool value) => value ? "آه" : "لا";
 }
