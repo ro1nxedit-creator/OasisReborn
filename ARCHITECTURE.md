@@ -32,6 +32,8 @@ protocol by itself with no game client at all.
 6. **Out-of-process memory patching** — fragile, needs elevation, breaks on
    client updates.
 7. **No tests** — the protocol code is the most valuable asset and has none.
+8. **One bot per process** — a second account means a second window and a
+   second copy of every setting.
 
 ## 3. Target shape
 
@@ -63,7 +65,30 @@ protocol by itself with no game client at all.
   models / a local channel. Plugins contribute view models, not windows.
 - **Clientless mode** needs no agent at all.
 
-## 4. Technology choices
+## 4. Multi-account: one window, tabs
+
+One application window hosts every account. A tab strip runs across the top,
+one tab per account/character, and switching tabs does not stop anything —
+every session keeps running in the background.
+
+- **One `BotSession` per tab.** A session owns its proxy, connection, packet
+  queue, botbase, config profile and log sink. Only the UI shell and the
+  plugin host are shared.
+- **Tab label** — character name, level and a status dot: green = running,
+  amber = connecting or paused, grey = stopped, red = error.
+- **Add an account** — a `+` button opens a small sheet: profile, account,
+  character, and whether to launch the game client or run clientless.
+- **Tab menu** — start, stop, reconnect, duplicate the settings into a new
+  tab, close.
+- **Isolation** — a disconnect or a crash in one session stays in its tab; the
+  other sessions keep running.
+- **Log** — each session has its own sink; the log panel follows the active
+  tab and can show all sessions.
+- **Limits** — a client-attached session needs its own game client process and
+  its own local proxy port; a clientless session needs neither. The session
+  count is bounded by memory and by the game's own multi-client limit.
+
+## 5. Technology choices
 
 | Concern | Choice | Why |
 | --- | --- | --- |
@@ -86,7 +111,7 @@ Considered and rejected:
 - **Go for the proxy**: fine for TCP, weak for x86 in-process work.
 - **Python**: no.
 
-## 5. Solution layout
+## 6. Solution layout
 
 ```
 src/
@@ -102,7 +127,7 @@ tests/
 docs/
 ```
 
-## 6. Migration phases
+## 7. Migration phases
 
 0. **Skeleton** — solution, CI, license, docs. No behaviour.
 1. **Protocol core** — port crypto, packet reader/writer, handlers from
@@ -114,14 +139,14 @@ docs/
 4. **Plugins + UI** — contract package, plugin host, Avalonia shell, then port
    plugins one at a time.
 
-## 7. What stays the same
+## 8. What stays the same
 
 - The wire protocol and the supported client versions.
 - The protocol tables: opcodes, packet structures, object definitions.
 - The navigation mesh algorithm and the townloop scripts.
 - The translation files.
 
-## 8. Out of scope for now
+## 9. Out of scope for now
 
 - Anti-cheat bypass code. The rebuild is designed around the protocol, the
   proxy and the navigation — not around defeating client protection.

@@ -15,6 +15,7 @@ OasisBot works, but its structure has become hard to change:
 - A C++ loader using Detours, injected through a `dsound` proxy DLL, hooking Winsock.
 - The bot patches the game client's memory from outside the process.
 - No unit tests for the core.
+- One bot window per account: a second account is a second process.
 
 ## Target stack
 
@@ -29,6 +30,7 @@ OasisBot works, but its structure has become hard to change:
 | Plugins        | reflection over `Data/`, shared    | contract NuGet package, `AssemblyLoadContext` per plugin |
 | Config         | mixed XML/JSON                     | System.Text.Json + JSON schema              |
 | Tests & CI     | none for the core                  | xUnit + packet replay, GitHub Actions       |
+| Multi-account  | one bot window per account         | one window, a tab per account (`BotSession`) |
 
 ## License
 
