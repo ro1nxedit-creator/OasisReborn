@@ -40,6 +40,8 @@ public static class Startup
         botbase.Register();
         Kernel.Bot.SetBotbase(botbase);
 
+        ClientManager.Launcher = new GameClientLauncher();
+
         if (!InitializeArchiveFiles(session))
             return false;
 
