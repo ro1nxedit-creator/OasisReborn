@@ -6,6 +6,11 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats;
 internal interface IStatisticCalculator
 {
     /// <summary>
+    ///     The session the calculator reads.
+    /// </summary>
+    OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
+    /// <summary>
     ///     Gets the name.
     /// </summary>
     /// <value>

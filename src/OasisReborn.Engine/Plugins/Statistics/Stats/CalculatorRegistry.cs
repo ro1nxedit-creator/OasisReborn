@@ -40,6 +40,7 @@ internal static class CalculatorRegistry
         foreach (var handler in types)
         {
             var instance = (IStatisticCalculator)Activator.CreateInstance(handler);
+            instance.Session = OasisReborn.Core.Sessions.SessionManager.Current;
             instance.Initialize();
             Calculators.Add(instance);
         }

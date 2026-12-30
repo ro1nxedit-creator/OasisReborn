@@ -7,6 +7,8 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats.Calculators.Static;
 
 internal class BottingTime : IStatisticCalculator
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     public string Name => "BottingTime";

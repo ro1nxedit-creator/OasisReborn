@@ -2,6 +2,7 @@ using OasisReborn.Core;
 using OasisReborn.Core.Sessions;
 using OasisReborn.Engine;
 using OasisReborn.Engine.Plugins.Skills;
+using OasisReborn.Engine.Plugins.Statistics.Stats;
 using OasisReborn.Engine.Training.Bundle;
 using Xunit;
 
@@ -74,5 +75,14 @@ public class StartupTests
         Startup.Initialize();
 
         Assert.Same(SessionManager.Current, SkillsPlugin.Instance.Manager.Session);
+    }
+
+    [Fact]
+    public void Startup_gives_the_statistics_calculators_their_session()
+    {
+        Startup.Initialize();
+
+        Assert.NotEmpty(CalculatorRegistry.Calculators);
+        Assert.All(CalculatorRegistry.Calculators, c => Assert.Same(SessionManager.Current, c.Session));
     }
 }

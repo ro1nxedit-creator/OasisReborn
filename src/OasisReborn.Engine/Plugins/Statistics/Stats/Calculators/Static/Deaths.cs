@@ -7,6 +7,8 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats.Calculators.Static;
 
 internal class Deaths : IStatisticCalculator
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     private int _deathsCounter;
     public string Name => "Deaths";
     public string Label => LanguageManager.GetLang("Calculators.Deaths.Label");

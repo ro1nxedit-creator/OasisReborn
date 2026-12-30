@@ -8,6 +8,8 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats.Calculators.Live;
 
 internal class KillsPerHour : IStatisticCalculator
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     The current tick index
     /// </summary>
@@ -46,7 +48,7 @@ internal class KillsPerHour : IStatisticCalculator
     /// <inheritdoc />
     public object GetValue()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return 0;
 
         if (++_currentTickIndex >= _values.Length)

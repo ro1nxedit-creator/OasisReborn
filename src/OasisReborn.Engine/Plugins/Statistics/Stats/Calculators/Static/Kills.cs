@@ -7,6 +7,8 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats.Calculators.Static;
 
 internal class Kills : IStatisticCalculator
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     The initial value
     /// </summary>
@@ -30,7 +32,7 @@ internal class Kills : IStatisticCalculator
     /// <inheritdoc />
     public object GetValue()
     {
-        return !Game.Ready ? 0 : _lastTickValue;
+        return !Session.Ready ? 0 : _lastTickValue;
     }
 
     /// <inheritdoc />

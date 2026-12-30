@@ -8,6 +8,8 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats.Calculators.Live;
 
 internal class SkillPointsPerHour : IStatisticCalculator
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     The current tick index
     /// </summary>
@@ -41,14 +43,14 @@ internal class SkillPointsPerHour : IStatisticCalculator
     /// <inheritdoc />
     public object GetValue()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return 0;
 
         if (++_currentTickIndex >= _values.Length)
             _currentTickIndex = 0;
 
-        _values[_currentTickIndex] = Convert.ToInt32(Game.Player.SkillPoints) - _lastTickValue;
-        _lastTickValue = Convert.ToInt32(Game.Player.SkillPoints);
+        _values[_currentTickIndex] = Convert.ToInt32(Session.Player.SkillPoints) - _lastTickValue;
+        _lastTickValue = Convert.ToInt32(Session.Player.SkillPoints);
 
         return _values.Sum(val => val) / _values.Length * 3600;
     }
@@ -56,10 +58,10 @@ internal class SkillPointsPerHour : IStatisticCalculator
     /// <inheritdoc />
     public void Reset()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return;
 
-        _lastTickValue = Convert.ToInt32(Game.Player.SkillPoints);
+        _lastTickValue = Convert.ToInt32(Session.Player.SkillPoints);
         _values = new int[60];
     }
 

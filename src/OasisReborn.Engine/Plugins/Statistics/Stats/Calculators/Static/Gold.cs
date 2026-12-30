@@ -6,6 +6,8 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats.Calculators.Static;
 
 internal class Gold : IStatisticCalculator
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     The initial value
     /// </summary>
@@ -29,19 +31,19 @@ internal class Gold : IStatisticCalculator
     /// <inheritdoc />
     public object GetValue()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return 0;
 
-        return Game.Player.Gold - (double)_initialValue;
+        return Session.Player.Gold - (double)_initialValue;
     }
 
     /// <inheritdoc />
     public void Reset()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return;
 
-        _initialValue = Game.Player.Gold;
+        _initialValue = Session.Player.Gold;
     }
 
     /// <inheritdoc />

@@ -6,6 +6,8 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats.Calculators.Static;
 
 internal class LevelUps : IStatisticCalculator
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     The initial value
     /// </summary>
@@ -29,19 +31,19 @@ internal class LevelUps : IStatisticCalculator
     /// <inheritdoc />
     public object GetValue()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return 0;
 
-        return Game.Player.Level - (double)_initialValue;
+        return Session.Player.Level - (double)_initialValue;
     }
 
     /// <inheritdoc />
     public void Reset()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return;
 
-        _initialValue = Game.Player.Level;
+        _initialValue = Session.Player.Level;
     }
 
     /// <inheritdoc />

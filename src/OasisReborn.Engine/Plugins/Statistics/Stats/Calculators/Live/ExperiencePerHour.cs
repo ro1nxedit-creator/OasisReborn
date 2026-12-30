@@ -8,6 +8,8 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats.Calculators.Live;
 
 internal class ExperiencePerHour : IStatisticCalculator
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     The current tick index
     /// </summary>
@@ -41,11 +43,11 @@ internal class ExperiencePerHour : IStatisticCalculator
     /// <inheritdoc />
     public object GetValue()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return 0;
 
         var currentPercent =
-            Game.Player.Experience / (double)Game.ReferenceManager.GetRefLevel(Game.Player.Level).Exp_C * 100;
+            Session.Player.Experience / (double)Session.ReferenceManager.GetRefLevel(Session.Player.Level).Exp_C * 100;
 
         if (++_currentTickIndex >= _values.Length)
             _currentTickIndex = 0;
@@ -59,11 +61,11 @@ internal class ExperiencePerHour : IStatisticCalculator
     /// <inheritdoc />
     public void Reset()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return;
 
         _lastTickValue =
-            Game.Player.Experience / (double)Game.ReferenceManager.GetRefLevel(Game.Player.Level).Exp_C * 100;
+            Session.Player.Experience / (double)Session.ReferenceManager.GetRefLevel(Session.Player.Level).Exp_C * 100;
 
         _values = new double[60];
     }

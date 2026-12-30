@@ -8,6 +8,8 @@ namespace OasisReborn.Engine.Plugins.Statistics.Stats.Calculators.Static;
 
 internal class Experience : IStatisticCalculator
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     The initial level
     /// </summary>
@@ -41,10 +43,10 @@ internal class Experience : IStatisticCalculator
     /// <inheritdoc />
     public object GetValue()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return 0;
 
-        var levelDifference = Game.Player.Level - _initialLevel;
+        var levelDifference = Session.Player.Level - _initialLevel;
 
         double gainedExpPercent = 0;
         var offset = _initialOffset;
@@ -56,7 +58,7 @@ internal class Experience : IStatisticCalculator
             }
 
         gainedExpPercent +=
-            Game.Player.Experience / (double)Game.ReferenceManager.GetRefLevel(Game.Player.Level).Exp_C * 100 - offset;
+            Session.Player.Experience / (double)Session.ReferenceManager.GetRefLevel(Session.Player.Level).Exp_C * 100 - offset;
 
         return Math.Round(gainedExpPercent, 2);
     }
@@ -64,16 +66,16 @@ internal class Experience : IStatisticCalculator
     /// <inheritdoc />
     public void Reset()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return;
 
         //EXP Percent
         _initialValue =
-            Game.Player.Experience / (double)Game.ReferenceManager.GetRefLevel(Game.Player.Level).Exp_C * 100;
+            Session.Player.Experience / (double)Session.ReferenceManager.GetRefLevel(Session.Player.Level).Exp_C * 100;
 
         _initialOffset = _initialValue;
 
-        _initialLevel = Game.Player.Level;
+        _initialLevel = Session.Player.Level;
     }
 
     /// <inheritdoc />
@@ -86,6 +88,6 @@ internal class Experience : IStatisticCalculator
     {
         //EXP Percent
         _initialValue =
-            Game.Player.Experience / (double)Game.ReferenceManager.GetRefLevel(Game.Player.Level).Exp_C * 100;
+            Session.Player.Experience / (double)Session.ReferenceManager.GetRefLevel(Session.Player.Level).Exp_C * 100;
     }
 }
