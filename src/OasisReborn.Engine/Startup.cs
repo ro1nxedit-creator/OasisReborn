@@ -1,0 +1,75 @@
+#nullable disable warnings
+using System;
+using System.IO;
+using OasisReborn.Core;
+using OasisReborn.Core.Client;
+using OasisReborn.Core.Components;
+using OasisReborn.Core.Network;
+using OasisReborn.Core.Sessions;
+using OasisReborn.Engine.Training;
+using OasisReborn.FileSystem;
+
+namespace OasisReborn.Engine;
+
+/// <summary>
+///     Brings the current session up: config, packet handlers, managers, the default botbase,
+///     the PK2 archives and the game reference data.
+/// </summary>
+public static class Startup
+{
+    /// <summary>
+    ///     Runs the startup sequence. Returns false when the game data could not be loaded
+    ///     (e.g. no Silkroad directory configured); the handlers and managers are registered either way.
+    /// </summary>
+    public static bool Initialize()
+    {
+        GlobalConfig.Load();
+
+        var session = SessionManager.Current;
+        session.ClientType = GlobalConfig.Profile.Bot.ClientType;
+
+        BuiltInHandlers.Register(session.Packets);
+        BuiltInHandlers.RegisterHooks(session.Packets);
+
+        ClientlessManager.Initialize();
+        SkillManager.Initialize();
+        ShoppingManager.Initialize();
+        ScriptManager.Initialize();
+
+        var botbase = new TrainingBase();
+        botbase.Register();
+        Kernel.Bot.SetBotbase(botbase);
+
+        if (!InitializeArchiveFiles(session))
+            return false;
+
+        session.ReferenceManager = new ReferenceManager();
+        session.ReferenceManager.Load();
+
+        return true;
+    }
+
+    private static bool InitializeArchiveFiles(BotSession session)
+    {
+        var directory = GlobalConfig.Profile.SilkroadDirectory;
+        var pk2Key = GlobalConfig.Profile.Pk2Key;
+
+        if (string.IsNullOrWhiteSpace(directory))
+        {
+            Log.Warn("[Startup] No Silkroad directory configured; set it in the Settings page.");
+            return false;
+        }
+
+        try
+        {
+            session.MediaPk2 = new PackFileSystem(Path.Combine(directory, "media.pk2"), pk2Key);
+            session.DataPk2 = new PackFileSystem(Path.Combine(directory, "data.pk2"), pk2Key);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"[Startup] Could not open the game archives in '{directory}': {ex.Message}");
+            return false;
+        }
+    }
+}
