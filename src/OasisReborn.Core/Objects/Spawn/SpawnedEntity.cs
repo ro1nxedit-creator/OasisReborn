@@ -63,7 +63,7 @@ public class SpawnedEntity
     /// <value>
     ///     The record.
     /// </value>
-    public RefObjChar Record => Session.ReferenceManager.GetRefObjChar(Id);
+    public RefObjChar Record => Session?.ReferenceManager?.GetRefObjChar(Id);
 
     /// <summary>
     ///     Gets the race.
