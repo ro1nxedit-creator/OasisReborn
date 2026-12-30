@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="OasisReborn.App.MainWindow"
+        Title="OasisReborn"
+        Width="1180" Height="720"
+        Background="#0b0e13">
+  <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+    <TextBlock Text="OasisReborn" FontSize="28" FontWeight="Bold" Foreground="#e6edf3" HorizontalAlignment="Center" />
+    <TextBlock Text="skeleton — UI comes next" FontSize="14" Foreground="#8b98a8" HorizontalAlignment="Center" />
+  </StackPanel>
+</Window>

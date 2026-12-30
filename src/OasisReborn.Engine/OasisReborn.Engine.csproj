@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>OasisReborn.Engine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OasisReborn.Contracts\OasisReborn.Contracts.csproj" />
+    <ProjectReference Include="..\OasisReborn.Core\OasisReborn.Core.csproj" />
+  </ItemGroup>
+</Project>

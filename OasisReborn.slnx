@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/OasisReborn.Contracts/OasisReborn.Contracts.csproj" />
+  <Project Path="src/OasisReborn.Core/OasisReborn.Core.csproj" />
+  <Project Path="src/OasisReborn.Engine/OasisReborn.Engine.csproj" />
+  <Project Path="src/OasisReborn.App/OasisReborn.App.csproj" />
+  <Project Path="tests/OasisReborn.Core.Tests/OasisReborn.Core.Tests.csproj" />
+</Solution>

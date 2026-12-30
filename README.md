@@ -2,7 +2,7 @@
 
 A modern rebuild of [OasisBot](https://github.com/Silkroad-Developer-Community/OasisBot) — a Silkroad Online bot — on a new architecture.
 
-> **Status: design phase.** Nothing is implemented yet. The proposal lives in [ARCHITECTURE.md](ARCHITECTURE.md).
+> **Status: skeleton.** The solution, CI and an empty Avalonia shell exist. The protocol and the engine are not implemented yet. The proposal lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Why a rebuild
 
@@ -31,6 +31,16 @@ OasisBot works, but its structure has become hard to change:
 | Config         | mixed XML/JSON                     | System.Text.Json + JSON schema              |
 | Tests & CI     | none for the core                  | xUnit + packet replay, GitHub Actions       |
 | Multi-account  | one bot window per account         | one window, a tab per account (`BotSession`) |
+
+## Build
+
+Needs the .NET 10 SDK.
+
+```shell
+dotnet build OasisReborn.slnx
+dotnet test OasisReborn.slnx
+dotnet run --project src/OasisReborn.App
+```
 
 ## License
 
