@@ -713,7 +713,7 @@ public static class ShoppingManager
         if (SelectedEntity != null && SelectedEntity.Record.CodeName == npcCodeName)
             return;
 
-        if (!SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))
         {
             Log.Warn("Cannot access the NPC [" + npcCodeName + "] because it does not exist nearby.");
 
@@ -775,7 +775,7 @@ public static class ShoppingManager
     /// <param name="option"></param>
     public static void ChooseTalkOption(string npcCodeName, TalkOption option)
     {
-        if (!SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))
         {
             Log.Debug("Cannot access the NPC [" + npcCodeName + "] because it does not exist nearby.");
 

@@ -277,7 +277,7 @@ public static class SkillManager
         if (!Game.Player.Skills.HasSkill(skill.Id))
             return false;
 
-        if (!SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
             return false;
 
         if (entity.State.LifeState == LifeState.Dead)
@@ -318,7 +318,7 @@ public static class SkillManager
         if (!Game.Player.Skills.HasSkill(skill.Id))
             return false;
 
-        if (!SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
             return false;
 
         if (entity.State.LifeState == LifeState.Dead)

@@ -30,7 +30,7 @@ internal class CharacterDataEndResponse : IPacketHandler
     /// <param name="packet">The packet.</param>
     public void Invoke(Packet packet)
     {
-        SpawnManager.Clear();
+        Game.SpawnManager.Clear();
 
         packet = Game.ChunkedPacket;
         packet.Lock();

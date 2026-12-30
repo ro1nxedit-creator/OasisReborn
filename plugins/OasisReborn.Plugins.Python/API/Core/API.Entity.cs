@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Python.Runtime;
 using OasisReborn.Core;
 using OasisReborn.Core.Components;
@@ -40,7 +40,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                 var result = new PyList();
                 if (Game.Player == null)
                     return result;
-                if (!SpawnManager.TryGetEntities<SpawnedCos>(out var pets))
+                if (!Game.SpawnManager.TryGetEntities<SpawnedCos>(out var pets))
                     return result;
 
                 foreach (var cos in pets)
@@ -76,7 +76,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                 var result = new PyList();
                 if (Game.Player == null)
                     return result;
-                if (!SpawnManager.TryGetEntities<SpawnedMonster>(out var monsters))
+                if (!Game.SpawnManager.TryGetEntities<SpawnedMonster>(out var monsters))
                     return new PyList();
 
                 foreach (var monster in monsters)
@@ -156,7 +156,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                 {
                     return result;
                 }
-                if (!SpawnManager.TryGetEntities<SpawnedPlayer>(out var players))
+                if (!Game.SpawnManager.TryGetEntities<SpawnedPlayer>(out var players))
                     return new PyList();
 
                 foreach (var player in players)
@@ -189,7 +189,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                 {
                     return result;
                 }
-                if (!SpawnManager.TryGetEntities<SpawnedNpcNpc>(out var entities))
+                if (!Game.SpawnManager.TryGetEntities<SpawnedNpcNpc>(out var entities))
                     return new PyList();
                 foreach (var entity in entities)
                 {

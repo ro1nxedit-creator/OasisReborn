@@ -33,7 +33,7 @@ internal class MovementBundle : IBundle
         if (Game.SelectedEntity != null && !LastEntityWasBehindObstacle)
             return;
 
-        var playerUnderAttack = SpawnManager.Any<SpawnedMonster>(m =>
+        var playerUnderAttack = Game.SpawnManager.Any<SpawnedMonster>(m =>
             m.AttackingPlayer && Container.Bot.Area.IsInSight(m)
         );
         if (playerUnderAttack && !LastEntityWasBehindObstacle)

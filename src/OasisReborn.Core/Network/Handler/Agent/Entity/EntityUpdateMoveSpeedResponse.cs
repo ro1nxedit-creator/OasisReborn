@@ -41,7 +41,7 @@ internal class EntityUpdateMoveSpeedResponse : IPacketHandler
         }
         else
         {
-            if (!SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var bionic))
+            if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var bionic))
                 return;
 
             bionic.SetSpeed(walkSpeed, runSpeed);

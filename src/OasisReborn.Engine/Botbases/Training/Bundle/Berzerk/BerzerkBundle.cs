@@ -33,7 +33,7 @@ internal class BerzerkBundle : IBundle
 
         if (Config.SurroundedByMonsters)
         {
-            var mobAmount = SpawnManager.Count<SpawnedMonster>(m => m.AttackingPlayer && m.DistanceToPlayer < 20);
+            var mobAmount = Game.SpawnManager.Count<SpawnedMonster>(m => m.AttackingPlayer && m.DistanceToPlayer < 20);
             if (mobAmount >= Config.SurroundingMonsterAmount)
             {
                 Game.Player.EnterBerzerkMode();

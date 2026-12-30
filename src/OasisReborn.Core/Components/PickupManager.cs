@@ -115,7 +115,7 @@ public class PickupManager
         {
             var flag = UseAbilityPet && Game.Player.HasActiveAbilityPet;
             if (
-                !SpawnManager.TryGetEntities<SpawnedItem>(
+                !Game.SpawnManager.TryGetEntities<SpawnedItem>(
                     i => Condition(i, centerPosition, radius, flag, flag),
                     out var entities
                 )
@@ -165,7 +165,7 @@ public class PickupManager
         try
         {
             if (
-                !SpawnManager.TryGetEntities<SpawnedItem>(
+                !Game.SpawnManager.TryGetEntities<SpawnedItem>(
                     i => Condition(i, centerPosition, radius, true),
                     out var entities
                 )

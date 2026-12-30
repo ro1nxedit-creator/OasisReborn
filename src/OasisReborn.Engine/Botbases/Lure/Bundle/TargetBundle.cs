@@ -13,7 +13,7 @@ internal class TargetBundle
         if (!LureConfig.UseAttackingSkills && !LureConfig.UseNormalAttack)
             return;
 
-        SpawnManager.TryGetEntity<SpawnedMonster>(
+        Game.SpawnManager.TryGetEntity<SpawnedMonster>(
             f =>
                 f.AttackingPlayer == false
                 && Game.SelectedEntity?.UniqueId != f.UniqueId

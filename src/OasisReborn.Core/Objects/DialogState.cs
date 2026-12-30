@@ -18,7 +18,7 @@ public class DialogState
 
     public SpawnedNpc Npc
     {
-        get => _dialogNpcId == 0 ? null : SpawnManager.GetEntity<SpawnedNpc>(_dialogNpcId);
+        get => _dialogNpcId == 0 ? null : Game.SpawnManager.GetEntity<SpawnedNpc>(_dialogNpcId);
         set => _dialogNpcId = value?.UniqueId ?? 0;
     }
 }

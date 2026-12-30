@@ -19,7 +19,7 @@ internal class ActionItemPerkAddResponse : IPacketHandler
         var value = packet.ReadUInt();
         var remainingTime = packet.ReadUInt();
 
-        if (!SpawnManager.TryGetEntityIncludingMe(targetId, out var target))
+        if (!Game.SpawnManager.TryGetEntityIncludingMe(targetId, out var target))
             return;
 
         if (target.State.ActiveItemPerks.ContainsKey(token))

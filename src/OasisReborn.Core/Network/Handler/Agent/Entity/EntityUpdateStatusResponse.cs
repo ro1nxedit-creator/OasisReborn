@@ -45,7 +45,7 @@ internal class EntityUpdateStatusResponse : IPacketHandler
             UpdateTransportStatus(packet, updateFlag);
         else if (Game.Player.JobTransport?.UniqueId == uniqueId)
             UpdateJobTransportStatus(packet, updateFlag);
-        else if (SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
+        else if (Game.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
             UpdateEntityStatus(packet, updateFlag, entity);
     }
 

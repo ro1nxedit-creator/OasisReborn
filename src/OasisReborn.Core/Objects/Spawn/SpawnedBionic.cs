@@ -188,7 +188,7 @@ public class SpawnedBionic : SpawnedEntity
     /// <returns></returns>
     public List<SpawnedBionic> GetAttackers()
     {
-        return !SpawnManager.TryGetEntities<SpawnedBionic>(e => e.TargetId == UniqueId, out var attackers)
+        return !Game.SpawnManager.TryGetEntities<SpawnedBionic>(e => e.TargetId == UniqueId, out var attackers)
             ? null
             : attackers.ToList();
     }

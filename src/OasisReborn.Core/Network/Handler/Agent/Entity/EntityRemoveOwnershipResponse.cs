@@ -14,7 +14,7 @@ internal class EntityRemoveOwnershipResponse : IPacketHandler
     public void Invoke(Packet packet)
     {
         var itemUniqueId = packet.ReadUInt();
-        if (!SpawnManager.TryGetEntity<SpawnedItem>(itemUniqueId, out var entity))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedItem>(itemUniqueId, out var entity))
             return;
 
         entity.HasOwner = false;

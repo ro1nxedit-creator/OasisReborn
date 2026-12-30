@@ -27,7 +27,7 @@ namespace OasisReborn.Core.Network.Handler.Agent.Entity
                 return;
             }
 
-            var entity = SpawnManager.GetEntity<SpawnedPlayer>(uniqueId);
+            var entity = Game.SpawnManager.GetEntity<SpawnedPlayer>(uniqueId);
             if (entity == null)
                 return;
 

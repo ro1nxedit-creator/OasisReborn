@@ -47,10 +47,10 @@ internal class UpdateMountStateResponse : IPacketHandler
         }
 
         //Assertion: only player's are supported to have active vehicles. Think it's the same in the client.
-        if (!SpawnManager.TryGetEntity<SpawnedPlayer>(ownerUniqueId, out var owner))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedPlayer>(ownerUniqueId, out var owner))
             return;
 
-        if (!SpawnManager.TryGetEntity<SpawnedCos>(cosUniqueId, out var cos))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedCos>(cosUniqueId, out var cos))
             return;
 
         owner.OnTransport = isMounted;

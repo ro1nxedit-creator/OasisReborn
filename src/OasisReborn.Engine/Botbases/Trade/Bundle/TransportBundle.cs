@@ -187,7 +187,7 @@ internal class TransportBundle
         if (Game.Player.JobTransport == null)
             return true;
 
-        if (!SpawnManager.TryGetEntity<SpawnedBionic>(Game.Player.JobTransport.UniqueId, out var bionic))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(Game.Player.JobTransport.UniqueId, out var bionic))
             return true;
 
         return bionic.GetAttackers().Count == 0;

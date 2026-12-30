@@ -105,7 +105,7 @@ public class Cos : SpawnedEntity
     /// <value>
     ///     The bionic.
     /// </value>
-    public SpawnedBionic Bionic => SpawnManager.GetEntity<SpawnedBionic>(UniqueId);
+    public SpawnedBionic Bionic => Game.SpawnManager.GetEntity<SpawnedBionic>(UniqueId);
 
     /// <summary>
     ///     Uses the health potion.
@@ -296,7 +296,7 @@ public class Cos : SpawnedEntity
         if (sleep)
         {
             var vehicle = Game.Player.Vehicle;
-            if (vehicle != null && SpawnManager.TryGetEntity<SpawnedCos>(vehicle.UniqueId, out SpawnedCos spawnedCos))
+            if (vehicle != null && Game.SpawnManager.TryGetEntity<SpawnedCos>(vehicle.UniqueId, out SpawnedCos spawnedCos))
             {
                 Thread.Sleep(Convert.ToInt32(distance / spawnedCos.ActualSpeed * 10000));
             }

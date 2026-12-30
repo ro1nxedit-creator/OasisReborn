@@ -39,13 +39,13 @@ internal class EntityGroupSpawnEndResponse : IPacketHandler
                 {
                     case 0x01: //Spawn
 
-                        SpawnManager.Parse(packet, true);
+                        Game.SpawnManager.Parse(packet, true);
 
                         break;
 
                     case 0x02: //Despawn
                         var uniqueId = packet.ReadUInt();
-                        SpawnManager.TryRemove(uniqueId, out var removedEntity);
+                        Game.SpawnManager.TryRemove(uniqueId, out var removedEntity);
                         EventManager.FireEvent("OnDespawnEntity", removedEntity);
                         break;
                 }

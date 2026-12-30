@@ -44,7 +44,7 @@ internal class PartyBuffingBundle : IBundle
 
         var selectedGroup = PlayerConfig.Profile.Party.Buffing.SelectedGroup;
 
-        SpawnManager.TryGetEntities<SpawnedPlayer>(
+        Game.SpawnManager.TryGetEntities<SpawnedPlayer>(
             p => BuffingPartyMembers.Any(s => s.Group == selectedGroup && s.Name == p.Name),
             out var members
         );

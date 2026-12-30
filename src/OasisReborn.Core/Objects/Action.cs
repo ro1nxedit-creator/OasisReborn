@@ -170,7 +170,7 @@ public class Action
             for (var i = 0; i < affectedObjectCount; i++)
             {
                 var uniqueId = packet.ReadUInt();
-                if (!SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
+                if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
                     continue;
 
                 for (var j = 0; j < hitCount; j++)
@@ -243,7 +243,7 @@ public class Action
     public bool TryGetExecutor<T>(out T entity)
         where T : SpawnedBionic
     {
-        return SpawnManager.TryGetEntity(ExecutorId, out entity);
+        return Game.SpawnManager.TryGetEntity(ExecutorId, out entity);
     }
 
     /// <summary>
@@ -253,6 +253,6 @@ public class Action
     public bool TryGetTarget<T>(out T entity)
         where T : SpawnedBionic
     {
-        return SpawnManager.TryGetEntity(TargetId, out entity);
+        return Game.SpawnManager.TryGetEntity(TargetId, out entity);
     }
 }

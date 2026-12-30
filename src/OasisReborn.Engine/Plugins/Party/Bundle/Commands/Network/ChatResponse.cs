@@ -48,7 +48,7 @@ internal class ChatResponse : IPacketHandler
                 if (senderId == Game.Player.UniqueId)
                     return;
 
-                if (!SpawnManager.TryGetEntity(senderId, out player))
+                if (!Game.SpawnManager.TryGetEntity(senderId, out player))
                     return;
 
                 Container.Commands.Handle(player, message.Trim());
@@ -61,7 +61,7 @@ internal class ChatResponse : IPacketHandler
                 var sender = packet.ReadString();
                 message = packet.ReadConditonalString();
 
-                if (!SpawnManager.TryGetEntity(p => p.Name == sender, out player))
+                if (!Game.SpawnManager.TryGetEntity(p => p.Name == sender, out player))
                     return;
 
                 Container.Commands.Handle(player, message.Trim());

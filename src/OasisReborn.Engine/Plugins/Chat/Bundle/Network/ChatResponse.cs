@@ -51,7 +51,7 @@ internal class ChatResponse : IPacketHandler
 
                 if (senderId != Game.Player.UniqueId)
                 {
-                    if (!SpawnManager.TryGetEntity<SpawnedPlayer>(senderId, out var player))
+                    if (!Game.SpawnManager.TryGetEntity<SpawnedPlayer>(senderId, out var player))
                         return;
                     EventManager.FireEvent("OnMessageReceived", message, player.Name, ChatType.All);
                 }

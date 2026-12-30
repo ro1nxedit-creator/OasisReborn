@@ -85,7 +85,7 @@ internal class TargetBundle : IBundle
         if (
             attacker != null
             && Container.Bot.Area.IsInSight(attacker)
-            && SpawnManager.TryGetEntity<SpawnedMonster>(Game.SelectedEntity.UniqueId, out var selectedMonster)
+            && Game.SpawnManager.TryGetEntity<SpawnedMonster>(Game.SelectedEntity.UniqueId, out var selectedMonster)
             && (byte)attacker.Rarity < (byte)selectedMonster.Rarity
         )
         {
@@ -125,7 +125,7 @@ internal class TargetBundle : IBundle
             return null;
 
         if (
-            !SpawnManager.TryGetEntities<SpawnedMonster>(
+            !Game.SpawnManager.TryGetEntities<SpawnedMonster>(
                 e =>
                     e.AttackingPlayer
                     && e.State.LifeState == LifeState.Alive
@@ -144,7 +144,7 @@ internal class TargetBundle : IBundle
 
     private bool IsEmergencySituation()
     {
-        return SpawnManager.Any<SpawnedMonster>(e =>
+        return Game.SpawnManager.Any<SpawnedMonster>(e =>
             e.AttackingPlayer && e.State.LifeState == LifeState.Alive && Bundles.Avoidance.AvoidMonster(e.Rarity)
         );
     }
@@ -159,7 +159,7 @@ internal class TargetBundle : IBundle
         var ignorePillar = PlayerConfig.Profile.Training.AttackWeakerFirst;
 
         if (
-            !SpawnManager.TryGetEntities<SpawnedMonster>(
+            !Game.SpawnManager.TryGetEntities<SpawnedMonster>(
                 m =>
                     m.State.LifeState == LifeState.Alive
                     && //Only alive

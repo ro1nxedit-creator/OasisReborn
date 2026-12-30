@@ -45,7 +45,7 @@ public class ExchangeInstance
     /// <value>
     ///     The exchange player.
     /// </value>
-    public SpawnedPlayer ExchangePlayer => SpawnManager.GetEntity<SpawnedPlayer>(_exchangePlayerUniqueId);
+    public SpawnedPlayer ExchangePlayer => Game.SpawnManager.GetEntity<SpawnedPlayer>(_exchangePlayerUniqueId);
 
     /// <summary>
     ///     Updates the items.

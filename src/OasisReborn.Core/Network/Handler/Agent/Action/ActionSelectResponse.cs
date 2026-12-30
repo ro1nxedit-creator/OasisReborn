@@ -33,7 +33,7 @@ internal class ActionSelectResponse : IPacketHandler
             return;
 
         var uniqueId = packet.ReadUInt();
-        if (!SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
         {
             Log.Warn("Selected entity could not found in the spawned list!");
             return;

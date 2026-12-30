@@ -194,7 +194,7 @@ internal class AutoPartyBundle
         if (Config.OnlyAtTrainingPlace && Game.Player.Movement.Source.DistanceTo(Config.CenterPosition) > 50)
             return;
 
-        if (!SpawnManager.TryGetEntities<SpawnedPlayer>(out var players))
+        if (!Game.SpawnManager.TryGetEntities<SpawnedPlayer>(out var players))
             return;
 
         foreach (var player in players)

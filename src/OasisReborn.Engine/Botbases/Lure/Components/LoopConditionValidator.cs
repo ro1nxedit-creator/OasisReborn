@@ -77,7 +77,7 @@ internal class LoopConditionValidator
             return true;
 
         if (
-            !SpawnManager.TryGetEntities<SpawnedMonster>(
+            !Game.SpawnManager.TryGetEntities<SpawnedMonster>(
                 m =>
                     m.Rarity >= LureConfig.SelectedMonsterType && m.Position.DistanceTo(LureConfig.Area.Position) <= 15,
                 out var mobs

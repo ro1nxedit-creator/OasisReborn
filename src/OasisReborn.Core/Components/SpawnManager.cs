@@ -8,24 +8,24 @@ using OasisReborn.Core.Objects.Spawn;
 
 namespace OasisReborn.Core.Components;
 
-public static class SpawnManager
+public class SpawnManager
 {
     /// <summary>
     ///     The locking object
     /// </summary>
-    private static readonly object _lock = new();
+    private readonly object _lock = new();
 
     /// <summary>
     ///     The game spawned entities on the area
     /// </summary>
-    private static List<SpawnedEntity> _entities = new(255);
+    private List<SpawnedEntity> _entities = new(255);
 
     /// <summary>
     ///     Get entity by unique id with specified generic type.
     /// </summary>
     /// <param name="uniqueId">The unique identifier.</param>
     /// <returns></returns>
-    public static T GetEntity<T>(uint uniqueId)
+    public T GetEntity<T>(uint uniqueId)
         where T : SpawnedEntity
     {
         return (T)_entities.Find(p => p != null && p.UniqueId == uniqueId);
@@ -36,7 +36,7 @@ public static class SpawnManager
     /// </summary>
     /// <param name="uniqueId">The unique identifier.</param>
     /// <returns><c>true</c> is succesfully found; otherwise <c>false</c></returns>
-    public static T GetEntity<T>(Func<T, bool> condition)
+    public T GetEntity<T>(Func<T, bool> condition)
         where T : SpawnedEntity
     {
         return (T)_entities.Find(p => p is T entityT && condition(entityT));
@@ -48,7 +48,7 @@ public static class SpawnManager
     /// <param name="uniqueId">The searching uniqueId of the entity</param>
     /// <param name="removedEntity">Returning founded entity</param>
     /// <returns><c>true</c> if success; otherwise <c>false</c></returns>
-    public static bool TryGetEntity<T>(uint uniqueId, out T entity)
+    public bool TryGetEntity<T>(uint uniqueId, out T entity)
         where T : SpawnedEntity
     {
         entity = GetEntity<T>(uniqueId);
@@ -61,7 +61,7 @@ public static class SpawnManager
     /// <param name="uniqueId">The searching uniqueId of the entity</param>
     /// <param name="removedEntity">Returning founded entity</param>
     /// <returns><c>true</c> if success; otherwise <c>false</c></returns>
-    public static bool TryGetEntityIncludingMe(uint uniqueId, out SpawnedEntity entity)
+    public bool TryGetEntityIncludingMe(uint uniqueId, out SpawnedEntity entity)
     {
         entity = null;
 
@@ -86,7 +86,7 @@ public static class SpawnManager
     /// </summary>
     /// <param name="uniqueId">The unique identifier.</param>
     /// <returns><c>true</c> is succesfully found; otherwise <c>false</c></returns>
-    public static bool TryGetEntity<T>(Func<T, bool> condition, out T entity)
+    public bool TryGetEntity<T>(Func<T, bool> condition, out T entity)
         where T : SpawnedEntity
     {
         entity = GetEntity<T>(p => condition(p));
@@ -100,7 +100,7 @@ public static class SpawnManager
     /// <param name="entities">The entities</param>
     /// <param name="predicate">The condition</param>
     /// <returns><c>true</c> if successfully found; otherwise <c>false</c></returns>
-    public static bool TryGetEntities<T>(out IEnumerable<T> entities)
+    public bool TryGetEntities<T>(out IEnumerable<T> entities)
         where T : SpawnedEntity
     {
         lock (_lock)
@@ -118,7 +118,7 @@ public static class SpawnManager
     /// <param name="entities">The entities</param>
     /// <param name="predicate">The condition</param>
     /// <returns><c>true</c> if successfully found; otherwise <c>false</c></returns>
-    public static bool TryGetEntities<T>(Func<T, bool> predicate, out IEnumerable<T> entities)
+    public bool TryGetEntities<T>(Func<T, bool> predicate, out IEnumerable<T> entities)
         where T : SpawnedEntity
     {
         lock (_lock)
@@ -136,7 +136,7 @@ public static class SpawnManager
     /// <param name="entities">The entities</param>
     /// <param name="predicate">The condition</param>
     /// <returns><c>true</c> if successfully found; otherwise <c>false</c></returns>
-    public static int Count<T>(Func<T, bool> predicate)
+    public int Count<T>(Func<T, bool> predicate)
         where T : SpawnedEntity
     {
         lock (_lock)
@@ -152,7 +152,7 @@ public static class SpawnManager
     /// <param name="entities">The entities</param>
     /// <param name="predicate">The condition</param>
     /// <returns><c>true</c> if successfully found; otherwise <c>false</c></returns>
-    public static bool Any<T>(Func<T, bool> predicate)
+    public bool Any<T>(Func<T, bool> predicate)
         where T : SpawnedEntity
     {
         lock (_lock)
@@ -167,7 +167,7 @@ public static class SpawnManager
     /// <param name="uniqueId">The removing uniqueId of the entity</param>
     /// <param name="removedEntity">Returning removed entity object</param>
     /// <returns><c>true</c> if success; otherwise <c>false</c></returns>
-    public static bool TryRemove(uint uniqueId, out SpawnedEntity removedEntity)
+    public bool TryRemove(uint uniqueId, out SpawnedEntity removedEntity)
     {
         lock (_lock)
         {
@@ -186,7 +186,7 @@ public static class SpawnManager
     /// <summary>
     ///     Clears this instance.
     /// </summary>
-    public static int Clear<T>()
+    public int Clear<T>()
     {
         lock (_lock)
         {
@@ -198,7 +198,7 @@ public static class SpawnManager
     ///     Parse the incoming spawn packet
     /// </summary>
     /// <param name="packet">The packet</param>
-    public static void Parse(Packet packet, bool isGroup = false)
+    public void Parse(Packet packet, bool isGroup = false)
     {
         lock (_lock)
         {
@@ -326,7 +326,7 @@ public static class SpawnManager
     /// <summary>
     ///     Update the instance
     /// </summary>
-    public static void Update(int delta)
+    public void Update(int delta)
     {
         lock (_lock)
         {
@@ -338,7 +338,7 @@ public static class SpawnManager
     /// <summary>
     ///     Clear this instance.
     /// </summary>
-    public static void Clear()
+    public void Clear()
     {
         lock (_lock)
         {

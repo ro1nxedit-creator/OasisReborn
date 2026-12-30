@@ -27,7 +27,7 @@ namespace OasisReborn.Core.Network.Handler.Agent.Guild
             packet.ReadByte(); //isFriendly
             packet.ReadByte(); //memberSiegeAuthority
 
-            if (SpawnManager.TryGetEntityIncludingMe(entityId, out SpawnedEntity entity))
+            if (Game.SpawnManager.TryGetEntityIncludingMe(entityId, out SpawnedEntity entity))
                 entity.GuildName = guildName;
         }
     }

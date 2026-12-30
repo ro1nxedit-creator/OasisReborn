@@ -32,7 +32,7 @@ internal class EntitySingleDespawnResponse : IPacketHandler
         var uniqueId = packet.ReadUInt();
 
         //Check if it's a vehicle for any player
-        var player = SpawnManager.GetEntity<SpawnedPlayer>(e => e.TransportUniqueId == uniqueId);
+        var player = Game.SpawnManager.GetEntity<SpawnedPlayer>(e => e.TransportUniqueId == uniqueId);
 
         if (player != null)
         {
@@ -40,7 +40,7 @@ internal class EntitySingleDespawnResponse : IPacketHandler
             player.TransportUniqueId = 0;
         }
 
-        SpawnManager.TryRemove(uniqueId, out var removedEntity);
+        Game.SpawnManager.TryRemove(uniqueId, out var removedEntity);
         EventManager.FireEvent("OnDespawnEntity", removedEntity);
     }
 }

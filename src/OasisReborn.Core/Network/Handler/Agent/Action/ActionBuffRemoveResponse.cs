@@ -33,7 +33,7 @@ internal class ActionBuffRemoveResponse : IPacketHandler
                 continue;
             }
 
-            if (!SpawnManager.TryGetEntity<SpawnedBionic>(p => p.State.TryGetActiveBuff(token, out _), out var bionic))
+            if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(p => p.State.TryGetActiveBuff(token, out _), out var bionic))
             {
                 Log.Warn($"{token} not found while trying remove buff with token!");
                 continue;

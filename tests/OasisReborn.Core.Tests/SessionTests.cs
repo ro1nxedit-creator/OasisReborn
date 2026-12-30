@@ -31,4 +31,13 @@ public class SessionTests
 
         Assert.NotSame(first.Packets, second.Packets);
     }
+
+    [Fact]
+    public void Every_session_owns_its_own_spawn_manager()
+    {
+        var first = SessionManager.Create("A");
+        var second = SessionManager.Create("B");
+
+        Assert.NotSame(first.SpawnManager, second.SpawnManager);
+    }
 }

@@ -252,7 +252,7 @@ internal class RouteBundle
     {
         var hunterNearby =
             !TradeConfig.WaitForHunter
-            || SpawnManager.TryGetEntity<SpawnedPlayer>(p => p.WearsJobSuite && p.Job == JobType.Hunter, out _);
+            || Game.SpawnManager.TryGetEntity<SpawnedPlayer>(p => p.WearsJobSuite && p.Job == JobType.Hunter, out _);
 
         WaitingForHunter = !hunterNearby;
 
@@ -285,7 +285,7 @@ internal class RouteBundle
             return false;
         }
 
-        if (!SpawnManager.TryGetEntity<SpawnedPlayer>(p => p.Name == TradeConfig.TracePlayerName, out var player))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedPlayer>(p => p.Name == TradeConfig.TracePlayerName, out var player))
         {
             Log.Status($"Waiting for {TradeConfig.TracePlayerName} to trace");
             WaitingForTracePlayer = true;

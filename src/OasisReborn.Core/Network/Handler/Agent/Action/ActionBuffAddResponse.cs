@@ -39,7 +39,7 @@ internal class ActionBuffAddResponse : IPacketHandler
             return;
         }
 
-        if (SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
+        if (Game.SpawnManager.TryGetEntity<SpawnedBionic>(targetId, out var entity))
             entity.State.ActiveBuffs.Add(buff);
     }
 

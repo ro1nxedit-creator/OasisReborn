@@ -77,7 +77,7 @@ public class PartyMember
     /// <summary>
     ///     Get the party member spawned info
     /// </summary>
-    public SpawnedPlayer Player => SpawnManager.GetEntity<SpawnedPlayer>(p => p.Name == Name);
+    public SpawnedPlayer Player => Game.SpawnManager.GetEntity<SpawnedPlayer>(p => p.Name == Name);
 
     /// <summary>
     ///     Gets the record.

@@ -28,6 +28,6 @@ internal class EntitySingleSpawnResponse : IPacketHandler
     public void Invoke(Packet packet)
     {
         // 0x3015 contains exactly one entity and includes the single-spawn trailer.
-        SpawnManager.Parse(packet, isGroup: false);
+        Game.SpawnManager.Parse(packet, isGroup: false);
     }
 }

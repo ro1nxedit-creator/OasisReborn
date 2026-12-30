@@ -35,7 +35,7 @@ internal class EntityUpdateStateResponse : IPacketHandler
         var type = packet.ReadByte();
         var state = packet.ReadByte();
 
-        if (!SpawnManager.TryGetEntityIncludingMe(uniqueId, out var entity))
+        if (!Game.SpawnManager.TryGetEntityIncludingMe(uniqueId, out var entity))
             return;
 
         switch (type)

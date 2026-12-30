@@ -29,7 +29,7 @@ public class AcceptanceRequest
     /// <value>
     ///     The player.
     /// </value>
-    public SpawnedPlayer Player => SpawnManager.GetEntity<SpawnedPlayer>(PlayerUniqueId);
+    public SpawnedPlayer Player => Game.SpawnManager.GetEntity<SpawnedPlayer>(PlayerUniqueId);
 
     /// <summary>
     ///     Accepts this party request

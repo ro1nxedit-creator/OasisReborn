@@ -62,7 +62,7 @@ internal class TeleportScriptCommand : IScriptCommand
         if (!uint.TryParse(arguments[1], out var destination))
             return false;
 
-        if (!SpawnManager.TryGetEntity<SpawnedBionic>(p => p.Record.CodeName == npcCodeName, out var entity))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(p => p.Record.CodeName == npcCodeName, out var entity))
         {
             Log.Debug("[Script] Could not find teleporter NPC " + npcCodeName);
             return false;

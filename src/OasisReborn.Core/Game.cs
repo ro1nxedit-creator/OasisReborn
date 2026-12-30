@@ -115,6 +115,8 @@ public static class Game
 
     public static PacketManager Packets => Session.Packets;
 
+    public static Components.SpawnManager SpawnManager => Session.SpawnManager;
+
     /// <summary>
     ///     Shows a notification in the game client using the notice chat type.
     /// </summary>

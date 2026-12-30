@@ -16,7 +16,7 @@ internal class ActionItemPerkRemoveResponse : IPacketHandler
         packet.ReadUInt(); //refObjItem.Id
         var token = packet.ReadUInt();
 
-        if (!SpawnManager.TryGetEntityIncludingMe(targetId, out var target))
+        if (!Game.SpawnManager.TryGetEntityIncludingMe(targetId, out var target))
             return;
 
         var perk = target.State.ActiveItemPerks[token];

@@ -105,7 +105,7 @@ internal class AttackBundle
 
         //Priority 1: Protect transport?
         if (TradeConfig.ProtectTransport && Game.Player.JobTransport != null)
-            if (SpawnManager.TryGetEntity<SpawnedBionic>(Game.Player.JobTransport.UniqueId, out var bionic))
+            if (Game.SpawnManager.TryGetEntity<SpawnedBionic>(Game.Player.JobTransport.UniqueId, out var bionic))
             {
                 var attacker = bionic
                     .GetAttackers()
@@ -129,7 +129,7 @@ internal class AttackBundle
         //Priority 4: Thief players
         if (TradeConfig.AttackThiefPlayers)
             if (
-                SpawnManager.TryGetEntity<SpawnedPlayer>(
+                Game.SpawnManager.TryGetEntity<SpawnedPlayer>(
                     p =>
                         p.WearsJobSuite
                         && p.Job == JobType.Thief
@@ -143,7 +143,7 @@ internal class AttackBundle
         //Priority 3: Thief NPCs
         if (TradeConfig.AttackThiefNpcs)
             if (
-                SpawnManager.TryGetEntity<SpawnedMonster>(
+                Game.SpawnManager.TryGetEntity<SpawnedMonster>(
                     m =>
                         m.IsMob && m.Record.TypeID4 == 2 && !m.IsBehindObstacle && m.State.LifeState == LifeState.Alive,
                     out var thiefMob

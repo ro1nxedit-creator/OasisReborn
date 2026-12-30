@@ -41,7 +41,7 @@ internal class TeleportRequest : IPacketHandler
 
         var destination = packet.ReadUInt();
 
-        if (!SpawnManager.TryGetEntity<SpawnedBionic>(teleporterUniqueId, out var portal))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(teleporterUniqueId, out var portal))
             return;
 
         Game.Player.Teleportation = new Teleportation

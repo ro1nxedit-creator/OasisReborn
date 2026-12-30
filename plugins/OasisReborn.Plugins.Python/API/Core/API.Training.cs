@@ -211,7 +211,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                 }
 
                 if (
-                    !SpawnManager.TryGetEntity<SpawnedPlayer>(
+                    !Game.SpawnManager.TryGetEntity<SpawnedPlayer>(
                         p => string.Equals(p.Name, targetName, StringComparison.OrdinalIgnoreCase),
                         out var player
                     )

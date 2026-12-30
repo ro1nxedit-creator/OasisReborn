@@ -38,7 +38,7 @@ internal class EntitySourcePositionUpdate : IPacketHandler
             return;
         }
 
-        if (!SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
             return;
 
         entity.SetSource(position);

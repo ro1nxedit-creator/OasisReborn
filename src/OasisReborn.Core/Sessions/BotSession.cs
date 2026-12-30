@@ -1,5 +1,6 @@
 #nullable disable
 using OasisReborn.Core.Client;
+using OasisReborn.Core.Components;
 using OasisReborn.Core.Extensions;
 using OasisReborn.Core.Network;
 using OasisReborn.Core.Objects;
@@ -48,6 +49,8 @@ public sealed class BotSession
     public ReferenceManager ReferenceManager { get; set; }
 
     public PacketManager Packets { get; } = new();
+
+    public SpawnManager SpawnManager { get; } = new();
 
     public Proxy Proxy { get; set; }
 

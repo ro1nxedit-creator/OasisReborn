@@ -55,7 +55,7 @@ internal class EntityUpdateMovementResponse : IPacketHandler
             return;
         }
 
-        if (!SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
+        if (!Game.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
             return;
 
         // Set source from movement
