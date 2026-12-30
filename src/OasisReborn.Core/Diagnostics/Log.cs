@@ -26,5 +26,7 @@ public static class Log
 
     public static void StatusLang(string key, params object[] args) => Status(LanguageManager.GetLang(key, args));
 
+    public static void Append(LogLevel level, string message) => Write(level.ToString().ToLowerInvariant(), message);
+
     private static void Write(string level, object? message) => Trace.WriteLine($"[{level}] {message}");
 }

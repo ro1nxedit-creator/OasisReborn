@@ -8,9 +8,13 @@ public static class Kernel
 {
     public static int TickCount => Environment.TickCount & int.MaxValue;
 
+    public static string BasePath => AppContext.BaseDirectory;
+
     public static bool EnableCollisionDetection { get; set; } = true;
 
     public static BotControl Bot { get; } = new();
+
+    public static Network.Proxy Proxy { get; set; }
 }
 
 public sealed class BotControl
