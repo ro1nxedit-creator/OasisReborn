@@ -5,7 +5,7 @@ namespace OasisReborn.Core.Config.GlobalConfigProfile
 {
     public class BotConfig
     {
-        public string BotbaseName { get; set; } = "RSBot.Training";
+        public string BotbaseName { get; set; } = "OasisReborn.Engine.Training";
         public GameClientType ClientType { get; set; } = GameClientType.Vietnam;
         public string BindIp { get; set; } = "0.0.0.0";
         public ProxyConfig Proxy { get; set; } = new ProxyConfig();

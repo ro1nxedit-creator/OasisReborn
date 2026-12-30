@@ -12,16 +12,9 @@ public static class Kernel
 
     public static bool EnableCollisionDetection { get; set; } = true;
 
-    public static BotControl Bot { get; } = new();
+    public static Bot Bot { get; set; } = new();
+
+    public static string Language { get; set; } = "en_US";
 
     public static Network.Proxy Proxy { get; set; }
-}
-
-public sealed class BotControl
-{
-    public bool Running { get; set; }
-
-    public void Start() => Running = true;
-
-    public void Stop() => Running = false;
 }
