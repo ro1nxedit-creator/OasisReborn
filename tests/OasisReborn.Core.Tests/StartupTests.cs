@@ -47,4 +47,12 @@ public class StartupTests
 
         Assert.True(Game.CommandManager.GetCommandDescriptions().Count > 1);
     }
+
+    [Fact]
+    public void Startup_gives_the_botbase_its_session()
+    {
+        Startup.Initialize();
+
+        Assert.Same(SessionManager.Current, Kernel.Bot.Botbase.Session);
+    }
 }

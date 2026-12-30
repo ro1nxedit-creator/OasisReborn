@@ -9,6 +9,11 @@ namespace OasisReborn.Core.Plugins;
 public interface IBotbase
 {
     /// <summary>
+    ///     The session this botbase drives.
+    /// </summary>
+    Sessions.BotSession Session { get; set; }
+
+    /// <summary>
     ///     Gets the internal name of the botbase.
     /// </summary>
     string Name { get; }

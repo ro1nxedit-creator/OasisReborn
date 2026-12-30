@@ -18,6 +18,8 @@ namespace OasisReborn.Engine.Trade.Bundle;
 /// </summary>
 internal class RouteBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     private bool _blockedByRouteDialog;
     private bool _checkForTownScript;
     private bool _lastScriptIsTownScript;
@@ -47,7 +49,7 @@ internal class RouteBundle
     /// </summary>
     public bool ScriptManaggerIsRunning
     {
-        get => Game.ScriptManager.Running;
+        get => Session.ScriptManager.Running;
     }
 
     /// <summary>
@@ -75,7 +77,7 @@ internal class RouteBundle
         if (error)
             return;
 
-        if (!TradeBase.IsActive || !Game.Ready)
+        if (!TradeBase.IsActive || !Session.Ready)
             return;
 
         TownscriptRunning = false;
@@ -105,9 +107,9 @@ internal class RouteBundle
             return null;
 
         var filename = Path.Combine(
-            Game.ScriptManager.InitialDirectory,
+            Session.ScriptManager.InitialDirectory,
             "Towns",
-            Game.Player.Movement.Source.Region + ".rbs"
+            Session.Player.Movement.Source.Region + ".rbs"
         );
 
         if (!File.Exists(filename))
@@ -138,24 +140,24 @@ internal class RouteBundle
     public void Tick()
     {
         //Wait for player to revive
-        if (Game.Player.State.LifeState == LifeState.Dead)
+        if (Session.Player.State.LifeState == LifeState.Dead)
         {
             Log.Status("Waiting for resurrection");
 
-            if (Game.ScriptManager.Running && !Game.ScriptManager.Paused)
-                Game.ScriptManager.Pause();
+            if (Session.ScriptManager.Running && !Session.ScriptManager.Paused)
+                Session.ScriptManager.Pause();
 
             return;
         }
 
-        if (Game.ShoppingManager.Running)
+        if (Session.ShoppingManager.Running)
             return;
 
         //Interrupt in case of attack or waiting for the transport
-        if ((Game.ScriptManager.Running && Bundles.TransportBundle.Busy) || Bundles.AttackBundle.Busy)
+        if ((Session.ScriptManager.Running && Bundles.TransportBundle.Busy) || Bundles.AttackBundle.Busy)
         {
-            if (!Game.ScriptManager.Paused && Game.ScriptManager.Running)
-                Game.ScriptManager.Pause();
+            if (!Session.ScriptManager.Paused && Session.ScriptManager.Running)
+                Session.ScriptManager.Pause();
 
             return;
         }
@@ -170,7 +172,7 @@ internal class RouteBundle
         if (!TradeConfig.UseRouteScripts)
             return;
 
-        if (Game.Player.Movement.HasDestination)
+        if (Session.Player.Movement.HasDestination)
             return;
 
         //Run town script
@@ -184,8 +186,8 @@ internal class RouteBundle
                 _lastScriptIsTownScript = true;
                 TownscriptRunning = true;
 
-                Game.ScriptManager.Load(CurrentRouteFile);
-                Task.Run(() => Game.ScriptManager.RunScript(false));
+                Session.ScriptManager.Load(CurrentRouteFile);
+                Task.Run(() => Session.ScriptManager.RunScript(false));
 
                 Thread.Sleep(100);
 
@@ -196,11 +198,11 @@ internal class RouteBundle
         }
 
         //Nothing more to do, skip tick
-        if (Game.ScriptManager.Running && !Game.ScriptManager.Paused)
+        if (Session.ScriptManager.Running && !Session.ScriptManager.Paused)
             return;
 
         //Pick next route
-        if (CurrentRouteFile == null && !Game.ScriptManager.Running && TradeBase.IsActive && !_blockedByRouteDialog)
+        if (CurrentRouteFile == null && !Session.ScriptManager.Running && TradeBase.IsActive && !_blockedByRouteDialog)
         {
             var restartNearby = false;
 
@@ -221,23 +223,23 @@ internal class RouteBundle
 
             _blockedByRouteDialog = false;
 
-            Game.ShowNotification($"[RSBot] Picked trade route {Path.GetFileNameWithoutExtension(CurrentRouteFile)}");
+            Session.ShowNotification($"[RSBot] Picked trade route {Path.GetFileNameWithoutExtension(CurrentRouteFile)}");
 
-            Game.ScriptManager.Load(CurrentRouteFile);
-            Task.Run(() => Game.ScriptManager.RunScript(restartNearby));
+            Session.ScriptManager.Load(CurrentRouteFile);
+            Task.Run(() => Session.ScriptManager.RunScript(restartNearby));
 
             Thread.Sleep(100);
 
             return;
         }
 
-        if (!Game.ScriptManager.Running && CurrentRouteFile != null)
-            Game.ScriptManager.Load(CurrentRouteFile);
+        if (!Session.ScriptManager.Running && CurrentRouteFile != null)
+            Session.ScriptManager.Load(CurrentRouteFile);
 
         //Continue previous script
-        if ((!Game.Player.InAction && !Game.ScriptManager.Running) || Game.ScriptManager.Paused)
+        if ((!Session.Player.InAction && !Session.ScriptManager.Running) || Session.ScriptManager.Paused)
         {
-            Task.Run(() => Game.ScriptManager.RunScript());
+            Task.Run(() => Session.ScriptManager.RunScript());
 
             //Make sure that the next tick the script manager is ready
             Thread.Sleep(100);
@@ -252,7 +254,7 @@ internal class RouteBundle
     {
         var hunterNearby =
             !TradeConfig.WaitForHunter
-            || Game.SpawnManager.TryGetEntity<SpawnedPlayer>(p => p.WearsJobSuite && p.Job == JobType.Hunter, out _);
+            || Session.SpawnManager.TryGetEntity<SpawnedPlayer>(p => p.WearsJobSuite && p.Job == JobType.Hunter, out _);
 
         WaitingForHunter = !hunterNearby;
 
@@ -285,7 +287,7 @@ internal class RouteBundle
             return false;
         }
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedPlayer>(p => p.Name == TradeConfig.TracePlayerName, out var player))
+        if (!Session.SpawnManager.TryGetEntity<SpawnedPlayer>(p => p.Name == TradeConfig.TracePlayerName, out var player))
         {
             Log.Status($"Waiting for {TradeConfig.TracePlayerName} to trace");
             WaitingForTracePlayer = true;
@@ -295,7 +297,7 @@ internal class RouteBundle
 
         WaitingForTracePlayer = false;
 
-        Game.Player.MoveTo(player.Position);
+        Session.Player.MoveTo(player.Position);
 
         return true;
     }
@@ -361,14 +363,14 @@ internal class RouteBundle
         //Randomize next route
         foreach (var file in TradeConfig.RouteScripts[selectedRouteList].OrderBy(_ => random.Next(0, 100)))
         {
-            Game.ScriptManager.Load(file);
+            Session.ScriptManager.Load(file);
 
-            var walkScript = Game.ScriptManager.GetWalkScript();
+            var walkScript = Session.ScriptManager.GetWalkScript();
             if (walkScript == null || walkScript.Count == 0)
                 continue;
 
             var startPosition = walkScript.FirstOrDefault();
-            if (startPosition.Region.Id != Game.Player.Position.Region.Id)
+            if (startPosition.Region.Id != Session.Player.Position.Region.Id)
                 continue;
 
             return file;
@@ -390,6 +392,6 @@ internal class RouteBundle
         _blockedByRouteDialog = false;
         _lastScriptIsTownScript = false;
 
-        Game.ScriptManager.Stop();
+        Session.ScriptManager.Stop();
     }
 }

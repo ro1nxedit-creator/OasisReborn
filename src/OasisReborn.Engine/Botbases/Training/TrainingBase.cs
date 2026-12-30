@@ -13,6 +13,8 @@ namespace OasisReborn.Engine.Training
 {
     public class TrainingBase : IBotbase
     {
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
         public TrainingManager Manager { get; private set; }
         public string Name => "OasisReborn.Engine.Training";
         public Area Area => Container.Bot.Area;
@@ -25,13 +27,13 @@ namespace OasisReborn.Engine.Training
             if (!Kernel.Bot.Running)
                 return;
 
-            if (Game.Player.Exchanging)
+            if (Session.Player.Exchanging)
                 return;
 
-            if (Game.Player.Untouchable)
+            if (Session.Player.Untouchable)
                 return;
 
-            if (Game.Player.State.LifeState == LifeState.Dead)
+            if (Session.Player.State.LifeState == LifeState.Dead)
                 return;
 
             //Begin the loopback if needed
@@ -43,8 +45,8 @@ namespace OasisReborn.Engine.Training
 
             //Nothing if in scroll state!
             if (
-                Game.Player.State.ScrollState == ScrollState.NormalScroll
-                || Game.Player.State.ScrollState == ScrollState.ThiefScroll
+                Session.Player.State.ScrollState == ScrollState.NormalScroll
+                || Session.Player.State.ScrollState == ScrollState.ThiefScroll
             )
                 return;
 
@@ -100,7 +102,7 @@ namespace OasisReborn.Engine.Training
             ConfigSubscriber.SubscribeEvents();
             TeleportSubscriber.SubscribeEvents();
 
-            Game.ScriptManager.CommandHandlers.Add(new TrainingAreaScriptCommand());
+            Session.ScriptManager.CommandHandlers.Add(new TrainingAreaScriptCommand());
             Log.Debug("[Training] Botbase registered to the kernel!");
         }
     }

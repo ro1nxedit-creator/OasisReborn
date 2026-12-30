@@ -10,6 +10,8 @@ namespace OasisReborn.Engine.Alchemy;
 
 public class AlchemyBase : IBotbase
 {
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public static bool IsActive => Kernel.Bot.Running && Kernel.Bot.Botbase.Name == "OasisReborn.Engine.Alchemy";
 
     public string Name => "OasisReborn.Engine.Alchemy";
@@ -40,7 +42,7 @@ public class AlchemyBase : IBotbase
 
     public void Tick()
     {
-        if (!Globals.View.IsRefreshing && !Game.AlchemyManager.IsFusing)
+        if (!Globals.View.IsRefreshing && !Session.AlchemyManager.IsFusing)
             Globals.Botbase.Tick();
     }
 

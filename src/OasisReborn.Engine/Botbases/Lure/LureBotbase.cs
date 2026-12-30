@@ -11,6 +11,8 @@ namespace OasisReborn.Engine.Lure;
 
 public class LureBotbase : IBotbase
 {
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     private bool _interrupted;
     public string Name => "OasisReborn.Engine.Lure";
     public Area Area => LureConfig.Area;
@@ -23,12 +25,12 @@ public class LureBotbase : IBotbase
         if (!Kernel.Bot.Running)
             return;
 
-        if (Game.PickupManager.RunningPlayerPickup)
+        if (Session.PickupManager.RunningPlayerPickup)
             return;
 
         if (Area.Position.DistanceToPlayer() > 80)
         {
-            if (!Game.ScriptManager.Running)
+            if (!Session.ScriptManager.Running)
                 EventManager.FireEvent("Bundle.Loop.Start");
 
             EventManager.FireEvent("Bundle.Loop.Invoke");
@@ -43,10 +45,10 @@ public class LureBotbase : IBotbase
         var interruptMessage = LoopConditionValidator.CheckLoopConditions();
         if (interruptMessage != null)
         {
-            Game.ScriptManager.Stop();
+            Session.ScriptManager.Stop();
 
             if (LureConfig.Area.Position.DistanceToPlayer() > 2)
-                Game.Player.MoveTo(LureConfig.Area.Position);
+                Session.Player.MoveTo(LureConfig.Area.Position);
 
             if (!_interrupted)
                 Log.Warn(interruptMessage);
@@ -58,8 +60,8 @@ public class LureBotbase : IBotbase
 
         _interrupted = false;
 
-        if (Game.Player.HasActiveVehicle)
-            Game.Player.Vehicle.Dismount();
+        if (Session.Player.HasActiveVehicle)
+            Session.Player.Vehicle.Dismount();
 
         if (LureConfig.UseHowlingShout)
             HowlingShoutBundle.Tick();
@@ -68,7 +70,7 @@ public class LureBotbase : IBotbase
         AttackBundle.Tick();
         MovementBundle.Tick();
 
-        if (!Game.PickupManager.RunningPlayerPickup && !Game.PickupManager.RunningAbilityPetPickup)
+        if (!Session.PickupManager.RunningPlayerPickup && !Session.PickupManager.RunningAbilityPetPickup)
             EventManager.FireEvent("Bundle.Loot.Invoke");
     }
 

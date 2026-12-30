@@ -12,6 +12,8 @@ namespace OasisReborn.Engine.Trade.Bundle;
 
 internal class TransportBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     A value indicating if the bot is waiting for transport.
     /// </summary>
@@ -63,7 +65,7 @@ internal class TransportBundle
 
         //ToDO: Better unstack mechanic for trade transports.
         Log.Warn("[Trade] Your transport is stuck! Go back to your transport and try to unstuck it.");
-        Game.ShowNotification("[RSBot] Your transport is stuck! Go back to your transport and try to unstuck it.");
+        Session.ShowNotification("[RSBot] Your transport is stuck! Go back to your transport and try to unstuck it.");
 
         //TransportStuck = true;
     }
@@ -71,9 +73,9 @@ internal class TransportBundle
     public void Tick()
     {
         // Summon new transport?
-        if (!Bundles.RouteBundle.ScriptManaggerIsRunning && Game.Player.JobTransport == null)
+        if (!Bundles.RouteBundle.ScriptManaggerIsRunning && Session.Player.JobTransport == null)
         {
-            if (Game.Player.State.BattleState == BattleState.InBattle || Game.Player.InAction)
+            if (Session.Player.State.BattleState == BattleState.InBattle || Session.Player.InAction)
                 return;
 
             var jobTransportItem = Game
@@ -101,25 +103,25 @@ internal class TransportBundle
 
         if (
             TradeConfig.MountTransport
-            && !Game.Player.HasActiveVehicle
-            && Game.Player.State.BattleState == BattleState.InPeace
-            && !Game.Player.InAction
+            && !Session.Player.HasActiveVehicle
+            && Session.Player.State.BattleState == BattleState.InPeace
+            && !Session.Player.InAction
         )
         {
             Log.Notify("[Trade] Mounting transport");
 
             WaitingForTransport = true;
 
-            Game.Player.MoveTo(Game.Player.JobTransport.Position);
-            Game.Player.JobTransport?.Mount();
+            Session.Player.MoveTo(Session.Player.JobTransport.Position);
+            Session.Player.JobTransport?.Mount();
         }
         else if (
             !TradeConfig.MountTransport
-            && Game.Player.HasActiveVehicle
-            && Game.Player.Vehicle.UniqueId == Game.Player.JobTransport.UniqueId
+            && Session.Player.HasActiveVehicle
+            && Session.Player.Vehicle.UniqueId == Session.Player.JobTransport.UniqueId
         )
         {
-            Game.Player.JobTransport?.Dismount();
+            Session.Player.JobTransport?.Dismount();
         }
     }
 
@@ -129,7 +131,7 @@ internal class TransportBundle
     /// s
     private bool CheckDistanceToTransport()
     {
-        if (Game.Player.JobTransport == null)
+        if (Session.Player.JobTransport == null)
         {
             WaitingForTransport = true;
 
@@ -139,7 +141,7 @@ internal class TransportBundle
         }
 
         //Player is mounted
-        if (Game.Player.HasActiveVehicle && Game.Player.Vehicle.UniqueId == Game.Player.JobTransport.UniqueId)
+        if (Session.Player.HasActiveVehicle && Session.Player.Vehicle.UniqueId == Session.Player.JobTransport.UniqueId)
         {
             WaitingForTransport = false;
             TransportStuck = false;
@@ -147,7 +149,7 @@ internal class TransportBundle
             return true;
         }
 
-        var currentDistance = Game.Player.JobTransport.Position.DistanceToPlayer();
+        var currentDistance = Session.Player.JobTransport.Position.DistanceToPlayer();
         if (currentDistance > TradeConfig.MaxTransportDistance)
         {
             WaitingForTransport = true;
@@ -156,10 +158,10 @@ internal class TransportBundle
             // That makes the bot thinking that the cos is actually very far away. To re-run the distance calculation
             // we can move the player to the location were it thinks the COS is located. That way the distance is then re-calculated
             // and the script can continue.
-            if (!Game.Player.JobTransport.Movement.HasDestination)
+            if (!Session.Player.JobTransport.Movement.HasDestination)
             {
                 Log.Debug("[Trade] Lost track of the transport! Now trying to move to last known location.");
-                Game.Player.MoveTo(Game.Player.JobTransport.Position);
+                Session.Player.MoveTo(Session.Player.JobTransport.Position);
 
                 return false;
             }
@@ -184,10 +186,10 @@ internal class TransportBundle
         if (!TradeConfig.ProtectTransport)
             return true;
 
-        if (Game.Player.JobTransport == null)
+        if (Session.Player.JobTransport == null)
             return true;
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(Game.Player.JobTransport.UniqueId, out var bionic))
+        if (!Session.SpawnManager.TryGetEntity<SpawnedBionic>(Session.Player.JobTransport.UniqueId, out var bionic))
             return true;
 
         return bionic.GetAttackers().Count == 0;

@@ -11,6 +11,8 @@ namespace OasisReborn.Engine.Trade;
 
 public class TradeBase : IBotbase
 {
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public static bool IsActive => Kernel.Bot?.Botbase.Name == "OasisReborn.Engine.Trade" && Kernel.Bot.Running;
     public string Name => "OasisReborn.Engine.Trade";
     public Area Area => new();
@@ -20,7 +22,7 @@ public class TradeBase : IBotbase
     /// </summary>
     public void Tick()
     {
-        if (!Game.Ready || Game.Player == null)
+        if (!Session.Ready || Session.Player == null)
             return;
 
         Bundles.Tick();
@@ -57,9 +59,9 @@ public class TradeBase : IBotbase
     {
         Log.Debug("[Trade] Botbase registered to the kernel!");
 
-        Game.ScriptManager.CommandHandlers.Add(new BuyGoodsScriptCommand());
+        Session.ScriptManager.CommandHandlers.Add(new BuyGoodsScriptCommand());
 
-        Bundles.Initialize();
+        Bundles.Initialize(Session);
     }
 
     /// <summary>
@@ -68,16 +70,16 @@ public class TradeBase : IBotbase
     /// <returns></returns>
     private bool AssertPlayerIsTrader()
     {
-        if (Game.Player == null)
+        if (Session.Player == null)
             return false;
 
-        var gameIsJob2 = Game.ClientType > GameClientType.Vietnam;
-        if (!gameIsJob2 && Game.Player.JobInformation is not { Type: JobType.Trade })
+        var gameIsJob2 = Session.ClientType > GameClientType.Vietnam;
+        if (!gameIsJob2 && Session.Player.JobInformation is not { Type: JobType.Trade })
             return false;
-        else if (gameIsJob2 && Game.Player.JobInformation is { Type: JobType.None })
+        else if (gameIsJob2 && Session.Player.JobInformation is { Type: JobType.None })
             return false;
 
-        if (Game.Player.Inventory.GetEquippedPartItems().FirstOrDefault(i => i.Record.IsJobOutfit) == null)
+        if (Session.Player.Inventory.GetEquippedPartItems().FirstOrDefault(i => i.Record.IsJobOutfit) == null)
             return false;
 
         return true;

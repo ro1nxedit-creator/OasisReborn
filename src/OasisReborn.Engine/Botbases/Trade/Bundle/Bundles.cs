@@ -23,8 +23,12 @@ internal static class Bundles
         EventManager.FireEvent("Bundle.Attack.Stop");
     }
 
-    public static void Initialize()
+    public static void Initialize(OasisReborn.Core.Sessions.BotSession session)
     {
+        TransportBundle.Session = session;
+        RouteBundle.Session = session;
+        AttackBundle.Session = session;
+
         TransportBundle.Initialize();
         RouteBundle.Initialize();
         AttackBundle.Initialize();

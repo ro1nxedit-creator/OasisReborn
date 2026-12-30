@@ -45,7 +45,10 @@ public static class Startup
 
         var botbases = CreateBotbases();
         foreach (var botbase in botbases)
+        {
+            botbase.Session = session;
             botbase.Register();
+        }
 
         var selectedBotbase =
             botbases.FirstOrDefault(b => b.Name == GlobalConfig.Profile.Bot.BotbaseName) ?? botbases[0];

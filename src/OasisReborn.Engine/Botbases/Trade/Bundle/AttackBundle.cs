@@ -11,6 +11,8 @@ namespace OasisReborn.Engine.Trade.Bundle;
 
 internal class AttackBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     A value indicating if the bundle is busy attacking the selected target.
     /// </summary>
@@ -44,7 +46,7 @@ internal class AttackBundle
     /// </summary>
     public void Tick()
     {
-        if (!TradeBase.IsActive || Game.Player.HasActiveVehicle || Bundles.RouteBundle.TownscriptRunning)
+        if (!TradeBase.IsActive || Session.Player.HasActiveVehicle || Bundles.RouteBundle.TownscriptRunning)
         {
             IsAttacking = false;
 
@@ -54,7 +56,7 @@ internal class AttackBundle
         if (TradeConfig.CastBuffs)
             EventManager.FireEvent("Bundle.Buff.Invoke");
 
-        var target = Game.SelectedEntity;
+        var target = Session.SelectedEntity;
         if (
             target is { IsMob: true, State.LifeState: LifeState.Alive }
             || (
@@ -81,14 +83,14 @@ internal class AttackBundle
     private bool SelectNextTarget()
     {
         //Is selected entity dead or behind obstacle? -> Deselect it
-        if (Game.SelectedEntity is { State.LifeState: LifeState.Dead } or { IsBehindObstacle: true })
+        if (Session.SelectedEntity is { State.LifeState: LifeState.Dead } or { IsBehindObstacle: true })
         {
-            Game.SelectedEntity.TryDeselect();
+            Session.SelectedEntity.TryDeselect();
 
             return false;
         }
 
-        var target = Game.SelectedEntity;
+        var target = Session.SelectedEntity;
 
         if (
             target != null
@@ -104,8 +106,8 @@ internal class AttackBundle
             return true;
 
         //Priority 1: Protect transport?
-        if (TradeConfig.ProtectTransport && Game.Player.JobTransport != null)
-            if (Game.SpawnManager.TryGetEntity<SpawnedBionic>(Game.Player.JobTransport.UniqueId, out var bionic))
+        if (TradeConfig.ProtectTransport && Session.Player.JobTransport != null)
+            if (Session.SpawnManager.TryGetEntity<SpawnedBionic>(Session.Player.JobTransport.UniqueId, out var bionic))
             {
                 var attacker = bionic
                     .GetAttackers()
@@ -129,7 +131,7 @@ internal class AttackBundle
         //Priority 4: Thief players
         if (TradeConfig.AttackThiefPlayers)
             if (
-                Game.SpawnManager.TryGetEntity<SpawnedPlayer>(
+                Session.SpawnManager.TryGetEntity<SpawnedPlayer>(
                     p =>
                         p.WearsJobSuite
                         && p.Job == JobType.Thief
@@ -143,7 +145,7 @@ internal class AttackBundle
         //Priority 3: Thief NPCs
         if (TradeConfig.AttackThiefNpcs)
             if (
-                Game.SpawnManager.TryGetEntity<SpawnedMonster>(
+                Session.SpawnManager.TryGetEntity<SpawnedMonster>(
                     m =>
                         m.IsMob && m.Record.TypeID4 == 2 && !m.IsBehindObstacle && m.State.LifeState == LifeState.Alive,
                     out var thiefMob
