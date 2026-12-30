@@ -23,7 +23,7 @@ internal class TargetBundle
         );
 
         if (Game.Player.InAction)
-            SkillManager.CancelAction();
+            Game.SkillManager.CancelAction();
 
         mob?.TrySelect();
     }

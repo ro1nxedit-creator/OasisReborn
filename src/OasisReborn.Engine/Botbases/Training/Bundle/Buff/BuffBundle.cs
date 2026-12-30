@@ -40,7 +40,7 @@ internal class BuffBundle : IBundle
              *          There have another opcode for remove buff with token
              */
             foreach (
-                var buff in SkillManager.Buffs.Union(new[] { SkillManager.ImbueSkill, SkillManager.ResurrectionSkill })
+                var buff in Game.SkillManager.Buffs.Union(new[] { Game.SkillManager.ImbueSkill, Game.SkillManager.ResurrectionSkill })
             )
             {
                 if (buff == null)
@@ -60,7 +60,7 @@ internal class BuffBundle : IBundle
                 }
             }
 
-            var buffs = SkillManager.Buffs.FindAll(p => !Game.Player.State.HasActiveBuff(p, out _) && p.CanBeCasted);
+            var buffs = Game.SkillManager.Buffs.FindAll(p => !Game.Player.State.HasActiveBuff(p, out _) && p.CanBeCasted);
             if (buffs == null || buffs.Count == 0)
                 return;
 

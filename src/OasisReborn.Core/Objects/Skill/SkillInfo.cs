@@ -226,9 +226,9 @@ public class SkillInfo
     public void Cast(uint target = 0, bool buff = false)
     {
         if (buff)
-            SkillManager.CastBuff(this, target);
+            Game.SkillManager.CastBuff(this, target);
         else
-            SkillManager.CastSkill(this, target);
+            Game.SkillManager.CastSkill(this, target);
     }
 
     /// <summary>
@@ -237,7 +237,7 @@ public class SkillInfo
     /// <param name="target"></param>
     public void CastAt(Position target)
     {
-        SkillManager.CastSkillAt(this, target);
+        Game.SkillManager.CastSkillAt(this, target);
     }
 
     /// <summary>

@@ -31,7 +31,7 @@ internal class SkillCastScriptCommand : IScriptCommand
                 return false;
             }
 
-            SkillManager.CastBuff(skill);
+            Game.SkillManager.CastBuff(skill);
         }
         finally
         {

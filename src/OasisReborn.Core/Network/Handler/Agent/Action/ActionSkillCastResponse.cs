@@ -71,7 +71,7 @@ internal class ActionSkillCastResponse : IPacketHandler
 
             var skillInfo = Game.Player.Skills.GetSkillInfoById(action.SkillId);
             if (skillInfo == null)
-                skillInfo = SkillManager.Buffs.Find(p => p.Id == action.SkillId);
+                skillInfo = Game.SkillManager.Buffs.Find(p => p.Id == action.SkillId);
 
             skillInfo?.Update();
 

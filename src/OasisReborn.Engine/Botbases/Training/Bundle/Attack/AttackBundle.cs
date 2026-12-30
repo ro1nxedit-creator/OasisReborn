@@ -25,7 +25,7 @@ internal class AttackBundle : IBundle
             Log.Debug("Deselecting entity because it moved behind an obstacle!");
 
             if (Game.Player.InAction)
-                SkillManager.CancelAction();
+                Game.SkillManager.CancelAction();
 
             Game.SelectedEntity?.TryDeselect();
             Game.SelectedEntity = null;
@@ -39,7 +39,7 @@ internal class AttackBundle : IBundle
             Log.Debug("Deselecting entity because it moved far away from training area!");
 
             if (Game.Player.InAction)
-                SkillManager.CancelAction();
+                Game.SkillManager.CancelAction();
 
             Game.SelectedEntity?.TryDeselect();
             Game.SelectedEntity = null;
@@ -54,18 +54,18 @@ internal class AttackBundle : IBundle
         }
 
         if (
-            SkillManager.ImbueSkill != null
-            && !Game.Player.State.HasActiveBuff(SkillManager.ImbueSkill, out _)
-            && SkillManager.ImbueSkill.CanBeCasted
+            Game.SkillManager.ImbueSkill != null
+            && !Game.Player.State.HasActiveBuff(Game.SkillManager.ImbueSkill, out _)
+            && Game.SkillManager.ImbueSkill.CanBeCasted
         )
-            SkillManager.ImbueSkill.Cast(buff: true);
+            Game.SkillManager.ImbueSkill.Cast(buff: true);
 
         if (Kernel.TickCount - _lastTick < 500)
             return;
 
         _lastTick = Kernel.TickCount;
 
-        //if (Game.Player.InAction && !SkillManager.IsLastCastedBasic)
+        //if (Game.Player.InAction && !Game.SkillManager.IsLastCastedBasic)
         //  return;
 
         var useTeleportSkill = PlayerConfig.Profile.Skills.UseTeleportSkill;
@@ -74,9 +74,9 @@ internal class AttackBundle : IBundle
 
         //var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
-        var skill = SkillManager.GetNextSkill();
+        var skill = Game.SkillManager.GetNextSkill();
 
-        //Log.Debug($"Getnextskill: {stopwatch.ElapsedMilliseconds} Action:{Game.Player.InAction} Entity:{Game.SelectedEntity != null} LA:{SkillManager.IsLastCastedBasic} Skill:{skill}");
+        //Log.Debug($"Getnextskill: {stopwatch.ElapsedMilliseconds} Action:{Game.Player.InAction} Entity:{Game.SelectedEntity != null} LA:{Game.SkillManager.IsLastCastedBasic} Skill:{skill}");
 
         if (!Game.Player.InAction)
             Log.Status("Attacking");
@@ -87,13 +87,13 @@ internal class AttackBundle : IBundle
                 return;
 
             if (PlayerConfig.Profile.Skills.UseDefaultAttack)
-                SkillManager.CastAutoAttack();
+                Game.SkillManager.CastAutoAttack();
 
             return;
         }
 
-        if (Game.Player.InAction && SkillManager.IsLastCastedBasic)
-            SkillManager.CancelAction();
+        if (Game.Player.InAction && Game.SkillManager.IsLastCastedBasic)
+            Game.SkillManager.CancelAction();
 
         var uniqueId = Game.SelectedEntity?.UniqueId;
         if (uniqueId == null)
@@ -121,11 +121,11 @@ internal class AttackBundle : IBundle
     /// <returns></returns>
     private bool CastTeleportation()
     {
-        if (SkillManager.TeleportSkill?.CanBeCasted != true || Game.SelectedEntity?.State.LifeState != LifeState.Alive)
+        if (Game.SkillManager.TeleportSkill?.CanBeCasted != true || Game.SelectedEntity?.State.LifeState != LifeState.Alive)
             return false;
 
         var distanceToMonster = Game.SelectedEntity?.DistanceToPlayer;
-        var availableDistance = SkillManager.TeleportSkill.Record.Params[3] / 10;
+        var availableDistance = Game.SkillManager.TeleportSkill.Record.Params[3] / 10;
 
         if (availableDistance <= 0)
         {
@@ -139,10 +139,10 @@ internal class AttackBundle : IBundle
 
             if (distanceAfterCasting < distanceToMonster)
             {
-                SkillManager.TeleportSkill.CastAt(Game.SelectedEntity.Position);
+                Game.SkillManager.TeleportSkill.CastAt(Game.SelectedEntity.Position);
 
                 Log.Debug(
-                    $"Used teleportation skill [{SkillManager.TeleportSkill.Record.GetRealName()}] (before: {distanceToMonster}m, after: {distanceAfterCasting}m, traveled: {availableDistance}m)"
+                    $"Used teleportation skill [{Game.SkillManager.TeleportSkill.Record.GetRealName()}] (before: {distanceToMonster}m, after: {distanceAfterCasting}m, traveled: {availableDistance}m)"
                 );
 
                 return true;

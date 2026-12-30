@@ -59,7 +59,7 @@ internal class ResurrectBundle : IBundle
                 continue;
 
             Log.Status($"Resurrecting player {member.Name}");
-            SkillManager.ResurrectionSkill?.Cast(member.Player?.UniqueId ?? member.MemberId, true);
+            Game.SkillManager.ResurrectionSkill?.Cast(member.Player?.UniqueId ?? member.MemberId, true);
         }
     }
 

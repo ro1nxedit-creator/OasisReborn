@@ -142,7 +142,7 @@ public class Bot
                 if (Running || !Game.Ready || !ReferenceEquals(Game.Player, player) || !player.InAction)
                     return;
 
-                SkillManager.CancelAction(0);
+                Game.SkillManager.CancelAction(0);
 
                 if (i == attempts - 1)
                     return;

@@ -38,7 +38,7 @@ public static class Startup
         BuiltInHandlers.RegisterHooks(session.Packets);
 
         ClientlessManager.Initialize();
-        SkillManager.Initialize();
+        Game.SkillManager.Initialize();
         ShoppingManager.Initialize();
         ScriptManager.Initialize();
 

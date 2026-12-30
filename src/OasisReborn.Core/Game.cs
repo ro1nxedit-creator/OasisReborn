@@ -117,6 +117,8 @@ public static class Game
 
     public static Components.SpawnManager SpawnManager => Session.SpawnManager;
 
+    public static Components.SkillManager SkillManager => Session.SkillManager;
+
     /// <summary>
     ///     Shows a notification in the game client using the notice chat type.
     /// </summary>

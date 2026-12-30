@@ -48,7 +48,7 @@ internal class BuffTokenUpdateResponse : IPacketHandler
             var milliseconds = packet.ReadInt();
 
             var skillInfo = Game.Player.Skills.GetSkillInfoById(skillId);
-            skillInfo ??= SkillManager.Buffs.Find(p => p.Id == skillId);
+            skillInfo ??= Game.SkillManager.Buffs.Find(p => p.Id == skillId);
 
             skillInfo?.SetCoolDown(milliseconds);
         }

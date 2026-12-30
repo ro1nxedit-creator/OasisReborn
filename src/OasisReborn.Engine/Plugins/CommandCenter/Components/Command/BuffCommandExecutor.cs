@@ -17,7 +17,7 @@ internal class BuffCommandExecutor : ICommandExecutor
         if (!silent)
             Game.ShowNotification("[RSBot] Casting all buffs");
 
-        var buffs = SkillManager.Buffs.FindAll(p => !Game.Player.State.HasActiveBuff(p, out _) && p.CanBeCasted);
+        var buffs = Game.SkillManager.Buffs.FindAll(p => !Game.Player.State.HasActiveBuff(p, out _) && p.CanBeCasted);
         if (buffs.Count == 0)
             return true;
 

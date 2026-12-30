@@ -22,20 +22,20 @@ internal static class AttackBundle
         if (_lastTargetId == Game.SelectedEntity.UniqueId)
         {
             if (Game.Player.InAction)
-                SkillManager.CancelAction();
+                Game.SkillManager.CancelAction();
 
             return;
         }
 
         if (LureConfig.UseAttackingSkills)
         {
-            var skill = SkillManager.GetNextSkill();
+            var skill = Game.SkillManager.GetNextSkill();
 
             if (skill == null && !LureConfig.UseNormalAttack)
                 return;
 
             Log.Status("Attacking");
-            SkillManager.CancelAction();
+            Game.SkillManager.CancelAction();
 
             var uniqueId = Game.SelectedEntity?.UniqueId;
             if (uniqueId == null)
@@ -46,6 +46,6 @@ internal static class AttackBundle
         }
 
         if (LureConfig.UseNormalAttack && !Game.Player.InAction)
-            SkillManager.CastAutoAttack();
+            Game.SkillManager.CastAutoAttack();
     }
 }

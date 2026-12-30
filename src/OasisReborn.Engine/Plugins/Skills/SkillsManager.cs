@@ -43,15 +43,15 @@ namespace OasisReborn.Engine.Plugins.Skills
             ApplyBuffSkills();
 
             if (PlayerConfig.Profile.Skills.ResurrectionSkillId != 0)
-                SkillManager.ResurrectionSkill = Game.Player.Skills.GetSkillInfoById(
+                Game.SkillManager.ResurrectionSkill = Game.Player.Skills.GetSkillInfoById(
                     PlayerConfig.Profile.Skills.ResurrectionSkillId
                 );
 
             if (PlayerConfig.Profile.Skills.ImbueSkillId != 0)
-                SkillManager.ImbueSkill = Game.Player.Skills.GetSkillInfoById(PlayerConfig.Profile.Skills.ImbueSkillId);
+                Game.SkillManager.ImbueSkill = Game.Player.Skills.GetSkillInfoById(PlayerConfig.Profile.Skills.ImbueSkillId);
 
             if (PlayerConfig.Profile.Skills.TeleportSkillId != 0)
-                SkillManager.TeleportSkill = Game.Player.Skills.GetSkillInfoById(
+                Game.SkillManager.TeleportSkill = Game.Player.Skills.GetSkillInfoById(
                     PlayerConfig.Profile.Skills.TeleportSkillId
                 );
         }
@@ -126,7 +126,7 @@ namespace OasisReborn.Engine.Plugins.Skills
         /// </summary>
         public static void ApplyAttackSkills()
         {
-            foreach (var collection in SkillManager.Skills.Values)
+            foreach (var collection in Game.SkillManager.Skills.Values)
                 collection.Clear();
 
             for (var i = 0; i < _numMonsterTypes; i++)
@@ -143,34 +143,34 @@ namespace OasisReborn.Engine.Plugins.Skills
                     switch (i)
                     {
                         case 1:
-                            SkillManager.Skills[MonsterRarity.Champion].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.Champion].Add(skillInfo);
                             continue;
                         case 2:
-                            SkillManager.Skills[MonsterRarity.Giant].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.Giant].Add(skillInfo);
                             continue;
                         case 3:
-                            SkillManager.Skills[MonsterRarity.GeneralParty].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.GeneralParty].Add(skillInfo);
                             continue;
                         case 4:
-                            SkillManager.Skills[MonsterRarity.ChampionParty].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.ChampionParty].Add(skillInfo);
                             continue;
                         case 5:
-                            SkillManager.Skills[MonsterRarity.GiantParty].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.GiantParty].Add(skillInfo);
                             continue;
                         case 6:
-                            SkillManager.Skills[MonsterRarity.Elite].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.Elite].Add(skillInfo);
                             continue;
                         case 7:
-                            SkillManager.Skills[MonsterRarity.EliteStrong].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.EliteStrong].Add(skillInfo);
                             continue;
                         case 8:
-                            SkillManager.Skills[MonsterRarity.Unique].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.Unique].Add(skillInfo);
                             continue;
                         case 9:
-                            SkillManager.Skills[MonsterRarity.Event].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.Event].Add(skillInfo);
                             continue;
                         default:
-                            SkillManager.Skills[MonsterRarity.General].Add(skillInfo);
+                            Game.SkillManager.Skills[MonsterRarity.General].Add(skillInfo);
                             continue;
                     }
                 }
@@ -182,7 +182,7 @@ namespace OasisReborn.Engine.Plugins.Skills
         /// </summary>
         public static void ApplyBuffSkills()
         {
-            SkillManager.Buffs.Clear();
+            Game.SkillManager.Buffs.Clear();
 
             Game.Player.TryGetAbilitySkills(out var abilitySkills);
 
@@ -196,7 +196,7 @@ namespace OasisReborn.Engine.Plugins.Skills
                         continue;
                 }
 
-                SkillManager.Buffs.Add(skillInfo);
+                Game.SkillManager.Buffs.Add(skillInfo);
             }
         }
 
@@ -255,13 +255,13 @@ namespace OasisReborn.Engine.Plugins.Skills
             {
                 if (oldSkill.Id == newSkill.Id)
                 {
-                    SkillManager.ResurrectionSkill = null;
+                    Game.SkillManager.ResurrectionSkill = null;
                     PlayerConfig.Profile.Skills.ResurrectionSkillId = 0;
                 }
                 else
                 {
                     PlayerConfig.Profile.Skills.ResurrectionSkillId = newSkill.Id;
-                    SkillManager.ResurrectionSkill = newSkill;
+                    Game.SkillManager.ResurrectionSkill = newSkill;
                 }
             }
 
@@ -269,13 +269,13 @@ namespace OasisReborn.Engine.Plugins.Skills
             {
                 if (oldSkill.Id == newSkill.Id)
                 {
-                    SkillManager.ImbueSkill = null;
+                    Game.SkillManager.ImbueSkill = null;
                     PlayerConfig.Profile.Skills.ImbueSkillId = 0;
                 }
                 else
                 {
                     PlayerConfig.Profile.Skills.ImbueSkillId = newSkill.Id;
-                    SkillManager.ImbueSkill = newSkill;
+                    Game.SkillManager.ImbueSkill = newSkill;
                 }
             }
 
@@ -283,13 +283,13 @@ namespace OasisReborn.Engine.Plugins.Skills
             {
                 if (oldSkill.Id == newSkill.Id)
                 {
-                    SkillManager.TeleportSkill = null;
+                    Game.SkillManager.TeleportSkill = null;
                     PlayerConfig.Profile.Skills.TeleportSkillId = 0;
                 }
                 else
                 {
                     PlayerConfig.Profile.Skills.TeleportSkillId = newSkill.Id;
-                    SkillManager.TeleportSkill = newSkill;
+                    Game.SkillManager.TeleportSkill = newSkill;
                 }
             }
 
@@ -301,14 +301,14 @@ namespace OasisReborn.Engine.Plugins.Skills
 
         public static void SetImbueSkill(SkillInfo imbue)
         {
-            SkillManager.ImbueSkill = imbue;
+            Game.SkillManager.ImbueSkill = imbue;
             PlayerConfig.Profile.Skills.ImbueSkillId = imbue == null ? 0 : imbue.Id;
             PlayerConfig.Save();
         }
 
         public static void SetResurrectionSkill(SkillInfo skill)
         {
-            SkillManager.ResurrectionSkill = skill;
+            Game.SkillManager.ResurrectionSkill = skill;
             PlayerConfig.Profile.Skills.ResurrectionSkillId = skill == null ? 0 : skill.Id;
             PlayerConfig.Save();
         }
@@ -324,7 +324,7 @@ namespace OasisReborn.Engine.Plugins.Skills
             PlayerConfig.Profile.Skills.TeleportSkillId = skillId;
             PlayerConfig.Save();
 
-            SkillManager.TeleportSkill = Game.Player.Skills.GetSkillInfoById(skillId);
+            Game.SkillManager.TeleportSkill = Game.Player.Skills.GetSkillInfoById(skillId);
         }
     }
 }

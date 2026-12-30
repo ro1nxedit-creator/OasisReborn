@@ -12,22 +12,22 @@ using OasisReborn.Core.Objects.Spawn;
 
 namespace OasisReborn.Core.Components;
 
-public static class SkillManager
+public class SkillManager
 {
     /// <summary>
     ///     Get the skill using index
     /// </summary>
-    private static int _lastIndex;
+    private int _lastIndex;
 
     /// <summary>
     ///     The last casted skill id
     /// </summary>
-    public static uint LastCastedSkillId;
+    public uint LastCastedSkillId;
 
     /// <summary>
     ///     Basic skills
     /// </summary>
-    private static IEnumerable<uint> _baseSkills;
+    private IEnumerable<uint> _baseSkills;
 
     /// <summary>
     ///     Gets or sets the skills organized by their mob priority.
@@ -35,7 +35,7 @@ public static class SkillManager
     /// <value>
     ///     The skills.
     /// </value>
-    public static Dictionary<MonsterRarity, List<SkillInfo>> Skills { get; set; }
+    public Dictionary<MonsterRarity, List<SkillInfo>> Skills { get; set; }
 
     /// <summary>
     ///     Gets or sets the resurrection skill.
@@ -43,7 +43,7 @@ public static class SkillManager
     /// <value>
     ///     The resurrection skill.
     /// </value>
-    public static SkillInfo ResurrectionSkill { get; set; }
+    public SkillInfo ResurrectionSkill { get; set; }
 
     /// <summary>
     ///     Gets or sets the imbue skill.
@@ -51,7 +51,7 @@ public static class SkillManager
     /// <value>
     ///     The imbue skill.
     /// </value>
-    public static SkillInfo ImbueSkill { get; set; }
+    public SkillInfo ImbueSkill { get; set; }
 
     /// <summary>
     ///     Gets or sets the buffs.
@@ -59,27 +59,27 @@ public static class SkillManager
     /// <value>
     ///     The buffs.
     /// </value>
-    public static List<SkillInfo> Buffs { get; set; }
+    public List<SkillInfo> Buffs { get; set; }
 
     /// <summary>
     ///     Gets or sets the teleport skill.
     /// </summary>
-    public static SkillInfo TeleportSkill { get; set; }
+    public SkillInfo TeleportSkill { get; set; }
 
     /// <summary>
     ///     Gets the config to always use skills in order.
     /// </summary>
-    public static bool UseSkillsInOrder => PlayerConfig.Profile.Skills.UseSkillsInOrder;
+    public bool UseSkillsInOrder => PlayerConfig.Profile.Skills.UseSkillsInOrder;
 
     /// <summary>
     ///     Is the last action basic skill (Auto attack) <c>true</c>; otherwise <c>false</c>
     /// </summary>
-    public static bool IsLastCastedBasic => _baseSkills.Contains(LastCastedSkillId);
+    public bool IsLastCastedBasic => _baseSkills.Contains(LastCastedSkillId);
 
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    internal static void Initialize()
+    internal void Initialize()
     {
         Skills = Enum.GetValues(typeof(MonsterRarity))
             .Cast<MonsterRarity>()
@@ -92,7 +92,7 @@ public static class SkillManager
         Log.Debug($"Initialized [SkillManager] for [{Skills.Count}] different mob rarities!");
     }
 
-    private static void OnLoadGamedData()
+    private void OnLoadGamedData()
     {
         _baseSkills = Game.ReferenceManager.GetBaseSkills();
     }
@@ -101,7 +101,7 @@ public static class SkillManager
     ///     Call after casted skill
     /// </summary>
     /// <param name="skillId">The casted skill id</param>
-    private static void OnCastSkill(uint skillId)
+    private void OnCastSkill(uint skillId)
     {
         LastCastedSkillId = skillId;
     }
@@ -111,7 +111,7 @@ public static class SkillManager
     /// </summary>
     /// <param name="monsterRarity">The monster rarity.</param>
     /// <param name="skills">The skills.</param>
-    public static void SetSkills(MonsterRarity monsterRarity, List<SkillInfo> skills)
+    public void SetSkills(MonsterRarity monsterRarity, List<SkillInfo> skills)
     {
         if (Skills == null || !Skills.ContainsKey(monsterRarity))
             return;
@@ -123,7 +123,7 @@ public static class SkillManager
     ///     Gets the next skill.
     /// </summary>
     /// <returns></returns>
-    public static SkillInfo GetNextSkill()
+    public SkillInfo GetNextSkill()
     {
         var entity = Game.SelectedEntity;
         if (entity == null)
@@ -203,7 +203,7 @@ public static class SkillManager
     ///     Check required of the using skill
     /// </summary>
     /// <param name="skill">The using skill</param>
-    public static bool CheckSkillRequired(RefSkill skill)
+    public bool CheckSkillRequired(RefSkill skill)
     {
         if (skill.ReqCommon_Mastery1 == 1)
             return true;
@@ -272,7 +272,7 @@ public static class SkillManager
         return result;
     }
 
-    public static bool CastSkill(SkillInfo skill, uint targetId = 0)
+    public bool CastSkill(SkillInfo skill, uint targetId = 0)
     {
         if (!Game.Player.Skills.HasSkill(skill.Id))
             return false;
@@ -313,7 +313,7 @@ public static class SkillManager
     /// <param name="skillId">The skill identifier.</param>
     /// <param name="targetId">The target unique identifier.</param>
     /// <returns> <c>true</c> if this successfully used the selected skill; otherwise, <c>false</c>.</returns>
-    public static bool CastSkillOld(SkillInfo skill, uint targetId = 0)
+    public bool CastSkillOld(SkillInfo skill, uint targetId = 0)
     {
         if (!Game.Player.Skills.HasSkill(skill.Id))
             return false;
@@ -411,7 +411,7 @@ public static class SkillManager
     ///     Casts the buff skill.
     /// </summary>
     /// <param name="skillId">The skill identifier.</param>
-    public static void CastBuff(SkillInfo skill, uint target = 0, bool awaitBuffResponse = true)
+    public void CastBuff(SkillInfo skill, uint target = 0, bool awaitBuffResponse = true)
     {
         if (skill.Id == 0)
             return;
@@ -505,7 +505,7 @@ public static class SkillManager
     /// </summary>
     /// <param name="skill"></param>
     /// <param name="target"></param>
-    public static void CastSkillAt(SkillInfo skill, Position target)
+    public void CastSkillAt(SkillInfo skill, Position target)
     {
         if (target.Region == 0 || target.DistanceToPlayer() > 100)
             return;
@@ -558,7 +558,7 @@ public static class SkillManager
     /// <param name="skill"></param>
     /// <param name="targetId"></param>
     /// <returns></returns>
-    public static bool CastAutoAttack()
+    public bool CastAutoAttack()
     {
         var entity = Game.SelectedEntity;
         if (entity == null)
@@ -592,7 +592,7 @@ public static class SkillManager
     /// </summary>
     /// <param name="skillId">The skill identifier.</param>
     /// <param name="position">The position.</param>
-    public static void CastSkillAt(uint skillId, Position position)
+    public void CastSkillAt(uint skillId, Position position)
     {
         if (!Game.Player.Skills.HasSkill(skillId))
             return;
@@ -614,7 +614,7 @@ public static class SkillManager
     ///     Cancels the buff.
     /// </summary>
     /// <param name="skillId">The skill identifier.</param>
-    public static void CancelBuff(uint skillId)
+    public void CancelBuff(uint skillId)
     {
         if (!Game.Player.Skills.HasSkill(skillId))
             return;
@@ -632,7 +632,7 @@ public static class SkillManager
     ///     Cancels the action.
     /// </summary>
     /// <returns></returns>
-    public static bool CancelAction(int timeout = 500)
+    public bool CancelAction(int timeout = 500)
     {
         if (timeout <= 0)
         {
@@ -663,7 +663,7 @@ public static class SkillManager
         return callback.IsCompleted;
     }
 
-    private static Packet CreateCancelActionPacket()
+    private Packet CreateCancelActionPacket()
     {
         var packet = new Packet(0x7074);
         packet.WriteByte(0x02); //Cancel

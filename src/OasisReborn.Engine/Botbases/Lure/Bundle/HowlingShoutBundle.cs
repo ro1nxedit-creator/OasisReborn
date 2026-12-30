@@ -27,6 +27,6 @@ internal static class HowlingShoutBundle
         if (howlingShout == null || howlingShout.CanNotBeCasted || howlingShout.HasCooldown)
             return;
 
-        SkillManager.CastBuff(howlingShout);
+        Game.SkillManager.CastBuff(howlingShout);
     }
 }
