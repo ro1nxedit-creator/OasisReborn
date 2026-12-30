@@ -63,7 +63,7 @@ internal class RepairScriptCommand : IScriptCommand
             IsBusy = true;
 
             Log.Notify("[Script] Repairing items...");
-            ShoppingManager.RepairItems(arguments[0]);
+            Game.ShoppingManager.RepairItems(arguments[0]);
 
             return true;
         }

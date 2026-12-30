@@ -58,4 +58,13 @@ public class SessionTests
 
         Assert.NotSame(first.ScriptManager, second.ScriptManager);
     }
+
+    [Fact]
+    public void Every_session_owns_its_own_shopping_manager()
+    {
+        var first = SessionManager.Create("A");
+        var second = SessionManager.Create("B");
+
+        Assert.NotSame(first.ShoppingManager, second.ShoppingManager);
+    }
 }

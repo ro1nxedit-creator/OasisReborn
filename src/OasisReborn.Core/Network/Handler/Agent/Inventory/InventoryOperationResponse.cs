@@ -411,10 +411,10 @@ internal class InventoryOperationResponse : IPacketHandler
         {
             buybackSlot -= 1;
 
-            if (ShoppingManager.BuybackList.ContainsKey(buybackSlot))
-                ShoppingManager.BuybackList[buybackSlot] = itemAtSlot;
+            if (Game.ShoppingManager.BuybackList.ContainsKey(buybackSlot))
+                Game.ShoppingManager.BuybackList[buybackSlot] = itemAtSlot;
             else
-                ShoppingManager.BuybackList.Add(buybackSlot, itemAtSlot);
+                Game.ShoppingManager.BuybackList.Add(buybackSlot, itemAtSlot);
         }
 
         if (amount == itemAtSlot.Amount)
@@ -754,7 +754,7 @@ internal class InventoryOperationResponse : IPacketHandler
         var sourceSlot = packet.ReadByte();
         var amount = packet.ReadUShort();
 
-        var itemAtSource = ShoppingManager.BuybackList[sourceSlot];
+        var itemAtSource = Game.ShoppingManager.BuybackList[sourceSlot];
         itemAtSource.Slot = destinationSlot;
         itemAtSource.Amount = amount;
 
@@ -763,7 +763,7 @@ internal class InventoryOperationResponse : IPacketHandler
         Log.Debug("Buyback: " + itemAtSource.Record.GetRealName());
         var newBuybackList = new Dictionary<byte, InventoryItem>();
 
-        foreach (var item in ShoppingManager.BuybackList)
+        foreach (var item in Game.ShoppingManager.BuybackList)
         {
             if (item.Key == sourceSlot)
                 continue;
@@ -771,6 +771,6 @@ internal class InventoryOperationResponse : IPacketHandler
             newBuybackList.Add(item.Key > sourceSlot ? (byte)(item.Key - 1) : item.Key, item.Value);
         }
 
-        ShoppingManager.BuybackList = newBuybackList;
+        Game.ShoppingManager.BuybackList = newBuybackList;
     }
 }

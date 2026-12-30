@@ -29,7 +29,7 @@ internal class BuyItemHook : IPacketHook
     /// <returns></returns>
     public Packet ReplacePacket(Packet packet)
     {
-        if (packet.ReadByte() != 0x01 || !ShoppingManager.Running)
+        if (packet.ReadByte() != 0x01 || !Game.ShoppingManager.Running)
             return packet;
 
         var type = (InventoryOperation)packet.ReadByte();

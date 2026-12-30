@@ -55,7 +55,7 @@ internal class BuyGoodsScriptCommand : IScriptCommand
         if (!TradeConfig.SellGoods && !TradeConfig.BuyGoods)
             return true;
 
-        if (IsBusy || ShoppingManager.Running)
+        if (IsBusy || Game.ShoppingManager.Running)
             return false;
 
         try
@@ -63,8 +63,8 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             IsBusy = true;
             var codeName = arguments[0];
 
-            ShoppingManager.Running = true;
-            ShoppingManager.ChooseTalkOption(codeName, TalkOption.Trade);
+            Game.ShoppingManager.Running = true;
+            Game.ShoppingManager.ChooseTalkOption(codeName, TalkOption.Trade);
 
             if (Game.SelectedEntity == null)
             {
@@ -81,14 +81,14 @@ internal class BuyGoodsScriptCommand : IScriptCommand
 
             BuyGoods();
 
-            ShoppingManager.CloseShop();
+            Game.ShoppingManager.CloseShop();
 
             return true;
         }
         finally
         {
             IsBusy = false;
-            ShoppingManager.Running = false;
+            Game.ShoppingManager.Running = false;
         }
     }
 
@@ -125,7 +125,7 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             if (!canSellToNpc)
                 continue;
 
-            ShoppingManager.SellItem(item, Game.Player.JobTransport.Bionic);
+            Game.ShoppingManager.SellItem(item, Game.Player.JobTransport.Bionic);
         }
     }
 
@@ -190,7 +190,7 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             if (TradeConfig.BuyGoodsQuantity > 0 && bought + buyNextQty > TradeConfig.BuyGoodsQuantity)
                 buyNextQty = TradeConfig.BuyGoodsQuantity - bought;
 
-            ShoppingManager.PurchaseItem(Game.Player.JobTransport, tabIndex, item.SlotIndex, (ushort)buyNextQty);
+            Game.ShoppingManager.PurchaseItem(Game.Player.JobTransport, tabIndex, item.SlotIndex, (ushort)buyNextQty);
 
             bought += buyNextQty;
             existingItemsCount = Game.Player.JobTransport.Inventory.GetSumAmount(packageItem.RefItemCodeName);

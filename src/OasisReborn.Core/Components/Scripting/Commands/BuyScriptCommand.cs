@@ -32,8 +32,8 @@ internal class BuyScriptCommand : IScriptCommand
             IsBusy = true;
             Log.Notify("[Script] Purchasing items...");
 
-            ShoppingManager.Run(arguments[0]);
-            while (!ShoppingManager.Finished)
+            Game.ShoppingManager.Run(arguments[0]);
+            while (!Game.ShoppingManager.Finished)
                 Thread.Sleep(50); //Wait until shopping is finished
 
             return true;

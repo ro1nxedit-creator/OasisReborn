@@ -14,7 +14,7 @@ using static OasisReborn.Core.Game;
 
 namespace OasisReborn.Core.Components;
 
-public static class ShoppingManager
+public class ShoppingManager
 {
     /// <summary>
     ///     Gets or sets the shopping list.
@@ -22,7 +22,7 @@ public static class ShoppingManager
     /// <value>
     ///     The shopping list.
     /// </value>
-    public static Dictionary<RefShopGood, int> ShoppingList { get; set; }
+    public Dictionary<RefShopGood, int> ShoppingList { get; set; }
 
     /// <summary>
     ///     Gets a value indicating whether this <see cref="ShoppingManager" /> is finished.
@@ -30,7 +30,7 @@ public static class ShoppingManager
     /// <value>
     ///     <c>true</c> if finished; otherwise, <c>false</c>.
     /// </value>
-    public static bool Finished { get; private set; }
+    public bool Finished { get; private set; }
 
     /// <summary>
     ///     Gets or sets a value indicating whether this <see cref="ShoppingManager" /> is enabled.
@@ -38,7 +38,7 @@ public static class ShoppingManager
     /// <value>
     ///     <c>true</c> if enabled; otherwise, <c>false</c>.
     /// </value>
-    public static bool Enabled { get; set; }
+    public bool Enabled { get; set; }
 
     /// <summary>
     ///     Gets or sets a value indicating whether [repair gear].
@@ -46,7 +46,7 @@ public static class ShoppingManager
     /// <value>
     ///     <c>true</c> if [repair gear]; otherwise, <c>false</c>.
     /// </value>
-    public static bool RepairGear { get; set; }
+    public bool RepairGear { get; set; }
 
     /// <summary>
     ///     Gets or sets the sell filter.
@@ -54,7 +54,7 @@ public static class ShoppingManager
     /// <value>
     ///     The armor sell filter.
     /// </value>
-    public static List<string> SellFilter { get; set; }
+    public List<string> SellFilter { get; set; }
 
     /// <summary>
     ///     Gets or sets the store filter.
@@ -62,7 +62,7 @@ public static class ShoppingManager
     /// <value>
     ///     The store filter.
     /// </value>
-    public static List<string> StoreFilter { get; set; }
+    public List<string> StoreFilter { get; set; }
 
     /// <summary>
     ///     Gets or sets a value indicating whether this <see cref="ShoppingManager" /> is running.
@@ -70,7 +70,7 @@ public static class ShoppingManager
     /// <value>
     ///     <c>true</c> if running; otherwise, <c>false</c>.
     /// </value>
-    public static bool Running { get; set; }
+    public bool Running { get; set; }
 
     /// <summary>
     ///     Gets or sets a value indicating whether [sell pet items].
@@ -78,7 +78,7 @@ public static class ShoppingManager
     /// <value>
     ///     <c>true</c> if [sell pet items]; otherwise, <c>false</c>.
     /// </value>
-    public static bool SellPetItems { get; set; }
+    public bool SellPetItems { get; set; }
 
     /// <summary>
     ///     Gets or sets a value indicating whether [store pet items].
@@ -86,7 +86,7 @@ public static class ShoppingManager
     /// <value>
     ///     <c>true</c> if [store pet items]; otherwise, <c>false</c>.
     /// </value>
-    public static bool StorePetItems { get; set; }
+    public bool StorePetItems { get; set; }
 
     /// <summary>
     ///     Gets or sets the buyback list.
@@ -94,12 +94,12 @@ public static class ShoppingManager
     /// <value>
     ///     The buyback list.
     /// </value>
-    internal static Dictionary<byte, InventoryItem> BuybackList { get; set; }
+    internal Dictionary<byte, InventoryItem> BuybackList { get; set; }
 
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    internal static void Initialize()
+    internal void Initialize()
     {
         ShoppingList = new Dictionary<RefShopGood, int>();
         StoreFilter = new List<string>();
@@ -112,7 +112,7 @@ public static class ShoppingManager
     /// <summary>
     ///     Runs this instance.
     /// </summary>
-    public static void Run(string npcCodeName)
+    public void Run(string npcCodeName)
     {
         if (!Enabled)
             return;
@@ -231,7 +231,7 @@ public static class ShoppingManager
     /// </summary>
     /// <param name="item">The item.</param>
     /// <param name="cos"></param>
-    public static void SellItem(InventoryItem item, SpawnedBionic cos = null)
+    public void SellItem(InventoryItem item, SpawnedBionic cos = null)
     {
         if (SelectedEntity == null)
             return;
@@ -259,7 +259,7 @@ public static class ShoppingManager
     /// <param name="tab">The tab.</param>
     /// <param name="slot">The slot.</param>
     /// <param name="amount">The amount.</param>
-    public static void PurchaseItem(int tab, int slot, ushort amount)
+    public void PurchaseItem(int tab, int slot, ushort amount)
     {
         if (SelectedEntity == null)
         {
@@ -286,7 +286,7 @@ public static class ShoppingManager
     /// <param name="tab"></param>
     /// <param name="slot"></param>
     /// <param name="amount"></param>
-    public static void PurchaseItem(Cos transport, int tab, int slot, ushort amount)
+    public void PurchaseItem(Cos transport, int tab, int slot, ushort amount)
     {
         if (SelectedEntity == null)
         {
@@ -308,7 +308,7 @@ public static class ShoppingManager
         awaitResult.AwaitResponse();
     }
 
-    public static void ReceiveSupplies(string npcCodeName)
+    public void ReceiveSupplies(string npcCodeName)
     {
         Finished = false;
         Running = true;
@@ -345,7 +345,7 @@ public static class ShoppingManager
         Running = false;
     }
 
-    public static uint GetQuestId(string npcCodeName)
+    public uint GetQuestId(string npcCodeName)
     {
         ChooseTalkOption(npcCodeName, TalkOption.Quest);
 
@@ -369,7 +369,7 @@ public static class ShoppingManager
         return questId;
     }
 
-    public static void ReceiveQuestReward(string npcCodeName, uint questId, uint rewardId)
+    public void ReceiveQuestReward(string npcCodeName, uint questId, uint rewardId)
     {
         GetQuestId(npcCodeName);
 
@@ -385,7 +385,7 @@ public static class ShoppingManager
     /// <summary>
     ///     Repairs the items.
     /// </summary>
-    public static void RepairItems(string npcCodeName)
+    public void RepairItems(string npcCodeName)
     {
         if (!RepairGear)
             return;
@@ -431,7 +431,7 @@ public static class ShoppingManager
     ///     Stores the items.
     /// </summary>
     /// <param name="npcCodeName">Name of the NPC code.</param>
-    public static void StoreItems(string npcCodeName)
+    public void StoreItems(string npcCodeName)
     {
         int firstSlot = 13;
         if (
@@ -499,7 +499,7 @@ public static class ShoppingManager
             CloseGuildShop();
     }
 
-    public static void SortItems(string npcCodeName)
+    public void SortItems(string npcCodeName)
     {
         SelectNPC(npcCodeName);
         var npc = SelectedEntity;
@@ -617,7 +617,7 @@ public static class ShoppingManager
     /// <summary>
     ///     Closes the shop.
     /// </summary>
-    public static void CloseShop()
+    public void CloseShop()
     {
         Running = false;
 
@@ -628,7 +628,7 @@ public static class ShoppingManager
     /// <summary>
     ///     Closes the guild shop.
     /// </summary>
-    public static void CloseGuildShop()
+    public void CloseGuildShop()
     {
         Running = false;
 
@@ -639,7 +639,7 @@ public static class ShoppingManager
     /// <summary>
     ///     Closes the guild storage.
     /// </summary>
-    public static void CloseGuildStorage(uint uniqueId)
+    public void CloseGuildStorage(uint uniqueId)
     {
         var packet = new Packet(0x7251);
         packet.WriteUInt(uniqueId);
@@ -653,7 +653,7 @@ public static class ShoppingManager
     /// <summary>
     ///     Opens the storage.
     /// </summary>
-    private static void OpenStorage(uint uniqueId)
+    private void OpenStorage(uint uniqueId)
     {
         if (Game.Player.Storage != null)
             return;
@@ -679,7 +679,7 @@ public static class ShoppingManager
     /// <summary>
     ///     Opens the guild storage.
     /// </summary>
-    private static void OpenGuildStorage(uint uniqueId)
+    private void OpenGuildStorage(uint uniqueId)
     {
         var packet = new Packet(0x7046);
         packet.WriteUInt(uniqueId);
@@ -708,7 +708,7 @@ public static class ShoppingManager
     ///     Opens the shop.
     /// </summary>
     /// <param name="npcCodeName">Name of the NPC code.</param>
-    public static void SelectNPC(string npcCodeName)
+    public void SelectNPC(string npcCodeName)
     {
         if (SelectedEntity != null && SelectedEntity.Record.CodeName == npcCodeName)
             return;
@@ -727,7 +727,7 @@ public static class ShoppingManager
     ///     Stores an item.
     /// </summary>
     /// <param name="item">Item to put in storage.</param>
-    private static void StoreItem(InventoryItem item, SpawnedBionic npc)
+    private void StoreItem(InventoryItem item, SpawnedBionic npc)
     {
         //Store item
         byte destinationSlot;
@@ -750,7 +750,7 @@ public static class ShoppingManager
         awaitResult.AwaitResponse();
     }
 
-    public static void LoadFilters()
+    public void LoadFilters()
     {
         var configSell = PlayerConfig.Profile.Shopping.SellList;
         var configStore = PlayerConfig.Profile.Shopping.StoreList;
@@ -762,7 +762,7 @@ public static class ShoppingManager
             StoreFilter.Add(item);
     }
 
-    public static void SaveFilters()
+    public void SaveFilters()
     {
         PlayerConfig.Profile.Shopping.SellList = SellFilter;
         PlayerConfig.Profile.Shopping.StoreList = StoreFilter;
@@ -773,7 +773,7 @@ public static class ShoppingManager
     /// </summary>
     /// <param name="npcCodeName"></param>
     /// <param name="option"></param>
-    public static void ChooseTalkOption(string npcCodeName, TalkOption option)
+    public void ChooseTalkOption(string npcCodeName, TalkOption option)
     {
         if (!Game.SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))
         {
@@ -805,7 +805,7 @@ public static class ShoppingManager
     /// <summary>
     ///     Stops this instance.
     /// </summary>
-    public static void Stop()
+    public void Stop()
     {
         Running = false;
         Finished = true;

@@ -32,8 +32,8 @@ internal class SuppliesScriptCommand : IScriptCommand
             IsBusy = true;
             Log.Notify("[Script] Receiving supplies...");
 
-            ShoppingManager.ReceiveSupplies(arguments[0]);
-            while (!ShoppingManager.Finished)
+            Game.ShoppingManager.ReceiveSupplies(arguments[0]);
+            while (!Game.ShoppingManager.Finished)
                 Thread.Sleep(50);
 
             return true;

@@ -116,7 +116,7 @@ public class Bot
         Game.SelectedEntity = null;
 
         Game.ScriptManager.Stop();
-        ShoppingManager.Stop();
+        Game.ShoppingManager.Stop();
         PickupManager.Stop();
         Botbase.Stop();
 

@@ -121,6 +121,8 @@ public static class Game
 
     public static Components.ScriptManager ScriptManager => Session.ScriptManager;
 
+    public static Components.ShoppingManager ShoppingManager => Session.ShoppingManager;
+
     /// <summary>
     ///     Shows a notification in the game client using the notice chat type.
     /// </summary>

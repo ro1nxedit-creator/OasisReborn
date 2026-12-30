@@ -77,8 +77,8 @@ internal class LoopBundle : IBundle
         if (Game.ScriptManager.Running)
             Game.ScriptManager.Stop();
 
-        if (ShoppingManager.Running)
-            ShoppingManager.Stop();
+        if (Game.ShoppingManager.Running)
+            Game.ShoppingManager.Stop();
 
         Running = false;
         _lastAutopathAttempt = System.DateTime.MinValue;

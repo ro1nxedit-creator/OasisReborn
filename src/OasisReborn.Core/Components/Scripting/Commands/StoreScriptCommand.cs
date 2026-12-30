@@ -56,10 +56,10 @@ internal class StoreScriptCommand : IScriptCommand
             IsBusy = true;
 
             Log.Notify("[Script] storing items...");
-            ShoppingManager.StoreItems(arguments[0]);
+            Game.ShoppingManager.StoreItems(arguments[0]);
 
             if (PlayerConfig.Profile.Inventory.AutoSort)
-                ShoppingManager.SortItems(arguments[0]);
+                Game.ShoppingManager.SortItems(arguments[0]);
 
             return true;
         }

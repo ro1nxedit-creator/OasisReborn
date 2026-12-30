@@ -28,7 +28,7 @@ internal class ActionSelectRequestHook : IPacketHook
     /// <returns></returns>
     public Packet ReplacePacket(Packet packet)
     {
-        if (Kernel.Bot.Running || ShoppingManager.Running)
+        if (Kernel.Bot.Running || Game.ShoppingManager.Running)
             return null;
 
         return packet;

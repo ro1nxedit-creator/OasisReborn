@@ -148,7 +148,7 @@ internal class RouteBundle
             return;
         }
 
-        if (ShoppingManager.Running)
+        if (Game.ShoppingManager.Running)
             return;
 
         //Interrupt in case of attack or waiting for the transport

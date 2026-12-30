@@ -39,7 +39,7 @@ public static class Startup
 
         ClientlessManager.Initialize();
         Game.SkillManager.Initialize();
-        ShoppingManager.Initialize();
+        Game.ShoppingManager.Initialize();
         Game.ScriptManager.Initialize();
 
         var botbases = CreateBotbases();
