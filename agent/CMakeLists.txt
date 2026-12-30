@@ -24,6 +24,6 @@ add_library(OasisRebornAgent SHARED
   src/hook.cpp
 )
 
-target_include_directories(OasisRebornAgent PRIVATE src)
+target_include_directories(OasisRebornAgent PRIVATE src "${minhook_SOURCE_DIR}/include")
 target_compile_definitions(OasisRebornAgent PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_link_libraries(OasisRebornAgent PRIVATE minhook ws2_32)
