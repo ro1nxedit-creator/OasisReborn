@@ -1,3 +1,4 @@
+#nullable disable
 ﻿namespace OasisReborn.Core.Network.Protocol;
 
 public class TransferBuffer

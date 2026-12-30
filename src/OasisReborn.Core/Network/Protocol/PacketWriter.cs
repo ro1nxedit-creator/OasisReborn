@@ -1,3 +1,4 @@
+#nullable disable
 ﻿using System.IO;
 
 namespace OasisReborn.Core.Network.Protocol;

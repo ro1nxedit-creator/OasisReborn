@@ -1,3 +1,4 @@
+#nullable disable
 ﻿namespace OasisReborn.Core;
 
 public enum GameClientType : byte
