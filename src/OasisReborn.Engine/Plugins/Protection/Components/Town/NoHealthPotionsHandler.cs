@@ -8,10 +8,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Town;
 
 public class NoHealthPotionsHandler : AbstractTownHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -19,13 +21,13 @@ public class NoHealthPotionsHandler : AbstractTownHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnUseItem", new Action<byte>(OnUseItem));
         EventManager.SubscribeEvent("OnStartBot", OnStartBot);
     }
 
-    private static void OnStartBot()
+    private void OnStartBot()
     {
         //Check if we need to return to town right after the bot started.
         CheckForHpPotions();
@@ -34,13 +36,13 @@ public class NoHealthPotionsHandler : AbstractTownHandler
     /// <summary>
     ///     Cores the on use item.
     /// </summary>
-    private static void OnUseItem(byte slot)
+    private void OnUseItem(byte slot)
     {
         if (Kernel.Bot.Running)
             CheckForHpPotions();
     }
 
-    private static void CheckForHpPotions()
+    private void CheckForHpPotions()
     {
         if (!PlayerConfig.Profile.Protection.CheckNoHpPotions)
             return;
@@ -48,14 +50,14 @@ public class NoHealthPotionsHandler : AbstractTownHandler
         if (PlayerInTownScriptRegion())
             return;
 
-        if (Game.Player.State.LifeState == LifeState.Dead)
+        if (Session.Player.State.LifeState == LifeState.Dead)
             return;
 
         var typeIdFilter = new TypeIdFilter(3, 3, 1, 1);
-        if (Game.Player.Inventory.GetSumAmount(typeIdFilter) > PlayerConfig.Profile.Protection.MinHpPotionsLeft)
+        if (Session.Player.Inventory.GetSumAmount(typeIdFilter) > PlayerConfig.Profile.Protection.MinHpPotionsLeft)
             return;
 
-        Game.Player.UseReturnScroll();
+        Session.Player.UseReturnScroll();
 
         Log.WarnLang("ReturnToTownNoHealth");
     }

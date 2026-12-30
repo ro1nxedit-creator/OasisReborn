@@ -7,10 +7,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Pet;
 
 internal class CosBadStatusHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -18,7 +20,7 @@ internal class CosBadStatusHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnTick", OnTick);
     }
@@ -26,39 +28,39 @@ internal class CosBadStatusHandler
     /// <summary>
     ///     <inheritdoc />
     /// </summary>
-    private static void OnTick()
+    private void OnTick()
     {
         if (!PlayerConfig.Profile.Protection.UseAbnormalStatePotion)
             return;
 
         if (
-            Game.Player.Growth != null
+            Session.Player.Growth != null
             && (
-                (Game.Player.Growth.BadEffect & BadEffectAll.UniversallPillEffects) != 0
-                || (Game.Player.Growth.BadEffect & BadEffectAll.PurificationPillEffects) != 0
+                (Session.Player.Growth.BadEffect & BadEffectAll.UniversallPillEffects) != 0
+                || (Session.Player.Growth.BadEffect & BadEffectAll.PurificationPillEffects) != 0
             )
         )
-            Game.Player.Growth.UseBadStatusPotion();
+            Session.Player.Growth.UseBadStatusPotion();
 
-        if (Game.Player.Fellow != null && (Game.Player.Fellow.BadEffect & BadEffectAll.UniversallPillEffects) != 0)
-            Game.Player.Fellow.UseBadStatusPotion(); //PurificationPillEffects are not removed on fellow by pills
-
-        if (
-            Game.Player.Transport != null
-            && (
-                (Game.Player.Transport.BadEffect & BadEffectAll.UniversallPillEffects) != 0
-                || (Game.Player.Transport.BadEffect & BadEffectAll.PurificationPillEffects) != 0
-            )
-        )
-            Game.Player.Transport.UseBadStatusPotion();
+        if (Session.Player.Fellow != null && (Session.Player.Fellow.BadEffect & BadEffectAll.UniversallPillEffects) != 0)
+            Session.Player.Fellow.UseBadStatusPotion(); //PurificationPillEffects are not removed on fellow by pills
 
         if (
-            Game.Player.JobTransport != null
+            Session.Player.Transport != null
             && (
-                (Game.Player.JobTransport.BadEffect & BadEffectAll.UniversallPillEffects) != 0
-                || (Game.Player.JobTransport.BadEffect & BadEffectAll.PurificationPillEffects) != 0
+                (Session.Player.Transport.BadEffect & BadEffectAll.UniversallPillEffects) != 0
+                || (Session.Player.Transport.BadEffect & BadEffectAll.PurificationPillEffects) != 0
             )
         )
-            Game.Player.JobTransport.UseBadStatusPotion();
+            Session.Player.Transport.UseBadStatusPotion();
+
+        if (
+            Session.Player.JobTransport != null
+            && (
+                (Session.Player.JobTransport.BadEffect & BadEffectAll.UniversallPillEffects) != 0
+                || (Session.Player.JobTransport.BadEffect & BadEffectAll.PurificationPillEffects) != 0
+            )
+        )
+            Session.Player.JobTransport.UseBadStatusPotion();
     }
 }

@@ -8,10 +8,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Pet;
 
 public class CosReviveHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -19,7 +21,7 @@ public class CosReviveHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnUpdateInventoryItem", new Action<byte>(OnItemUpdate));
         EventManager.SubscribeEvent("OnStartBot", OnStartBot);
@@ -28,7 +30,7 @@ public class CosReviveHandler
     /// <summary>
     /// </summary>
     /// <param name="slot">The slot.</param>
-    private static void OnItemUpdate(byte slot)
+    private void OnItemUpdate(byte slot)
     {
         if (!Kernel.Bot.Running)
             return;
@@ -36,7 +38,7 @@ public class CosReviveHandler
         if (!PlayerConfig.Profile.Protection.AutoReviveAttackPet)
             return;
 
-        var item = Game.Player.Inventory.GetItemAt(slot);
+        var item = Session.Player.Inventory.GetItemAt(slot);
         if (item == null)
             return;
 
@@ -51,15 +53,15 @@ public class CosReviveHandler
         System.Threading.Thread.Sleep(5000);
 
         if (itemRecord.IsGrowthPet)
-            Game.Player.ReviveGrowth();
+            Session.Player.ReviveGrowth();
 
         if (item.Record.IsFellowPet)
-            Game.Player.ReviveFellow();
+            Session.Player.ReviveFellow();
     }
 
     /// <summary>
     /// </summary>
-    private static void OnStartBot()
+    private void OnStartBot()
     {
         if (!Kernel.Bot.Running)
             return;
@@ -67,9 +69,9 @@ public class CosReviveHandler
         if (!PlayerConfig.Profile.Protection.AutoReviveAttackPet)
             return;
 
-        if (Game.Player.ReviveFellow())
+        if (Session.Player.ReviveFellow())
             return;
 
-        Game.Player.ReviveGrowth();
+        Session.Player.ReviveGrowth();
     }
 }

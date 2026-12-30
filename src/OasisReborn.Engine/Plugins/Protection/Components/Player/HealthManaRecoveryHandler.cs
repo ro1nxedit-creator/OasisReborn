@@ -7,10 +7,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Player;
 
 public class HealthManaRecoveryHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initialize the <see cref="HealthRecoveryHandler" />
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -18,7 +20,7 @@ public class HealthManaRecoveryHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnTick", OnTick);
     }
@@ -27,27 +29,27 @@ public class HealthManaRecoveryHandler
     ///     Cores the on player HP update.
     /// </summary>
     /// <exception cref="System.NotImplementedException"></exception>
-    private static void OnUpdateHP()
+    private void OnUpdateHP()
     {
         var autoHealth = PlayerConfig.Profile.Protection.UseHpPotions;
         if (!autoHealth)
             return;
 
-        if ((Game.Player.BadEffect & BadEffect.Zombie) == BadEffect.Zombie)
+        if ((Session.Player.BadEffect & BadEffect.Zombie) == BadEffect.Zombie)
             return;
 
         var minHealth = PlayerConfig.Profile.Protection.MinHpPotionPercent;
 
-        var healthPercent = 100.0 * Game.Player.Health / Game.Player.MaximumHealth;
+        var healthPercent = 100.0 * Session.Player.Health / Session.Player.MaximumHealth;
         if (healthPercent <= minHealth)
-            Game.Player.UseHealthPotion();
+            Session.Player.UseHealthPotion();
     }
 
     /// <summary>
     ///     Cores the on player MP update.
     /// </summary>
     /// <exception cref="System.NotImplementedException"></exception>
-    private static void OnUpdateMP()
+    private void OnUpdateMP()
     {
         var autoMana = PlayerConfig.Profile.Protection.UseMpPotions;
         if (!autoMana)
@@ -55,15 +57,15 @@ public class HealthManaRecoveryHandler
 
         var minMana = PlayerConfig.Profile.Protection.MinMpPotionPercent;
 
-        var manaPercent = 100.0 * Game.Player.Mana / Game.Player.MaximumMana;
+        var manaPercent = 100.0 * Session.Player.Mana / Session.Player.MaximumMana;
         if (manaPercent <= minMana)
-            Game.Player.UseManaPotion();
+            Session.Player.UseManaPotion();
     }
 
     /// <summary>
     ///     On tick
     /// </summary>
-    private static void OnTick()
+    private void OnTick()
     {
         OnUpdateHP();
         OnUpdateMP();

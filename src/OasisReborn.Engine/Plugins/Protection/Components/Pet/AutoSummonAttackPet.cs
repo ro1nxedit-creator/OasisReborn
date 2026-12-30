@@ -7,10 +7,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Pet;
 
 public class AutoSummonAttackPet
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -18,7 +20,7 @@ public class AutoSummonAttackPet
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnKillSelectedEnemy", OnKillSelectedEnemy);
         EventManager.SubscribeEvent("OnStartBot", OnStartBot);
@@ -27,45 +29,45 @@ public class AutoSummonAttackPet
     /// <summary>
     /// </summary>
     /// <param name="uniqueId">The unique identifier.</param>
-    private static void OnKillSelectedEnemy()
+    private void OnKillSelectedEnemy()
     {
         if (!Kernel.Bot.Running)
             return;
 
-        if (Game.Player.State.LifeState == LifeState.Dead)
+        if (Session.Player.State.LifeState == LifeState.Dead)
             return;
 
-        if (Game.Player.Growth != null || Game.Player.Fellow != null)
+        if (Session.Player.Growth != null || Session.Player.Fellow != null)
             return;
 
         if (!PlayerConfig.Profile.Protection.AutoSummonAttackPet)
             return;
 
-        //if (Game.Player.State.BattleState != BattleState.InPeace)
+        //if (Session.Player.State.BattleState != BattleState.InPeace)
         //    return;
 
-        if (Game.Player.SummonFellow())
+        if (Session.Player.SummonFellow())
             return;
 
-        Game.Player.SummonGrowth();
+        Session.Player.SummonGrowth();
     }
 
     /// <summary>
     /// </summary>
-    private static void OnStartBot()
+    private void OnStartBot()
     {
-        if (Game.Player.Growth != null || Game.Player.Fellow != null)
+        if (Session.Player.Growth != null || Session.Player.Fellow != null)
             return;
 
         if (!PlayerConfig.Profile.Protection.AutoSummonAttackPet)
             return;
 
-        if (Game.Player.State.BattleState != BattleState.InPeace)
+        if (Session.Player.State.BattleState != BattleState.InPeace)
             return;
 
-        if (Game.Player.SummonFellow())
+        if (Session.Player.SummonFellow())
             return;
 
-        Game.Player.SummonGrowth();
+        Session.Player.SummonGrowth();
     }
 }

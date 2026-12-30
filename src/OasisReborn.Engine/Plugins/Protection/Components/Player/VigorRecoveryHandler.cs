@@ -7,10 +7,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Player;
 
 internal class VigorRecoveryHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initialize the <see cref="VigorRecoveryHandler" />
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -18,7 +20,7 @@ internal class VigorRecoveryHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnUpdateHPMP", OnUpdateHPMP);
     }
@@ -27,9 +29,9 @@ internal class VigorRecoveryHandler
     ///     Cores the on player HPMP update.
     /// </summary>
     /// <exception cref="System.NotImplementedException"></exception>
-    private static void OnUpdateHPMP()
+    private void OnUpdateHPMP()
     {
-        if ((Game.Player.BadEffect & BadEffect.Zombie) == BadEffect.Zombie)
+        if ((Session.Player.BadEffect & BadEffect.Zombie) == BadEffect.Zombie)
             return;
 
         var useManaPotion = PlayerConfig.Profile.Protection.UseVigorMp;
@@ -37,8 +39,8 @@ internal class VigorRecoveryHandler
         {
             var minMana = PlayerConfig.Profile.Protection.MinPlayerMpVigorPercent;
 
-            var manaPercent = 100.0 * Game.Player.Mana / Game.Player.MaximumMana;
-            if (manaPercent <= minMana && Game.Player.UseVigorPotion())
+            var manaPercent = 100.0 * Session.Player.Mana / Session.Player.MaximumMana;
+            if (manaPercent <= minMana && Session.Player.UseVigorPotion())
                 return;
         }
 
@@ -48,8 +50,8 @@ internal class VigorRecoveryHandler
 
         var minHealth = PlayerConfig.Profile.Protection.MinPlayerHpVigorPercent;
 
-        var healthPercent = 100.0 * Game.Player.Health / Game.Player.MaximumHealth;
+        var healthPercent = 100.0 * Session.Player.Health / Session.Player.MaximumHealth;
         if (healthPercent <= minHealth)
-            Game.Player.UseVigorPotion();
+            Session.Player.UseVigorPotion();
     }
 }

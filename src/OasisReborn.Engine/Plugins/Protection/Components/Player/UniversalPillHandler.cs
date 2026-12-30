@@ -7,10 +7,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Player;
 
 public class UniversalPillHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initialize the <see cref="UniversalPillHandler" />
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -18,7 +20,7 @@ public class UniversalPillHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnTick", OnPlayerBadEffect);
     }
@@ -26,16 +28,16 @@ public class UniversalPillHandler
     /// <summary>
     ///     Cores the on player bad effect.
     /// </summary>
-    private static void OnPlayerBadEffect()
+    private void OnPlayerBadEffect()
     {
         var useUniversalPill = PlayerConfig.Profile.Protection.UseUniversalPills;
         if (!useUniversalPill)
             return;
 
-        if ((Game.Player.BadEffect & BadEffectAll.UniversallPillEffects) != 0)
-            Game.Player.UseUniversalPill();
+        if ((Session.Player.BadEffect & BadEffectAll.UniversallPillEffects) != 0)
+            Session.Player.UseUniversalPill();
 
-        if ((Game.Player.BadEffect & BadEffectAll.PurificationPillEffects) != 0)
-            Game.Player.UsePurificationPill();
+        if ((Session.Player.BadEffect & BadEffectAll.PurificationPillEffects) != 0)
+            Session.Player.UsePurificationPill();
     }
 }

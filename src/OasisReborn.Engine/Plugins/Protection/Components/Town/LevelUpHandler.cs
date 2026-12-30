@@ -6,10 +6,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Town;
 
 public class LevelUpHandler : AbstractTownHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -17,7 +19,7 @@ public class LevelUpHandler : AbstractTownHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnLevelUp", OnPlayerLevelUp);
     }
@@ -25,7 +27,7 @@ public class LevelUpHandler : AbstractTownHandler
     /// <summary>
     ///     Cores the on player level up.
     /// </summary>
-    private static void OnPlayerLevelUp()
+    private void OnPlayerLevelUp()
     {
         if (!Kernel.Bot.Running)
             return;
@@ -38,6 +40,6 @@ public class LevelUpHandler : AbstractTownHandler
 
         Log.NotifyLang("ReturnToTownLevelUpAchieved");
 
-        Game.Player.UseReturnScroll();
+        Session.Player.UseReturnScroll();
     }
 }

@@ -6,10 +6,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Town;
 
 public class PetInventoryFullHandler : AbstractTownHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -17,14 +19,14 @@ public class PetInventoryFullHandler : AbstractTownHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnInventoryUpdate", OnUpdateInventory);
     }
 
     /// <summary>
     /// </summary>
-    private static void OnUpdateInventory()
+    private void OnUpdateInventory()
     {
         if (!Kernel.Bot.Running)
             return;
@@ -32,16 +34,16 @@ public class PetInventoryFullHandler : AbstractTownHandler
         if (!PlayerConfig.Profile.Protection.ReturnOnFullPetInventory)
             return;
 
-        if (Game.Player.AbilityPet == null)
+        if (Session.Player.AbilityPet == null)
             return;
 
-        if (!Game.Player.AbilityPet.Inventory.Full)
+        if (!Session.Player.AbilityPet.Inventory.Full)
             return;
 
         if (PlayerInTownScriptRegion())
             return;
 
         Log.NotifyLang("ReturnToTownPetInventoryFull");
-        Game.Player.UseReturnScroll();
+        Session.Player.UseReturnScroll();
     }
 }

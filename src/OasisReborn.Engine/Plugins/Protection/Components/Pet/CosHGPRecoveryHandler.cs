@@ -6,10 +6,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Pet;
 
 public class CosHGPRecoveryHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initiliazes this instance.
     /// </summary>
-    public static void Initiliaze()
+    public void Initiliaze()
     {
         SubscribeEvents();
     }
@@ -17,7 +19,7 @@ public class CosHGPRecoveryHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnGrowthHungerUpdate", OnGrowthHungerUpdate);
         EventManager.SubscribeEvent("OnFellowSatietyUpdate", OnFellowSatietyUpdate);
@@ -26,9 +28,9 @@ public class CosHGPRecoveryHandler
     /// <summary>
     ///     <inheritdoc />
     /// </summary>
-    private static void OnGrowthHungerUpdate()
+    private void OnGrowthHungerUpdate()
     {
-        if (Game.Player.Growth == null)
+        if (Session.Player.Growth == null)
             return;
 
         var use = PlayerConfig.Profile.Protection.UsePetHgp;
@@ -37,17 +39,17 @@ public class CosHGPRecoveryHandler
 
         var min = PlayerConfig.Profile.Protection.MinPetHgpPercent;
 
-        var percent = 100.0 * Game.Player.Growth.CurrentHungerPoints / Game.Player.Growth.MaxHungerPoints;
+        var percent = 100.0 * Session.Player.Growth.CurrentHungerPoints / Session.Player.Growth.MaxHungerPoints;
         if (percent < min)
-            Game.Player.Growth.UseHungerPotion();
+            Session.Player.Growth.UseHungerPotion();
     }
 
     /// <summary>
     ///     <inheritdoc />
     /// </summary>
-    private static void OnFellowSatietyUpdate()
+    private void OnFellowSatietyUpdate()
     {
-        if (Game.Player.Fellow == null)
+        if (Session.Player.Fellow == null)
             return;
 
         var use = PlayerConfig.Profile.Protection.UsePetHgp;
@@ -56,8 +58,8 @@ public class CosHGPRecoveryHandler
 
         var min = PlayerConfig.Profile.Protection.MinPetHgpPercent;
 
-        var percent = 100.0 * Game.Player.Fellow.Satiety / 36000;
+        var percent = 100.0 * Session.Player.Fellow.Satiety / 36000;
         if (percent < min)
-            Game.Player.Fellow.UseSatietyPotion();
+            Session.Player.Fellow.UseSatietyPotion();
     }
 }

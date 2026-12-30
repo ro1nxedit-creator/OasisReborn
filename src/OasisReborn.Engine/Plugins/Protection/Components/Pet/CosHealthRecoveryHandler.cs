@@ -6,12 +6,14 @@ using OasisReborn.Core.Objects.Cos;
 
 namespace OasisReborn.Engine.Plugins.Protection.Components.Pet;
 
-public static class CosHealthRecoveryHandler
+public class CosHealthRecoveryHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         EventManager.SubscribeEvent("OnGrowthHealthUpdate", OnGrowthHealthUpdate);
         EventManager.SubscribeEvent("OnFellowHealthUpdate", OnFellowHealthUpdate);
@@ -22,7 +24,7 @@ public static class CosHealthRecoveryHandler
     /// <summary>
     ///     Cores the on pet health update.
     /// </summary>
-    private static void OnCosHealthUpdate(Cos cos)
+    private void OnCosHealthUpdate(Cos cos)
     {
         var useHPPotions = PlayerConfig.Profile.Protection.UsePetHp;
         if (!useHPPotions)
@@ -44,32 +46,32 @@ public static class CosHealthRecoveryHandler
     /// <summary>
     ///     Cores the on pet health update.
     /// </summary>
-    private static void OnGrowthHealthUpdate()
+    private void OnGrowthHealthUpdate()
     {
-        OnCosHealthUpdate(Game.Player.Growth);
+        OnCosHealthUpdate(Session.Player.Growth);
     }
 
     /// <summary>
     ///     Cores the on pet health update.
     /// </summary>
-    private static void OnFellowHealthUpdate()
+    private void OnFellowHealthUpdate()
     {
-        OnCosHealthUpdate(Game.Player.Fellow);
+        OnCosHealthUpdate(Session.Player.Fellow);
     }
 
     /// <summary>
     ///     Cores the on pet health update.
     /// </summary>
-    private static void OnUpdateTransportHealth()
+    private void OnUpdateTransportHealth()
     {
-        OnCosHealthUpdate(Game.Player.Transport);
+        OnCosHealthUpdate(Session.Player.Transport);
     }
 
     /// <summary>
     ///     Cores the on pet health update.
     /// </summary>
-    private static void OnUpdateJobTransportHealth()
+    private void OnUpdateJobTransportHealth()
     {
-        OnCosHealthUpdate(Game.Player.JobTransport);
+        OnCosHealthUpdate(Session.Player.JobTransport);
     }
 }

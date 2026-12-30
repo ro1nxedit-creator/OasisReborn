@@ -9,22 +9,24 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Town;
 
 public class DurabilityLowHandler : AbstractTownHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     The last tick count
     /// </summary>
-    private static long _lastTick = Kernel.TickCount;
+    private long _lastTick = Kernel.TickCount;
 
     /// <summary>
     /// Indicates whether the system is currently busy processing an operation.
     /// </summary>
     /// <remarks>This field is intended for internal use to track the busy state of the system. It should not
     /// be accessed directly outside of the class.</remarks>
-    private static bool _isBusy = false;
+    private bool _isBusy = false;
 
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -32,7 +34,7 @@ public class DurabilityLowHandler : AbstractTownHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnUpdateItemDurability", new Action<byte, uint>(OnUpdateItemDurability));
         EventManager.SubscribeEvent("OnTick", OnTick);
@@ -43,7 +45,7 @@ public class DurabilityLowHandler : AbstractTownHandler
     /// </summary>
     /// <param name="slot">The slot.</param>
     /// <param name="durability">The durability.</param>
-    private static void OnTick()
+    private void OnTick()
     {
         if (!Kernel.Bot.Running)
             return;
@@ -66,12 +68,12 @@ public class DurabilityLowHandler : AbstractTownHandler
 
         for (byte slot = 0; slot < 8; slot++)
         {
-            var item = Game.Player.Inventory.GetItemAt(slot);
+            var item = Session.Player.Inventory.GetItemAt(slot);
             if (item == null || !item.Record.IsEquip || item.Durability > 6)
                 continue;
 
             var itemsToUse = PlayerConfig.Profile.Inventory.AutoUseAccordingToPurpose;
-            var inventoryItem = Game.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 7), p =>
+            var inventoryItem = Session.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 7), p =>
                 itemsToUse.Contains(p.Record.CodeName)
             );
             if (inventoryItem != null)
@@ -80,7 +82,7 @@ public class DurabilityLowHandler : AbstractTownHandler
                 return;
             }
 
-            if (Game.Player.UseReturnScroll())
+            if (Session.Player.UseReturnScroll())
                 Log.WarnLang("ReturnToTownDurLow", item.Record.GetRealName());
 
             break;
@@ -94,9 +96,9 @@ public class DurabilityLowHandler : AbstractTownHandler
     /// </summary>
     /// <param name="slot">The slot.</param>
     /// <param name="durability">The durability.</param>
-    private static void OnUpdateItemDurability(byte slot, uint durability)
+    private void OnUpdateItemDurability(byte slot, uint durability)
     {
-        var item = Game.Player.Inventory.GetItemAt(slot);
+        var item = Session.Player.Inventory.GetItemAt(slot);
         if (item == null)
             return;
 

@@ -18,28 +18,28 @@ namespace OasisReborn.Engine.Plugins.Protection
             Manager = new ProtectionManager();
 
             //Player handlers
-            HealthManaRecoveryHandler.Initialize();
-            UniversalPillHandler.Initialize();
-            VigorRecoveryHandler.Initialize();
-            StatPointsHandler.Initialize();
+            new HealthManaRecoveryHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new UniversalPillHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new VigorRecoveryHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new StatPointsHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
 
             //Pet handlers
-            CosHealthRecoveryHandler.Initialize();
-            CosHGPRecoveryHandler.Initiliaze();
-            CosBadStatusHandler.Initialize();
-            CosReviveHandler.Initialize();
-            AutoSummonAttackPet.Initialize();
+            new CosHealthRecoveryHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new CosHGPRecoveryHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initiliaze();
+            new CosBadStatusHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new CosReviveHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new AutoSummonAttackPet { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
 
             //Back town
-            DeadHandler.Initialize();
-            AmmunitionHandler.Initialize();
-            InventoryFullHandler.Initialize();
-            PetInventoryFullHandler.Initialize();
-            NoManaPotionsHandler.Initialize();
-            NoHealthPotionsHandler.Initialize();
-            LevelUpHandler.Initialize();
-            DurabilityLowHandler.Initialize();
-            FatigueHandler.Initialize();
+            new DeadHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new AmmunitionHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new InventoryFullHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new PetInventoryFullHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new NoManaPotionsHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new NoHealthPotionsHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new LevelUpHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new DurabilityLowHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
+            new FatigueHandler { Session = OasisReborn.Core.Sessions.SessionManager.Current }.Initialize();
         }
 
         public void OnLoadCharacter() { }

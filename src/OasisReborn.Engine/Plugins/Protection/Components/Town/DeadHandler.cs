@@ -10,10 +10,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Town;
 
 public class DeadHandler : AbstractTownHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -21,7 +23,7 @@ public class DeadHandler : AbstractTownHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnPlayerDied", OnPlayerDied);
     }
@@ -30,28 +32,28 @@ public class DeadHandler : AbstractTownHandler
     ///     Cores the entity life state changed.
     /// </summary>
     /// <param name="uniqueId">The unique identifier.</param>
-    private static async void OnPlayerDied()
+    private async void OnPlayerDied()
     {
         if (!Kernel.Bot.Running)
             return;
 
-        if (Game.Player.Level < 10)
+        if (Session.Player.Level < 10)
         {
             await Task.Delay(5000);
             var upPacket = new Packet(0x3053);
             upPacket.WriteByte(2);
-            Game.Packets.SendPacket(upPacket, PacketDestination.Server);
+            Session.Packets.SendPacket(upPacket, PacketDestination.Server);
             return;
         }
 
         if (!PlayerConfig.Profile.Protection.CheckDead)
             return;
 
-        if (Game.Player.State.LifeState != LifeState.Dead)
+        if (Session.Player.State.LifeState != LifeState.Dead)
             return;
 
         var itemsToUse = PlayerConfig.Profile.Inventory.AutoUseAccordingToPurpose;
-        var inventoryItem = Game.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 6), p =>
+        var inventoryItem = Session.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 6), p =>
             itemsToUse.Contains(p.Record.CodeName)
         );
         if (inventoryItem != null)
@@ -66,11 +68,11 @@ public class DeadHandler : AbstractTownHandler
 
         await Task.Delay(timeOut * 1000);
 
-        if (Game.Player.State.LifeState != LifeState.Dead)
+        if (Session.Player.State.LifeState != LifeState.Dead)
             return;
 
         var packet = new Packet(0x3053);
         packet.WriteByte(1);
-        Game.Packets.SendPacket(packet, PacketDestination.Server); //Only works if not teleporting at that moment
+        Session.Packets.SendPacket(packet, PacketDestination.Server); //Only works if not teleporting at that moment
     }
 }

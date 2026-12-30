@@ -6,10 +6,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Town;
 
 public class AmmunitionHandler : AbstractTownHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -17,13 +19,13 @@ public class AmmunitionHandler : AbstractTownHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnUpdateAmmunition", OnUpdateAmmunition);
         EventManager.SubscribeEvent("OnStartBot", OnStartBot);
     }
 
-    private static void OnStartBot()
+    private void OnStartBot()
     {
         CheckForAmmunition();
     }
@@ -31,18 +33,18 @@ public class AmmunitionHandler : AbstractTownHandler
     /// <summary>
     ///     Cores the on update ammunition.
     /// </summary>
-    private static void OnUpdateAmmunition()
+    private void OnUpdateAmmunition()
     {
         if (Kernel.Bot.Running)
             CheckForAmmunition();
     }
 
-    private static void CheckForAmmunition()
+    private void CheckForAmmunition()
     {
         if (!PlayerConfig.Profile.Protection.CheckNoArrows)
             return;
 
-        var currentAmmunition = Game.Player.GetAmmunitionAmount(true);
+        var currentAmmunition = Session.Player.GetAmmunitionAmount(true);
         if (currentAmmunition == -1 || currentAmmunition > 10)
             return;
 
@@ -50,6 +52,6 @@ public class AmmunitionHandler : AbstractTownHandler
             return;
 
         Log.WarnLang("ReturnToTownNoAmmo");
-        Game.Player.UseReturnScroll();
+        Session.Player.UseReturnScroll();
     }
 }

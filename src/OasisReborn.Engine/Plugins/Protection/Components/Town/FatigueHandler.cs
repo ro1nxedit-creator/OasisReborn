@@ -8,20 +8,22 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Town;
 
 public class FatigueHandler : AbstractTownHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     public static int ShardFatigueFullExpSeconds { get; set; }
 
-    private static Timer _disconnectTimer;
+    private Timer _disconnectTimer;
 
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         EventManager.SubscribeEvent("OnFatigueTimeUpdate", OnFatigueTimeUpdate);
         EventManager.SubscribeEvent("OnAgentServerDisconnected", OnAgentServerDisconnected);
     }
 
-    private static void OnFatigueTimeUpdate()
+    private void OnFatigueTimeUpdate()
     {
         _disconnectTimer?.Dispose();
         _disconnectTimer = null;
@@ -55,7 +57,7 @@ public class FatigueHandler : AbstractTownHandler
         );
     }
 
-    private static void ReturnToTown()
+    private void ReturnToTown()
     {
         if (!Kernel.Bot.Running)
         {
@@ -67,14 +69,14 @@ public class FatigueHandler : AbstractTownHandler
             return;
 
         Kernel.Bot.Stop();
-        Game.Player.UseReturnScroll();
+        Session.Player.UseReturnScroll();
         Log.WarnLang("ReturnToTownAndDC");
 
         Thread.Sleep(40000); // for slowest return scrolls and teleportation lag
         Kernel.Proxy?.Shutdown();
     }
 
-    private static void OnAgentServerDisconnected()
+    private void OnAgentServerDisconnected()
     {
         _disconnectTimer?.Dispose();
         _disconnectTimer = null;

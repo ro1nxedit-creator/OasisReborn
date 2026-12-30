@@ -10,12 +10,14 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Player;
 
 public class StatPointsHandler
 {
-    public static bool CancellationRequested;
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+    public bool CancellationRequested;
 
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -23,7 +25,7 @@ public class StatPointsHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnLevelUp", new Action<byte>(OnPlayerLevelUp));
     }
@@ -31,18 +33,18 @@ public class StatPointsHandler
     /// <summary>
     ///     Cores the on player level up.
     /// </summary>
-    private static void OnPlayerLevelUp(byte oldLevel)
+    private void OnPlayerLevelUp(byte oldLevel)
     {
         var enabledIfBotIsStopped = PlayerConfig.Profile.Protection.IncreaseWhenBotStopped;
         if (!Kernel.Bot.Running && !enabledIfBotIsStopped)
             return;
 
-        var levelUps = Game.Player.Level - oldLevel;
+        var levelUps = Session.Player.Level - oldLevel;
 
         Task.Run(() => IncreaseStatPoints(levelUps));
     }
 
-    public static void IncreaseStatPoints(int stepCount)
+    public void IncreaseStatPoints(int stepCount)
     {
         var incStr = PlayerConfig.Profile.Protection.AutoIncreaseStr;
         var incInt = PlayerConfig.Profile.Protection.AutoIncreaseInt;
@@ -60,7 +62,7 @@ public class StatPointsHandler
                     if (CancellationRequested)
                         return;
 
-                    Log.Notify($"Auto. increasing stat STR to {Game.Player.Strength + 1}");
+                    Log.Notify($"Auto. increasing stat STR to {Session.Player.Strength + 1}");
 
                     IncreaseStr();
 
@@ -74,7 +76,7 @@ public class StatPointsHandler
                     if (CancellationRequested)
                         return;
 
-                    Log.Notify($"Auto. increasing stat INT to {Game.Player.Intelligence + 1}");
+                    Log.Notify($"Auto. increasing stat INT to {Session.Player.Intelligence + 1}");
 
                     IncreaseInt();
 
@@ -86,9 +88,9 @@ public class StatPointsHandler
     /// <summary>
     ///     Sends the STR increase packet to the server
     /// </summary>
-    private static void IncreaseStr()
+    private void IncreaseStr()
     {
-        if (Game.Player.StatPoints == 0)
+        if (Session.Player.StatPoints == 0)
         {
             Log.Debug("Could not invest stat point: The player does not have enough points to invest.");
 
@@ -99,16 +101,16 @@ public class StatPointsHandler
 
         var packet = new Packet(0x7050);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
         callback.AwaitResponse(1000);
     }
 
     /// <summary>
     ///     Sends the INT increase packet to the server
     /// </summary>
-    private static void IncreaseInt()
+    private void IncreaseInt()
     {
-        if (Game.Player.StatPoints == 0)
+        if (Session.Player.StatPoints == 0)
         {
             Log.Debug("Could not invest stat point: The player does not have enough points to invest.");
 
@@ -119,7 +121,7 @@ public class StatPointsHandler
 
         var packet = new Packet(0x7051);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
         callback.AwaitResponse(1000);
     }
 }

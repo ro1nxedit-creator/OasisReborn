@@ -8,10 +8,12 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Town;
 
 public class NoManaPotionsHandler : AbstractTownHandler
 {
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
     /// <summary>
     ///     Initializes this instance.
     /// </summary>
-    public static void Initialize()
+    public void Initialize()
     {
         SubscribeEvents();
     }
@@ -19,13 +21,13 @@ public class NoManaPotionsHandler : AbstractTownHandler
     /// <summary>
     ///     Subscribes the events.
     /// </summary>
-    private static void SubscribeEvents()
+    private void SubscribeEvents()
     {
         EventManager.SubscribeEvent("OnUseItem", new Action<byte>(OnUseItem));
         EventManager.SubscribeEvent("OnStartBot", OnStartBot);
     }
 
-    private static void OnStartBot()
+    private void OnStartBot()
     {
         //Check if we need to return to town right after the bot started.
         CheckForMpPotions();
@@ -34,13 +36,13 @@ public class NoManaPotionsHandler : AbstractTownHandler
     /// <summary>
     ///     Cores the on use item.
     /// </summary>
-    private static void OnUseItem(byte slot)
+    private void OnUseItem(byte slot)
     {
         if (Kernel.Bot.Running)
             CheckForMpPotions();
     }
 
-    private static void CheckForMpPotions()
+    private void CheckForMpPotions()
     {
         if (!PlayerConfig.Profile.Protection.CheckNoMpPotions)
             return;
@@ -48,14 +50,14 @@ public class NoManaPotionsHandler : AbstractTownHandler
         if (PlayerInTownScriptRegion())
             return;
 
-        if (Game.Player.State.LifeState == LifeState.Dead)
+        if (Session.Player.State.LifeState == LifeState.Dead)
             return;
 
         var typeIdFilter = new TypeIdFilter(3, 3, 1, 2);
-        if (Game.Player.Inventory.GetSumAmount(typeIdFilter) > PlayerConfig.Profile.Protection.MinMpPotionsLeft)
+        if (Session.Player.Inventory.GetSumAmount(typeIdFilter) > PlayerConfig.Profile.Protection.MinMpPotionsLeft)
             return;
 
-        Game.Player.UseReturnScroll();
+        Session.Player.UseReturnScroll();
 
         Log.WarnLang("ReturnToTownNoMana");
     }

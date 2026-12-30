@@ -6,7 +6,9 @@ namespace OasisReborn.Engine.Plugins.Protection.Components.Town;
 
 public abstract class AbstractTownHandler
 {
-    private static readonly ushort[] TownSpawnRegionIds =
+
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+    private readonly ushort[] TownSpawnRegionIds =
     {
         22106,
         22617,
@@ -28,9 +30,9 @@ public abstract class AbstractTownHandler
         27500,
     };
 
-    public static bool PlayerInTownScriptRegion()
+    public bool PlayerInTownScriptRegion()
     {
-        var regionId = Game.Player.Position.Region;
+        var regionId = Session.Player.Position.Region;
 
         return TownSpawnRegionIds.Contains(regionId);
     }
