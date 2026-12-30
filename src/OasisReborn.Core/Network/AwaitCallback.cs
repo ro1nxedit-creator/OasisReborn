@@ -2,6 +2,7 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using OasisReborn.Core.Diagnostics;
 
 namespace OasisReborn.Core.Network;
 
@@ -177,7 +178,7 @@ public class AwaitCallback
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Trace.WriteLine($"Callback predicate threw an exception: {ex.Message}\n{ex.StackTrace}");
+                    Log.Debug($"Callback predicate threw an exception: {ex.Message}\n{ex.StackTrace}");
                 }
 
                 switch (result)
@@ -237,7 +238,7 @@ public class AwaitCallback
             .Wait();
 
         if (timedOut)
-            System.Diagnostics.Trace.WriteLine($"Callback timeout, ResponseOpcode: 0x{ResponseOpcode:X}");
+            Log.Debug($"Callback timeout, ResponseOpcode: 0x{ResponseOpcode:X}");
     }
 
     public async Task AwaitResponseAsync(
@@ -278,6 +279,6 @@ public class AwaitCallback
         }
 
         if (timedOut)
-            System.Diagnostics.Trace.WriteLine($"Callback timeout, ResponseOpcode: 0x{ResponseOpcode:X}");
+            Log.Debug($"Callback timeout, ResponseOpcode: 0x{ResponseOpcode:X}");
     }
 }

@@ -8,6 +8,8 @@ namespace OasisReborn.Core;
 /// </summary>
 internal static class EncodingSetup
 {
+#pragma warning disable CA2255 // the codepages must be registered before any Packet is parsed
     [ModuleInitializer]
     internal static void Register() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+#pragma warning restore CA2255
 }
