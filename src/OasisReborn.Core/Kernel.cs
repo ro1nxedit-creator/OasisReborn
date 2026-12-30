@@ -21,5 +21,7 @@ public sealed class BotControl
 {
     public bool Running { get; set; }
 
+    public void Start() => Running = true;
+
     public void Stop() => Running = false;
 }
