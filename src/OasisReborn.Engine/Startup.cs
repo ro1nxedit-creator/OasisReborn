@@ -58,8 +58,9 @@ public static class Startup
         if (!InitializeArchiveFiles(session))
             return false;
 
-        session.ReferenceManager = new ReferenceManager();
-        session.ReferenceManager.Load();
+        var referenceManager = new ReferenceManager { Session = session };
+        session.ReferenceManager = referenceManager;
+        referenceManager.Load();
 
         return true;
     }

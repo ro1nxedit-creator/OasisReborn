@@ -17,6 +17,9 @@ namespace OasisReborn.Core.Client;
 
 public class ReferenceManager
 {
+    /// <summary>The session this manager belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     private const string ServerDep = "server_dep\\silkroad\\textdata";
 
     public int LanguageTab { get; set; }
@@ -129,16 +132,16 @@ public class ReferenceManager
 
     private void LoadClientInfo()
     {
-        DivisionInfo = DivisionInfo.Load();
-        GatewayInfo = GatewayInfo.Load();
-        VersionInfo = VersionInfo.Load();
+        DivisionInfo = DivisionInfo.Load(Session.MediaPk2);
+        GatewayInfo = GatewayInfo.Load(Session.MediaPk2);
+        VersionInfo = VersionInfo.Load(Session.MediaPk2);
     }
 
     private void LoadMapInfo()
     {
         RegionInfoManager.Load();
         LoadRegionCodes();
-        NavMeshManager.Initialize(Game.DataPk2);
+        NavMeshManager.Initialize(Session.DataPk2);
     }
 
     private void LoadRegionCodes()
@@ -165,12 +168,12 @@ public class ReferenceManager
         LoadReferenceFile($"{ServerDep}\\RefMappingShopGroup.txt", ShopGroupMapping);
         LoadReferenceFile($"{ServerDep}\\RefMappingShopWithTab.txt", ShopTabMapping);
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (Session.ClientType >= GameClientType.Chinese)
             LoadReferenceListFile($"{ServerDep}\\RefScrapOfPackageItem.txt", PackageItemScrap);
         else
             LoadReferenceFile($"{ServerDep}\\RefScrapOfPackageItem.txt", PackageItemScrap);
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (Session.ClientType >= GameClientType.Chinese)
             LoadReferenceListFile($"{ServerDep}\\RefShopGoods.txt", ShopGoods);
         else
             LoadReferenceFile($"{ServerDep}\\RefShopGoods.txt", ShopGoods);
@@ -178,7 +181,7 @@ public class ReferenceManager
 
     private void LoadAlchemyData()
     {
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (Session.ClientType >= GameClientType.Chinese)
             LoadReferenceListFile($"{ServerDep}\\magicoption.txt", MagicOptions);
         else
         {
@@ -201,7 +204,7 @@ public class ReferenceManager
 
     private void LoadItemData()
     {
-        if (Game.ClientType < GameClientType.Thailand)
+        if (Session.ClientType < GameClientType.Thailand)
             LoadReferenceFile($"{ServerDep}\\ItemData.txt", ItemData);
         else
             LoadReferenceListFile($"{ServerDep}\\ItemData.txt", ItemData);
@@ -209,13 +212,13 @@ public class ReferenceManager
 
     private void LoadOptLevelData()
     {
-        if (Game.ClientType > GameClientType.Japanese_Old)
+        if (Session.ClientType > GameClientType.Japanese_Old)
         {
             LoadReferenceFile($"{ServerDep}\\refabilitybyitemoptleveldata.txt", AbilityItemByOptLevel);
             LoadReferenceFile($"{ServerDep}\\refskillbyitemoptleveldata.txt", SkillByItemOptLevels);
         }
 
-        if (Game.ClientType >= GameClientType.Chinese_Old)
+        if (Session.ClientType >= GameClientType.Chinese_Old)
             LoadReferenceFile($"{ServerDep}\\refextraabilitybyequipitemoptlevel.txt", ExtraAbilityByEquipItemOptLevel);
     }
 
@@ -224,7 +227,7 @@ public class ReferenceManager
         LoadReferenceFile($"{ServerDep}\\refquestrewarditems.txt", QuestRewardItems);
         LoadReferenceFile($"{ServerDep}\\refqusetreward.txt", QuestRewards);
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (Session.ClientType >= GameClientType.Chinese)
             LoadConditionalData($"{ServerDep}\\QuestData.txt", QuestData);
         else
             LoadReferenceFile($"{ServerDep}\\questdata.txt", QuestData);
@@ -237,16 +240,16 @@ public class ReferenceManager
 
     private void LoadTextData()
     {
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (Session.ClientType >= GameClientType.Chinese)
             LoadReferenceListFile($"{ServerDep}\\TextUISystem.txt", TextData);
         else
             LoadReferenceFile($"{ServerDep}\\TextUISystem.txt", TextData);
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (Session.ClientType >= GameClientType.Chinese)
             LoadReferenceListFile($"{ServerDep}\\TextZoneName.txt", TextData);
         else
             LoadReferenceFile($"{ServerDep}\\TextZoneName.txt", TextData);
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (Session.ClientType >= GameClientType.Chinese)
         {
             LoadReferenceListFile($"{ServerDep}\\TextQuest_OtherString.txt", TextData);
             LoadReferenceListFile($"{ServerDep}\\TextData_Object.txt", TextData);
@@ -256,7 +259,7 @@ public class ReferenceManager
         }
         else
         {
-            if (Game.ClientType >= GameClientType.Thailand)
+            if (Session.ClientType >= GameClientType.Thailand)
             {
                 LoadReferenceListFile($"{ServerDep}\\TextDataName.txt", TextData);
                 LoadReferenceListFile($"{ServerDep}\\TextQuest.txt", TextData);
@@ -270,7 +273,7 @@ public class ReferenceManager
 
     private void LoadCharacterData()
     {
-        if (Game.ClientType < GameClientType.Thailand)
+        if (Session.ClientType < GameClientType.Thailand)
             LoadReferenceFile($"{ServerDep}\\CharacterData.txt", CharacterData);
         else
             LoadReferenceListFile($"{ServerDep}\\CharacterData.txt", CharacterData);
@@ -279,7 +282,7 @@ public class ReferenceManager
     private void LoadConditionalData<TKey, TReference>(string file, IDictionary<TKey, TReference> collection)
         where TReference : IReference<TKey>, new()
     {
-        if (Game.ClientType < GameClientType.Thailand)
+        if (Session.ClientType < GameClientType.Thailand)
             LoadReferenceFile(file, collection);
         else
             LoadReferenceListFile(file, collection);
@@ -287,9 +290,9 @@ public class ReferenceManager
 
     private void LoadSkillData()
     {
-        if (Game.ClientType == GameClientType.Vietnam || Game.ClientType == GameClientType.Vietnam274)
+        if (Session.ClientType == GameClientType.Vietnam || Session.ClientType == GameClientType.Vietnam274)
             LoadReferenceListFileEnc($"{ServerDep}\\SkillDataEnc.txt", SkillData);
-        else if (Game.ClientType < GameClientType.Thailand)
+        else if (Session.ClientType < GameClientType.Thailand)
             LoadReferenceFile($"{ServerDep}\\SkillData.txt", SkillData);
         else
             LoadReferenceListFile($"{ServerDep}\\SkillData.txt", SkillData);
@@ -300,7 +303,7 @@ public class ReferenceManager
     private void LoadReferenceListFileEnc<TKey, TReference>(string fileName, IDictionary<TKey, TReference> destination)
         where TReference : IReference<TKey>, new()
     {
-        if (Game.MediaPk2.TryGetFile(fileName, out var file))
+        if (Session.MediaPk2.TryGetFile(fileName, out var file))
             LoadReferenceListFileEnc(file.OpenRead().GetStream(), destination);
     }
 
@@ -322,7 +325,7 @@ public class ReferenceManager
             }
         }
 
-        var files = Game.MediaPk2.GetFileList(ServerDep, filesToLoad.ToArray());
+        var files = Session.MediaPk2.GetFileList(ServerDep, filesToLoad.ToArray());
         foreach (var file in files)
             LoadReferenceFileEnc(file.OpenRead().GetStream(), destination);
     }
@@ -341,28 +344,28 @@ public class ReferenceManager
     private void LoadReferenceListFile<TReference>(string fileName, IList<TReference> destination)
         where TReference : IReference, new()
     {
-        if (Game.MediaPk2.TryGetFile(fileName, out var file))
+        if (Session.MediaPk2.TryGetFile(fileName, out var file))
             LoadReferenceListFile(file.OpenRead().GetStream(), destination);
     }
 
     private void LoadReferenceListFile<TKey, TReference>(string fileName, IDictionary<TKey, TReference> destination)
         where TReference : IReference<TKey>, new()
     {
-        if (Game.MediaPk2.TryGetFile(fileName, out var file))
+        if (Session.MediaPk2.TryGetFile(fileName, out var file))
             LoadReferenceListFile(file.OpenRead().GetStream(), destination);
     }
 
     private void LoadReferenceFile<TReference>(string fileName, IList<TReference> destination)
         where TReference : IReference, new()
     {
-        if (Game.MediaPk2.TryGetFile(fileName, out var file))
+        if (Session.MediaPk2.TryGetFile(fileName, out var file))
             LoadReferenceFile(file.OpenRead().GetStream(), destination);
     }
 
     private void LoadReferenceFile<TKey, TReference>(string fileName, IDictionary<TKey, TReference> destination)
         where TReference : IReference<TKey>, new()
     {
-        if (Game.MediaPk2.TryGetFile(fileName, out var file))
+        if (Session.MediaPk2.TryGetFile(fileName, out var file))
             LoadReferenceFile(file.OpenRead().GetStream(), destination);
     }
 
@@ -385,7 +388,7 @@ public class ReferenceManager
             filesToLoad.Add(line);
         }
 
-        var files = Game.MediaPk2.GetFileList(ServerDep, filesToLoad.ToArray());
+        var files = Session.MediaPk2.GetFileList(ServerDep, filesToLoad.ToArray());
         foreach (var file in files)
             LoadReferenceFile(file.OpenRead().GetStream(), destination);
     }
@@ -411,7 +414,7 @@ public class ReferenceManager
         }
 
         //Actual loading
-        var files = Game.MediaPk2.GetFileList(ServerDep, filesToLoad.ToArray());
+        var files = Session.MediaPk2.GetFileList(ServerDep, filesToLoad.ToArray());
         foreach (var file in files)
             LoadReferenceFile(file.OpenRead().GetStream(), destination);
     }
@@ -556,7 +559,7 @@ public class ReferenceManager
     public RefSkillMastery GetRefSkillMastery(uint id)
     {
         if (
-            (Game.ClientType == GameClientType.Chinese_Old || Game.ClientType == GameClientType.Chinese)
+            (Session.ClientType == GameClientType.Chinese_Old || Session.ClientType == GameClientType.Chinese)
             && id >= 273
             && id <= 275
         )

@@ -1,5 +1,6 @@
 #nullable disable warnings
-﻿using OasisReborn.Core.Event;
+﻿using OasisReborn.FileSystem;
+using OasisReborn.Core.Event;
 
 namespace OasisReborn.Core.Client;
 
@@ -17,16 +18,16 @@ public class GatewayInfo
     ///     Loads this instance.
     /// </summary>
     /// <returns></returns>
-    internal static GatewayInfo Load()
+    internal static GatewayInfo Load(IFileSystem mediaPk2)
     {
         var result = new GatewayInfo();
-        if (Game.MediaPk2 == null)
+        if (mediaPk2 == null)
         {
             Log.Notify("Could not load the GATEPORT.TXT file, because there is no active Archive.");
             return result;
         }
 
-        if (!Game.MediaPk2.TryGetFile(Filename, out var file))
+        if (!mediaPk2.TryGetFile(Filename, out var file))
         {
             Log.Error("Could not load the GATEPORT.txt file, because the file was not found.");
             return result;

@@ -1,5 +1,6 @@
 #nullable disable warnings
-﻿using System.Collections.Generic;
+﻿using OasisReborn.FileSystem;
+using System.Collections.Generic;
 using System.IO;
 using OasisReborn.Core.Client.ReferenceObjects;
 using OasisReborn.Core.Event;
@@ -38,17 +39,17 @@ public class DivisionInfo
     ///     Loads this instance.
     /// </summary>
     /// <returns></returns>
-    internal static DivisionInfo Load()
+    internal static DivisionInfo Load(IFileSystem mediaPk2)
     {
         var result = new DivisionInfo { Divisions = new List<Division>(), Locale = 0 };
 
-        if (Game.MediaPk2 == null)
+        if (mediaPk2 == null)
         {
             Log.Notify("Could not load the DIVISION.TXT file, because there is no active Archive.");
             return result;
         }
 
-        if (!Game.MediaPk2.TryGetFile(FileName, out var file))
+        if (!mediaPk2.TryGetFile(FileName, out var file))
         {
             Log.Error($"{FileName} could not be found!");
 

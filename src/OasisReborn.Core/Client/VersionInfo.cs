@@ -1,5 +1,6 @@
 #nullable disable warnings
-﻿using System.IO;
+﻿using OasisReborn.FileSystem;
+using System.IO;
 using System.Text;
 using OasisReborn.Core.Event;
 using OasisReborn.Core.Network.Protocol;
@@ -29,16 +30,16 @@ public class VersionInfo
     ///     Loads this instance.
     /// </summary>
     /// <returns></returns>
-    internal static VersionInfo Load()
+    internal static VersionInfo Load(IFileSystem mediaPk2)
     {
         var result = new VersionInfo();
-        if (Game.MediaPk2 == null)
+        if (mediaPk2 == null)
         {
             Log.Notify("Could not load the SV.T file, because there is no active Archive.");
             return result;
         }
 
-        if (!Game.MediaPk2.TryGetFile(Filename, out var file))
+        if (!mediaPk2.TryGetFile(Filename, out var file))
         {
             Log.Error("Could not load the SV.T file, because the file could not be found.");
             return result;

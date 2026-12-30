@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using OasisReborn.Core;
+using OasisReborn.Core.Client;
 using OasisReborn.Core.Components.Scripting;
 using OasisReborn.Core.Objects.Spawn;
 using OasisReborn.Core.Sessions;
@@ -149,5 +150,16 @@ public class SessionTests
         public bool Execute(string[] arguments = null) => true;
 
         public void Stop() { }
+    }
+
+    [Fact]
+    public void Reference_manager_has_a_session()
+    {
+        var session = new BotSession();
+        var manager = new ReferenceManager { Session = session };
+        session.ReferenceManager = manager;
+
+        Assert.Same(session, manager.Session);
+        Assert.Same(manager, session.ReferenceManager);
     }
 }
