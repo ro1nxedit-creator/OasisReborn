@@ -30,12 +30,16 @@ public partial class SectionRowViewModel : ObservableObject
 {
     private readonly Action<string>? _setText;
     private readonly Action<bool>? _setBool;
+    private readonly Action<string>? _setChoice;
 
     [ObservableProperty]
     private string _textValue = string.Empty;
 
     [ObservableProperty]
     private bool _boolValue;
+
+    [ObservableProperty]
+    private string _selectedOption = string.Empty;
 
     public SectionRowViewModel(string label, string value)
     {
@@ -57,17 +61,31 @@ public partial class SectionRowViewModel : ObservableObject
         _setText = setText;
     }
 
+    public SectionRowViewModel(string label, string value, IReadOnlyList<string> options, Action<string> setChoice)
+    {
+        Label = label;
+        _selectedOption = value;
+        Options = options;
+        _setChoice = setChoice;
+    }
+
     public string Label { get; }
+
+    public IReadOnlyList<string> Options { get; } = Array.Empty<string>();
 
     public bool IsBool => _setBool != null;
 
     public bool IsText => _setText != null;
 
-    public bool IsReadOnly => !IsBool && !IsText;
+    public bool IsChoice => _setChoice != null;
+
+    public bool IsReadOnly => !IsBool && !IsText && !IsChoice;
 
     partial void OnTextValueChanged(string value) => _setText?.Invoke(value);
 
     partial void OnBoolValueChanged(bool value) => _setBool?.Invoke(value);
+
+    partial void OnSelectedOptionChanged(string value) => _setChoice?.Invoke(value);
 }
 
 /// <summary>
@@ -171,7 +189,20 @@ public partial class SectionPageViewModel : ObservableObject
                     GlobalConfig.Profile.SilkroadDirectory,
                     v => { GlobalConfig.Profile.SilkroadDirectory = v; GlobalConfig.Save(); }
                 );
-                AddReadOnly("Client type", () => GlobalConfig.Profile.Bot.ClientType.ToString());
+                AddChoice(
+                    "Client type",
+                    GlobalConfig.Profile.Bot.ClientType.ToString(),
+                    Enum.GetNames<GameClientType>(),
+                    v =>
+                    {
+                        if (!Enum.TryParse<GameClientType>(v, out var clientType))
+                            return;
+
+                        GlobalConfig.Profile.Bot.ClientType = clientType;
+                        Game.ClientType = clientType;
+                        GlobalConfig.Save();
+                    }
+                );
                 AddReadOnly("Division / Gateway", () => $"{GlobalConfig.Profile.DivisionIndex} / {GlobalConfig.Profile.GatewayIndex}");
                 AddReadOnly("اللغة", () => Kernel.Language);
                 break;
@@ -181,6 +212,9 @@ public partial class SectionPageViewModel : ObservableObject
     private void AddBool(string label, bool value, Action<bool> set) => Rows.Add(new SectionRowViewModel(label, value, set));
 
     private void AddText(string label, string value, Action<string> set) => Rows.Add(new SectionRowViewModel(label, value, set));
+
+    private void AddChoice(string label, string value, IReadOnlyList<string> options, Action<string> set) =>
+        Rows.Add(new SectionRowViewModel(label, value, options, set));
 
     private void AddReadOnly(string label, Func<string> get)
     {

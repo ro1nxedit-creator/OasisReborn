@@ -12,9 +12,32 @@ public class SectionPageViewModelTests
     {
         var page = new SectionPageViewModel(SidebarSection.Settings);
 
-        var clientType = page.Rows.First(r => r.Label == "Client type");
-        Assert.True(clientType.IsReadOnly);
-        Assert.Equal(GlobalConfig.Profile.Bot.ClientType.ToString(), clientType.TextValue);
+        var directory = page.Rows.First(r => r.Label == "Silkroad directory");
+        Assert.True(directory.IsText);
+        Assert.Equal(GlobalConfig.Profile.SilkroadDirectory, directory.TextValue);
+    }
+
+    [Fact]
+    public void Client_type_is_a_dropdown_that_writes_the_global_config()
+    {
+        var page = new SectionPageViewModel(SidebarSection.Settings);
+        var row = page.Rows.First(r => r.Label == "Client type");
+
+        Assert.True(row.IsChoice);
+        Assert.Contains("Global", row.Options);
+        Assert.Equal(GlobalConfig.Profile.Bot.ClientType.ToString(), row.SelectedOption);
+
+        var original = GlobalConfig.Profile.Bot.ClientType;
+        try
+        {
+            row.SelectedOption = nameof(GameClientType.Global);
+            Assert.Equal(GameClientType.Global, GlobalConfig.Profile.Bot.ClientType);
+            Assert.Equal(GameClientType.Global, Game.ClientType);
+        }
+        finally
+        {
+            row.SelectedOption = original.ToString();
+        }
     }
 
     [Fact]

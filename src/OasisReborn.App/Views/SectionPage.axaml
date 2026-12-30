@@ -25,6 +25,11 @@
                   <CheckBox IsChecked="{Binding BoolValue, Mode=TwoWay}" IsVisible="{Binding IsBool}"
                             HorizontalAlignment="Right" />
 
+                  <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
+                            IsVisible="{Binding IsChoice}" MinWidth="200" FontSize="12"
+                            Background="#0f141b" Foreground="#e6edf3"
+                            BorderBrush="#242c39" BorderThickness="1" CornerRadius="6" />
+
                   <TextBlock Text="{Binding TextValue}" IsVisible="{Binding IsReadOnly}"
                              FontSize="13" Foreground="#e6edf3" HorizontalAlignment="Right"
                              VerticalAlignment="Center" />
