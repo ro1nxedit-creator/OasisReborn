@@ -13,12 +13,14 @@ namespace OasisReborn.Plugins.Python.API.Core
 {
     public class EntityAPI : IPythonPlugin
     {
+        private PythonContext _context;
+
         /// <summary>
         /// Unique module name of the plugin.
         /// </summary>
         public string ModuleName => "entity";
 
-        public void Init(PythonContext context) { }
+        public void Init(PythonContext context) => _context = context;
 
         private static string GetCosType(byte typeId)
         {
@@ -38,9 +40,9 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
-                if (!Game.SpawnManager.TryGetEntities<SpawnedCos>(out var pets))
+                if (!_context.Session.SpawnManager.TryGetEntities<SpawnedCos>(out var pets))
                     return result;
 
                 foreach (var cos in pets)
@@ -74,9 +76,9 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
-                if (!Game.SpawnManager.TryGetEntities<SpawnedMonster>(out var monsters))
+                if (!_context.Session.SpawnManager.TryGetEntities<SpawnedMonster>(out var monsters))
                     return new PyList();
 
                 foreach (var monster in monsters)
@@ -93,7 +95,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                         ("y", monster.Position.Y.ToString()),
                         ("z", monster.Position.ZOffset.ToString()),
                         ("region", monster.Position.Region.Id.ToString()),
-                        ("region_name", Game.ReferenceManager.GetTranslation(monster.Position.Region.ToString())),
+                        ("region_name", _context.Session.ReferenceManager.GetTranslation(monster.Position.Region.ToString())),
                         ("distance", monster.DistanceToPlayer.ToString()),
                         ("hp", monster.Health.ToString()),
                         ("max_hp", monster.MaxHealth.ToString())
@@ -109,12 +111,12 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
-                if (!Game.Party.IsInParty)
+                if (!_context.Session.Party.IsInParty)
                     return result;
 
-                var members = Game.Party.Members;
+                var members = _context.Session.Party.Members;
 
                 foreach (var member in members)
                 {
@@ -136,7 +138,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                         ("region", member.Player?.Position.Region.Id.ToString() ?? ""),
                         (
                             "region_name",
-                            Game.ReferenceManager.GetTranslation(member.Player?.Position.Region.ToString() ?? "")
+                            _context.Session.ReferenceManager.GetTranslation(member.Player?.Position.Region.ToString() ?? "")
                         ),
                         ("distance", member.Player?.DistanceToPlayer.ToString() ?? "")
                     );
@@ -152,11 +154,11 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                 {
                     return result;
                 }
-                if (!Game.SpawnManager.TryGetEntities<SpawnedPlayer>(out var players))
+                if (!_context.Session.SpawnManager.TryGetEntities<SpawnedPlayer>(out var players))
                     return new PyList();
 
                 foreach (var player in players)
@@ -171,7 +173,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                         ("y", player.Position.Y.ToString()),
                         ("z", player.Position.ZOffset.ToString()),
                         ("region", player.Position.Region.Id.ToString()),
-                        ("region_name", Game.ReferenceManager.GetTranslation(player.Position.Region.ToString())),
+                        ("region_name", _context.Session.ReferenceManager.GetTranslation(player.Position.Region.ToString())),
                         ("distance", player.DistanceToPlayer.ToString())
                     );
                     result.Append(pyItem);
@@ -185,11 +187,11 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                 {
                     return result;
                 }
-                if (!Game.SpawnManager.TryGetEntities<SpawnedNpcNpc>(out var entities))
+                if (!_context.Session.SpawnManager.TryGetEntities<SpawnedNpcNpc>(out var entities))
                     return new PyList();
                 foreach (var entity in entities)
                 {
@@ -204,7 +206,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                         ("y", entity.Position.Y.ToString()),
                         ("z", entity.Position.ZOffset.ToString()),
                         ("region", entity.Position.Region.Id.ToString()),
-                        ("region_name", Game.ReferenceManager.GetTranslation(entity.Position.Region.ToString())),
+                        ("region_name", _context.Session.ReferenceManager.GetTranslation(entity.Position.Region.ToString())),
                         ("distance", entity.DistanceToPlayer.ToString())
                     );
                     result.Append(pyItem);
@@ -217,11 +219,11 @@ namespace OasisReborn.Plugins.Python.API.Core
         {
             using (Py.GIL())
             {
-                var player = Game.Player;
+                var player = _context.Session.Player;
                 if (player == null)
                     return new PyDict();
                 var position = player.Position;
-                var serverName = Game.JoinedServer ?? Serverlist.Joining?.Name ?? string.Empty;
+                var serverName = _context.Session.JoinedServer ?? Serverlist.Joining?.Name ?? string.Empty;
 
                 return PythonData.Dict(
                     ("name", player.Name ?? string.Empty),
@@ -233,13 +235,13 @@ namespace OasisReborn.Plugins.Python.API.Core
                     ("y", player.Position.Y),
                     ("z", player.Position.ZOffset),
                     ("region", player.Position.Region.Id),
-                    ("region_name", Game.ReferenceManager.GetTranslation(player.Position.Region.ToString())),
+                    ("region_name", _context.Session.ReferenceManager.GetTranslation(player.Position.Region.ToString())),
                     ("hp", player.Health),
                     ("mp", player.Mana),
                     ("max_hp", player.MaximumHealth),
                     ("max_mp", player.MaximumMana),
                     ("exp", player.Experience),
-                    ("max_exp", Game.ReferenceManager.GetRefLevel(player.Level).Exp_C),
+                    ("max_exp", _context.Session.ReferenceManager.GetRefLevel(player.Level).Exp_C),
                     ("sp", player.SkillPoints),
                     ("level", player.Level),
                     ("berserker", player.BerzerkPoints)
@@ -251,10 +253,10 @@ namespace OasisReborn.Plugins.Python.API.Core
         {
             using (Py.GIL())
             {
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return new PyDict();
 
-                Position pos = Game.Player.Position;
+                Position pos = _context.Session.Player.Position;
 
                 return PythonData.Dict(("x", pos.X), ("y", pos.Y), ("z", pos.ZOffset), ("region", pos.Region.Id));
             }
@@ -265,10 +267,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
 
-                foreach (var skill in Game.Player.State.ActiveBuffs)
+                foreach (var skill in _context.Session.Player.State.ActiveBuffs)
                 {
                     var pySkill = PythonData.Dict(
                         ("id", skill.Id),
@@ -288,10 +290,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
 
-                foreach (SkillInfo skill in Game.Player.Skills.KnownSkills)
+                foreach (SkillInfo skill in _context.Session.Player.Skills.KnownSkills)
                 {
                     if (skill == null)
                         continue;
@@ -306,7 +308,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                         ("duration", skill.Record.Action_ActionDuration.ToString()),
                         (
                             "mastery",
-                            Game.ReferenceManager.GetRefSkillMastery(
+                            _context.Session.ReferenceManager.GetRefSkillMastery(
                                 Convert.ToUInt32(skill.Record.ReqCommon_Mastery1)
                             ).Name
                         ),
@@ -333,13 +335,13 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
 
-                foreach (MasteryInfo mastery in Game.Player.Skills.Masteries)
+                foreach (MasteryInfo mastery in _context.Session.Player.Skills.Masteries)
                 {
                     var pySkill = PythonData.Dict(
-                        ("name", Game.ReferenceManager.GetRefSkillMastery(Convert.ToUInt32(mastery.Id)).Name),
+                        ("name", _context.Session.ReferenceManager.GetRefSkillMastery(Convert.ToUInt32(mastery.Id)).Name),
                         ("id", mastery.Id),
                         ("level", mastery.Level)
                     );

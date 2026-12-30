@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using Python.Runtime;
 using OasisReborn.Core;
@@ -9,12 +9,14 @@ namespace OasisReborn.Plugins.Python.API.Core
 {
     public class QuestAPI : IPythonPlugin
     {
+        private PythonContext _context;
+
         /// <summary>
         /// Unique module name of the plugin.
         /// </summary>
         public string ModuleName => "quest";
 
-        public void Init(PythonContext context) { }
+        public void Init(PythonContext context) => _context = context;
 
         private string GetStatusText(QuestStatus status)
         {
@@ -43,10 +45,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
 
-                foreach (var activeQuest in Game.Player.QuestLog.ActiveQuests)
+                foreach (var activeQuest in _context.Session.Player.QuestLog.ActiveQuests)
                 {
                     var pyQuest = new PyDict();
                     var quest = activeQuest.Value;
@@ -60,7 +62,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                     {
                         foreach (var npcId in quest.Npcs)
                         {
-                            var npc = Game.ReferenceManager.GetRefObjChar(npcId);
+                            var npc = _context.Session.ReferenceManager.GetRefObjChar(npcId);
                             npcs.Add(
                                 PythonData.Dict(
                                     ("npc_name", npc.NameStrID),
@@ -98,7 +100,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                     if (quest.Objectives?.Length > 0)
                         foreach (var objective in quest.Objectives)
                         {
-                            var objectiveName = Game.ReferenceManager.GetTranslation(objective.NameStrId);
+                            var objectiveName = _context.Session.ReferenceManager.GetTranslation(objective.NameStrId);
                             foreach (var task in objective.Tasks)
                             {
                                 var actualTitle = objectiveName.Replace("%d", task.ToString());
@@ -107,11 +109,11 @@ namespace OasisReborn.Plugins.Python.API.Core
                         }
                     result.Append(
                         PythonData.Dict(
-                            ("name", Game.ReferenceManager.GetTranslation(quest.Quest.NameString)),
+                            ("name", _context.Session.ReferenceManager.GetTranslation(quest.Quest.NameString)),
                             ("id", quest.Id),
                             ("level", quest.Quest.Level),
                             ("status", GetStatusText(quest.Status)),
-                            ("notice_npc", Game.ReferenceManager.GetTranslation(quest.Quest.NoticeNPC)),
+                            ("notice_npc", _context.Session.ReferenceManager.GetTranslation(quest.Quest.NoticeNPC)),
                             ("npcs", PythonData.List(npcs)),
                             ("reward_exp", rewardExp),
                             ("reward_sp", rewardSp),

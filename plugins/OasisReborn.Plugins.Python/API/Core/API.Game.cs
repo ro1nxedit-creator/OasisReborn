@@ -6,22 +6,24 @@ namespace OasisReborn.Plugins.Python.API.Core
 {
     public class GameAPI : IPythonPlugin
     {
+        private PythonContext _context;
+
         /// <summary>
         /// Unique module name of the plugin.
         /// </summary>
         public string ModuleName => "game";
 
-        public void Init(PythonContext context) { }
+        public void Init(PythonContext context) => _context = context;
 
         public PyList get_item_by_id(uint id)
         {
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
 
-                var item = Game.ReferenceManager.GetRefItem(id);
+                var item = _context.Session.ReferenceManager.GetRefItem(id);
 
                 if (item == null)
                     return result;
@@ -48,10 +50,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
 
-                var item = Game.ReferenceManager.GetRefItem(name);
+                var item = _context.Session.ReferenceManager.GetRefItem(name);
 
                 if (item == null)
                     return result;
@@ -78,10 +80,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
 
-                var monster = Game.ReferenceManager.GetRefObjChar(id);
+                var monster = _context.Session.ReferenceManager.GetRefObjChar(id);
 
                 if (monster == null)
                     return result;
@@ -105,10 +107,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             using (Py.GIL())
             {
                 var result = new PyList();
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return result;
 
-                var monster = Game.ReferenceManager.GetRefObjChar(name);
+                var monster = _context.Session.ReferenceManager.GetRefObjChar(name);
 
                 if (monster == null)
                     return result;

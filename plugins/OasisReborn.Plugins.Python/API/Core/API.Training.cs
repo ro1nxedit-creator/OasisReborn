@@ -12,12 +12,14 @@ namespace OasisReborn.Plugins.Python.API.Core
 {
     public class TrainingAPI : IPythonPlugin
     {
+        private PythonContext _context;
+
         /// <summary>
         /// Unique module name of the plugin.
         /// </summary>
         public string ModuleName => "training";
 
-        public void Init(PythonContext context) { }
+        public void Init(PythonContext context) => _context = context;
 
         private readonly object _traceLock = new();
         private Timer _traceLoopTimer;
@@ -48,7 +50,7 @@ namespace OasisReborn.Plugins.Python.API.Core
 
         public bool set_training_position(float x, float y, ushort region, int radius = 30)
         {
-            if (Game.Player == null || Kernel.Bot?.Botbase == null)
+            if (_context.Session.Player == null || Kernel.Bot?.Botbase == null)
                 return false;
 
             try
@@ -103,7 +105,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                             continue;
                         if (area.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                         {
-                            var regionName = Game.ReferenceManager.GetTranslation(area.Region.ToString());
+                            var regionName = _context.Session.ReferenceManager.GetTranslation(area.Region.ToString());
                             return PythonData.Dict(
                                 ("name", area.Name),
                                 ("x", area.X),
@@ -132,7 +134,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                     {
                         if (area == null)
                             continue;
-                        var regionName = Game.ReferenceManager.GetTranslation(area.Region.ToString());
+                        var regionName = _context.Session.ReferenceManager.GetTranslation(area.Region.ToString());
                         result.Append(
                             PythonData.Dict(
                                 ("name", area.Name),
@@ -156,10 +158,10 @@ namespace OasisReborn.Plugins.Python.API.Core
         {
             using (Py.GIL())
             {
-                if (Game.Player == null || Kernel.Bot?.Botbase?.Area == null)
+                if (_context.Session.Player == null || Kernel.Bot?.Botbase?.Area == null)
                     return new PyDict();
                 var area = Kernel.Bot.Botbase.Area;
-                var regionName = Game.ReferenceManager.GetTranslation(area.Position.Region.ToString());
+                var regionName = _context.Session.ReferenceManager.GetTranslation(area.Position.Region.ToString());
                 return PythonData.Dict(
                     ("name", area.Name),
                     ("x", area.Position.X),
@@ -174,7 +176,7 @@ namespace OasisReborn.Plugins.Python.API.Core
 
         public bool start_trace(string name)
         {
-            if (Game.Player == null || string.IsNullOrEmpty(name))
+            if (_context.Session.Player == null || string.IsNullOrEmpty(name))
                 return false;
 
             lock (_traceLock)
@@ -204,23 +206,23 @@ namespace OasisReborn.Plugins.Python.API.Core
             try
             {
                 var targetName = _tracePlayerName;
-                if (Game.Player == null || string.IsNullOrEmpty(targetName))
+                if (_context.Session.Player == null || string.IsNullOrEmpty(targetName))
                 {
                     stop_trace();
                     return;
                 }
 
                 if (
-                    !Game.SpawnManager.TryGetEntity<SpawnedPlayer>(
+                    !_context.Session.SpawnManager.TryGetEntity<SpawnedPlayer>(
                         p => string.Equals(p.Name, targetName, StringComparison.OrdinalIgnoreCase),
                         out var player
                     )
                 )
                     return;
 
-                var distance = Game.Player.Position.DistanceTo(player.Position);
+                var distance = _context.Session.Player.Position.DistanceTo(player.Position);
                 if (distance > 1.0 && distance <= 150.0)
-                    Game.Player.MoveTo(player.Position, false);
+                    _context.Session.Player.MoveTo(player.Position, false);
             }
             catch (Exception ex)
             {
@@ -230,12 +232,12 @@ namespace OasisReborn.Plugins.Python.API.Core
 
         public bool move_to(float x, float y, ushort region)
         {
-            if (Game.Player == null)
+            if (_context.Session.Player == null)
                 return false;
             try
             {
                 Position pos = new(x, y, region);
-                Game.Player.MoveTo(pos, false);
+                _context.Session.Player.MoveTo(pos, false);
                 return true;
             }
             catch

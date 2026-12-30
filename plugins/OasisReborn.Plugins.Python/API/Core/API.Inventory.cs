@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using Python.Runtime;
 using OasisReborn.Core;
@@ -11,12 +11,14 @@ namespace OasisReborn.Plugins.Python.API.Core
 {
     public class InventoryAPI : IPythonPlugin
     {
+        private PythonContext _context;
+
         /// <summary>
         /// Unique module name of the plugin.
         /// </summary>
         public string ModuleName => "inventory";
 
-        public void Init(PythonContext context) { }
+        public void Init(PythonContext context) => _context = context;
 
         private PyList BuildItemList(IEnumerable<InventoryItem> items)
         {
@@ -34,7 +36,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                     {
                         foreach (var magicOption in item.MagicOptions)
                         {
-                            var option = Game.ReferenceManager.GetMagicOption(magicOption.Id);
+                            var option = _context.Session.ReferenceManager.GetMagicOption(magicOption.Id);
 
                             if (option != null)
                                 pyOptions.Add(GetFusingTranslation(option, magicOption.Value));
@@ -80,7 +82,7 @@ namespace OasisReborn.Plugins.Python.API.Core
         {
             using (Py.GIL())
             {
-                if (Game.Player == null)
+                if (_context.Session.Player == null)
                     return PythonData.Dict(
                         ("size", 0),
                         ("gold", 0L),
@@ -89,12 +91,12 @@ namespace OasisReborn.Plugins.Python.API.Core
                         ("avatar", new PyList())
                     );
 
-                var inventorySize = Game.Player.Inventory.Capacity;
-                var gold = Game.Player.Gold;
+                var inventorySize = _context.Session.Player.Inventory.Capacity;
+                var gold = _context.Session.Player.Gold;
 
-                var itemsEquipped = Game.Player.Inventory.GetEquippedPartItems();
-                var itemsInventory = Game.Player.Inventory.GetNormalPartItems();
-                var itemsAvatar = Game.Player.Avatars;
+                var itemsEquipped = _context.Session.Player.Inventory.GetEquippedPartItems();
+                var itemsInventory = _context.Session.Player.Inventory.GetNormalPartItems();
+                var itemsAvatar = _context.Session.Player.Avatars;
 
                 var pyEquippedList = BuildItemList(itemsEquipped);
                 var pyInventoryList = BuildItemList(itemsInventory);
@@ -116,10 +118,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             {
                 var result = new PyList();
 
-                if (Game.Player == null || Game.Player.Storage == null)
+                if (_context.Session.Player == null || _context.Session.Player.Storage == null)
                     return result;
 
-                var storage = Game.Player.Storage;
+                var storage = _context.Session.Player.Storage;
                 result = BuildItemList(storage);
 
                 return result;
@@ -132,10 +134,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             {
                 var result = new PyList();
 
-                if (Game.Player == null || Game.Player.GuildStorage == null)
+                if (_context.Session.Player == null || _context.Session.Player.GuildStorage == null)
                     return result;
 
-                var storage = Game.Player.GuildStorage;
+                var storage = _context.Session.Player.GuildStorage;
                 result = BuildItemList(storage);
 
                 return result;
@@ -148,10 +150,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             {
                 var result = new PyList();
 
-                if (Game.Player == null || !Game.Player.HasActiveAbilityPet)
+                if (_context.Session.Player == null || !_context.Session.Player.HasActiveAbilityPet)
                     return result;
 
-                var storage = Game.Player.AbilityPet.Inventory;
+                var storage = _context.Session.Player.AbilityPet.Inventory;
                 result = BuildItemList(storage);
 
                 return result;
@@ -164,10 +166,10 @@ namespace OasisReborn.Plugins.Python.API.Core
             {
                 var result = new PyDict();
 
-                if (Game.Player == null || Game.Player.Job2SpecialtyBag == null)
+                if (_context.Session.Player == null || _context.Session.Player.Job2SpecialtyBag == null)
                     return result;
 
-                var storage = Game.Player.Job2SpecialtyBag;
+                var storage = _context.Session.Player.Job2SpecialtyBag;
                 var list = new PyList();
 
                 foreach (var item in storage)
