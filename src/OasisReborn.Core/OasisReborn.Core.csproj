@@ -2,4 +2,8 @@
   <PropertyGroup>
     <RootNamespace>OasisReborn.Core</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OasisReborn.FileSystem\OasisReborn.FileSystem.csproj" />
+    <ProjectReference Include="..\OasisReborn.NavMeshApi\OasisReborn.NavMeshApi.csproj" />
+  </ItemGroup>
 </Project>

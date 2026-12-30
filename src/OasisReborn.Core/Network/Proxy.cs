@@ -1,7 +1,6 @@
 #nullable disable
 using System.IO;
 using System.Threading;
-using OasisReborn.Core.Diagnostics;
 
 namespace OasisReborn.Core.Network;
 

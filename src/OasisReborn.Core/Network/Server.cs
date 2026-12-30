@@ -2,7 +2,6 @@
 ﻿using System;
 using System.Net;
 using System.Net.Sockets;
-using OasisReborn.Core.Diagnostics;
 using OasisReborn.Core.Extensions;
 using OasisReborn.Core.Network.Protocol;
 
