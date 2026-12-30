@@ -1,11 +1,17 @@
 #nullable disable warnings
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using OasisReborn.Core;
 using OasisReborn.Core.Client;
 using OasisReborn.Core.Components;
 using OasisReborn.Core.Network;
+using OasisReborn.Core.Plugins;
 using OasisReborn.Core.Sessions;
+using OasisReborn.Engine.Alchemy;
+using OasisReborn.Engine.Lure;
+using OasisReborn.Engine.Trade;
 using OasisReborn.Engine.Training;
 using OasisReborn.FileSystem;
 
@@ -36,9 +42,13 @@ public static class Startup
         ShoppingManager.Initialize();
         ScriptManager.Initialize();
 
-        var botbase = new TrainingBase();
-        botbase.Register();
-        Kernel.Bot.SetBotbase(botbase);
+        var botbases = CreateBotbases();
+        foreach (var botbase in botbases)
+            botbase.Register();
+
+        var selectedBotbase =
+            botbases.FirstOrDefault(b => b.Name == GlobalConfig.Profile.Bot.BotbaseName) ?? botbases[0];
+        Kernel.Bot.SetBotbase(selectedBotbase);
 
         ClientManager.Launcher = new GameClientLauncher();
 
@@ -50,6 +60,12 @@ public static class Startup
 
         return true;
     }
+
+    /// <summary>
+    ///     The botbases that ship with the engine.
+    /// </summary>
+    public static IReadOnlyList<IBotbase> CreateBotbases() =>
+        new IBotbase[] { new TrainingBase(), new LureBotbase(), new TradeBase(), new AlchemyBase() };
 
     private static bool InitializeArchiveFiles(BotSession session)
     {

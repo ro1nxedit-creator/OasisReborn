@@ -19,4 +19,24 @@ public class StartupTests
         Assert.NotEmpty(SessionManager.Current.Packets.Hooks);
         Assert.NotNull(Kernel.Bot.Botbase);
     }
+
+    [Fact]
+    public void Startup_selects_the_botbase_named_in_the_config()
+    {
+        var original = GlobalConfig.Profile.Bot.BotbaseName;
+        try
+        {
+            GlobalConfig.Profile.Bot.BotbaseName = "OasisReborn.Engine.Lure";
+            GlobalConfig.Save();
+
+            Startup.Initialize();
+
+            Assert.Equal("OasisReborn.Engine.Lure", Kernel.Bot.Botbase?.Name);
+        }
+        finally
+        {
+            GlobalConfig.Profile.Bot.BotbaseName = original;
+            GlobalConfig.Save();
+        }
+    }
 }
