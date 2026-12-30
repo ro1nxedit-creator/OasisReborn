@@ -1,5 +1,6 @@
 #nullable disable
 using OasisReborn.Core.Client;
+using OasisReborn.Core.Extensions;
 using OasisReborn.Core.Network;
 using OasisReborn.Core.Objects;
 using OasisReborn.Core.Objects.Party;
@@ -47,4 +48,19 @@ public static class Game
     public static GameClientType ClientType { get; set; }
 
     public static PacketManager Packets { get; set; }
+
+    /// <summary>
+    ///     Shows a notification in the game client using the notice chat type.
+    /// </summary>
+    public static void ShowNotification(string message)
+    {
+        if (!Ready)
+            return;
+
+        var chatPacket = new Packet(0x3026);
+        chatPacket.WriteByte(ChatType.Notice);
+        chatPacket.WriteConditonalString(message);
+
+        Packets.SendPacket(chatPacket, PacketDestination.Client);
+    }
 }

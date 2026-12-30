@@ -10,5 +10,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\OasisReborn.Core\OasisReborn.Core.csproj" />
+    <ProjectReference Include="..\..\src\OasisReborn.Engine\OasisReborn.Engine.csproj" />
   </ItemGroup>
 </Project>

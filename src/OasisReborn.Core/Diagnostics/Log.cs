@@ -28,5 +28,8 @@ public static class Log
 
     public static void Append(LogLevel level, string message) => Write(level.ToString().ToLowerInvariant(), message);
 
+    public static void AppendFormat(LogLevel level, string format, params object[] args) =>
+        Append(level, string.Format(format, args));
+
     private static void Write(string level, object? message) => Trace.WriteLine($"[{level}] {message}");
 }
