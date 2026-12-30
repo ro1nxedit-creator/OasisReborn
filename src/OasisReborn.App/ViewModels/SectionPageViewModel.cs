@@ -18,6 +18,7 @@ public enum SidebarSection
     Inventory = 5,
     Party = 6,
     Settings = 7,
+    Log = 8,
 }
 
 public sealed record SectionRow(string Label, string Value);

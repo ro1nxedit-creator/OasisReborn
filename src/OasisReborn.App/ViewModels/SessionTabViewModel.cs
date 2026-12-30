@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using OasisReborn.Core;
@@ -67,20 +66,6 @@ public partial class SessionTabViewModel : ObservableObject
         Session.Player != null ? Session.Player.Gold.ToString("N0", CultureInfo.InvariantCulture) : "—";
 
     public string TargetText => Game.SelectedEntity != null ? $"Target #{Game.SelectedEntity.UniqueId}" : "—";
-
-    public ObservableCollection<string> Areas { get; } = new()
-    {
-        "Jangan South Gate · Lv 40-45",
-        "Jangan North Ferry · Lv 38-42",
-        "Donwhang South Gate · Lv 45-50",
-    };
-
-    public ObservableCollection<string> Log { get; } = new()
-    {
-        "12:04:11  قتل Bandit Archer — +420 EXP",
-        "12:04:05  استخدم HP Potion",
-        "12:03:58  لقط 120 Gold",
-    };
 
     /// <summary>
     ///     Re-reads every value from the session and notifies the bindings.

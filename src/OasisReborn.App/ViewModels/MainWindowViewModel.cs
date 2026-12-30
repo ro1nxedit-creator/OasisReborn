@@ -27,6 +27,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public TrainingPageViewModel Training { get; } = new();
 
+    public LogPageViewModel LogPage { get; } = new();
+
     public ObservableCollection<string> NavItems { get; } = new()
     {
         "التدريب",
@@ -37,6 +39,7 @@ public partial class MainWindowViewModel : ObservableObject
         "الحقيبة",
         "البارتي",
         "الإعدادات",
+        "اللوج",
     };
 
     public MainWindowViewModel()
@@ -54,8 +57,12 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnSelectedNavIndexChanged(int value)
     {
-        CurrentPage =
-            value > 0 && _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training;
+        CurrentPage = value switch
+        {
+            0 => Training,
+            8 => LogPage,
+            _ => _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training,
+        };
     }
 
     /// <summary>

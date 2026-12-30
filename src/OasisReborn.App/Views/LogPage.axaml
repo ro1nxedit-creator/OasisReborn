@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OasisReborn.App.ViewModels"
+             x:Class="OasisReborn.App.Views.LogPage"
+             x:DataType="vm:LogPageViewModel">
+
+  <Border Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+        <TextBlock Grid.Column="0" Text="اللوج" FontSize="16" FontWeight="SemiBold" Foreground="#e6edf3" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="مسح" Command="{Binding ClearCommand}"
+                Padding="12,6" Background="#16282a" Foreground="#e6edf3"
+                BorderBrush="#242c39" BorderThickness="1" CornerRadius="8" />
+      </Grid>
+
+      <ListBox ItemsSource="{Binding Lines}"
+               Background="Transparent" BorderThickness="0" Padding="0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LogLineViewModel">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Grid.Column="0" Text="{Binding TimeText}" FontSize="12" Foreground="#5f6b7a"
+                         Margin="0,0,10,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Message}" Foreground="{Binding Color}"
+                         FontSize="12" TextWrapping="Wrap" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Border>
+</UserControl>

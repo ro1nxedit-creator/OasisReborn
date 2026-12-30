@@ -86,28 +86,20 @@
           </Grid>
         </Border>
 
-        <!-- Training panel + log -->
-        <Grid Grid.Row="1" ColumnDefinitions="1.4*,*" Margin="0,12,0,12">
-
-          <ContentControl Grid.Column="0" Content="{Binding CurrentPage}">
-            <ContentControl.DataTemplates>
-              <DataTemplate DataType="vm:TrainingPageViewModel">
-                <views:TrainingPage />
-              </DataTemplate>
-              <DataTemplate DataType="vm:SectionPageViewModel">
-                <views:SectionPage />
-              </DataTemplate>
-            </ContentControl.DataTemplates>
-          </ContentControl>
-
-          <Border Grid.Column="1" Margin="12,0,0,0" Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Top" Text="اللوج" FontSize="12" Foreground="#8b98a8" Margin="0,0,0,6" />
-              <ListBox ItemsSource="{Binding SelectedSession.Log}"
-                       Background="Transparent" BorderThickness="0" Padding="0" />
-            </DockPanel>
-          </Border>
-        </Grid>
+        <!-- The selected sidebar page -->
+        <ContentControl Grid.Row="1" Margin="0,12,0,12" Content="{Binding CurrentPage}">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="vm:TrainingPageViewModel">
+              <views:TrainingPage />
+            </DataTemplate>
+            <DataTemplate DataType="vm:SectionPageViewModel">
+              <views:SectionPage />
+            </DataTemplate>
+            <DataTemplate DataType="vm:LogPageViewModel">
+              <views:LogPage />
+            </DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
 
         <!-- Footer -->
         <TextBlock Grid.Row="2" Text="OasisReborn · UI shell (Avalonia)" FontSize="11" Foreground="#5f6b7a" />
