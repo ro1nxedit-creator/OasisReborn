@@ -23,3 +23,14 @@ jobs:
 
       - name: Test
         run: dotnet test OasisReborn.slnx -c Release --no-build
+
+  agent:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (Win32)
+        run: cmake -S agent -B agent/build -A Win32
+
+      - name: Build
+        run: cmake --build agent/build --config Release

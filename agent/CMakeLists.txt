@@ -1,0 +1,29 @@
+cmake_minimum_required(VERSION 3.20)
+project(OasisRebornAgent LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# The game client is 32-bit: the agent must be Win32 (x86).
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+  message(FATAL_ERROR "OasisRebornAgent must be built as Win32 (x86). Use: cmake -A Win32")
+endif()
+
+include(FetchContent)
+FetchContent_Declare(
+  minhook
+  GIT_REPOSITORY https://github.com/TsudaKageyu/minhook.git
+  GIT_TAG v1.3.3
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(minhook)
+
+add_library(OasisRebornAgent SHARED
+  src/dllmain.cpp
+  src/pipe.cpp
+  src/hook.cpp
+)
+
+target_include_directories(OasisRebornAgent PRIVATE src)
+target_compile_definitions(OasisRebornAgent PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_link_libraries(OasisRebornAgent PRIVATE minhook ws2_32)
