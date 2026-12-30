@@ -5,6 +5,8 @@ namespace OasisReborn.Core.Components.Scripting.Commands;
 
 internal class SkillCastScriptCommand : IScriptCommand
 {
+    public Sessions.BotSession Session { get; set; }
+
     public bool Execute(string[] arguments = null)
     {
         if (arguments == null || arguments.Length != Arguments.Count)
@@ -14,7 +16,7 @@ internal class SkillCastScriptCommand : IScriptCommand
         {
             IsBusy = true;
 
-            if (Game.Player.HasActiveVehicle)
+            if (Session.Player.HasActiveVehicle)
             {
                 Log.Warn("[Script] Cast skill command failed: Player is on a vehicle.");
 
@@ -22,7 +24,7 @@ internal class SkillCastScriptCommand : IScriptCommand
             }
 
             var skillCodeName = arguments[0];
-            var skill = Game.Player.Skills.GetSkillByCodeName(skillCodeName);
+            var skill = Session.Player.Skills.GetSkillByCodeName(skillCodeName);
 
             if (skill == null)
             {
@@ -31,7 +33,7 @@ internal class SkillCastScriptCommand : IScriptCommand
                 return false;
             }
 
-            Game.SkillManager.CastBuff(skill);
+            Session.SkillManager.CastBuff(skill);
         }
         finally
         {

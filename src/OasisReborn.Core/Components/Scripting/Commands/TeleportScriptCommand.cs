@@ -7,6 +7,8 @@ namespace OasisReborn.Core.Components.Scripting.Commands;
 
 internal class TeleportScriptCommand : IScriptCommand
 {
+    public Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     public string Name => "teleport";
@@ -53,7 +55,7 @@ internal class TeleportScriptCommand : IScriptCommand
     ///     Executes the teleport.
     /// </summary>
     /// <param name="arguments">The arguments.</param>
-    private static bool ExecuteTeleport(IReadOnlyList<string> arguments)
+    private bool ExecuteTeleport(IReadOnlyList<string> arguments)
     {
         if (arguments.Count < 2)
             return false;
@@ -62,7 +64,7 @@ internal class TeleportScriptCommand : IScriptCommand
         if (!uint.TryParse(arguments[1], out var destination))
             return false;
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(p => p.Record.CodeName == npcCodeName, out var entity))
+        if (!Session.SpawnManager.TryGetEntity<SpawnedBionic>(p => p.Record.CodeName == npcCodeName, out var entity))
         {
             Log.Debug("[Script] Could not find teleporter NPC " + npcCodeName);
             return false;
@@ -76,9 +78,9 @@ internal class TeleportScriptCommand : IScriptCommand
         packet.WriteByte(0x02);
         packet.WriteUInt(destination);
 
-        var gameReadyOpcode = (ushort)(Game.ClientType == GameClientType.Rigid ? 0x3077 : 0x3012);
+        var gameReadyOpcode = (ushort)(Session.ClientType == GameClientType.Rigid ? 0x3077 : 0x3012);
         var callback = new AwaitCallback(null, gameReadyOpcode); // Game Ready
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
 
         callback.AwaitResponse(30_000); //For some really slow PCs
 

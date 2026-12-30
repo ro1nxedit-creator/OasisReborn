@@ -6,6 +6,8 @@ namespace OasisReborn.Core.Components.Scripting.Commands;
 
 internal class SuppliesScriptCommand : IScriptCommand
 {
+    public Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     public string Name => "supply";
@@ -32,8 +34,8 @@ internal class SuppliesScriptCommand : IScriptCommand
             IsBusy = true;
             Log.Notify("[Script] Receiving supplies...");
 
-            Game.ShoppingManager.ReceiveSupplies(arguments[0]);
-            while (!Game.ShoppingManager.Finished)
+            Session.ShoppingManager.ReceiveSupplies(arguments[0]);
+            while (!Session.ShoppingManager.Finished)
                 Thread.Sleep(50);
 
             return true;

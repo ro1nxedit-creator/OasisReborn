@@ -5,6 +5,8 @@ namespace OasisReborn.Core.Components.Scripting.Commands;
 
 internal class RepairScriptCommand : IScriptCommand
 {
+    public Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     /// <summary>
@@ -51,7 +53,7 @@ internal class RepairScriptCommand : IScriptCommand
             return false;
         }
 
-        if (!Game.ScriptManager.Running)
+        if (!Session.ScriptManager.Running)
         {
             IsBusy = false;
 
@@ -63,7 +65,7 @@ internal class RepairScriptCommand : IScriptCommand
             IsBusy = true;
 
             Log.Notify("[Script] Repairing items...");
-            Game.ShoppingManager.RepairItems(arguments[0]);
+            Session.ShoppingManager.RepairItems(arguments[0]);
 
             return true;
         }

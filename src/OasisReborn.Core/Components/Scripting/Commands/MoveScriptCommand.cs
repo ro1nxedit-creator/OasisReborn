@@ -7,6 +7,8 @@ namespace OasisReborn.Core.Components.Scripting.Commands;
 
 internal class MoveScriptCommand : IScriptCommand
 {
+    public Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     /// <summary>
@@ -73,7 +75,7 @@ internal class MoveScriptCommand : IScriptCommand
         {
             IsBusy = true;
 
-            while (Game.Player.InAction)
+            while (Session.Player.InAction)
                 Thread.Sleep(100);
 
             const int retryAttempts = 5;
@@ -126,18 +128,18 @@ internal class MoveScriptCommand : IScriptCommand
             return false; //Invalid format
         }
 
-        Position previousPosition = Game.Player.Position;
+        Position previousPosition = Session.Player.Position;
         Position pos = new(xSector, ySector, xOffset, yOffset, zOffset);
 
         if (PlayerConfig.Profile.Training.UseSpeedDrug)
         {
             if (
-                !Game.Player.HasActiveVehicle
-                && !Game.Player.InAction
-                && Game.Player.State.ActiveBuffs.FindIndex(p => p.Record.Params.Contains(1752396901)) < 0
+                !Session.Player.HasActiveVehicle
+                && !Session.Player.InAction
+                && Session.Player.State.ActiveBuffs.FindIndex(p => p.Record.Params.Contains(1752396901)) < 0
             )
             {
-                var item = Game.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 1), p =>
+                var item = Session.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 1), p =>
                     p.Record.Desc1.Contains("_SPEED_")
                 );
                 item?.Use();
@@ -147,14 +149,14 @@ internal class MoveScriptCommand : IScriptCommand
         if (PlayerConfig.Profile.Training.UseMount)
         {
             if (
-                !Game.Player.HasActiveVehicle
-                && !Game.Player.InAction
-                && !(Game.ScriptManager.Running && Game.ScriptManager.File == PlayerConfig.Profile.Lure.SelectedScriptPath)
+                !Session.Player.HasActiveVehicle
+                && !Session.Player.InAction
+                && !(Session.ScriptManager.Running && Session.ScriptManager.File == PlayerConfig.Profile.Lure.SelectedScriptPath)
             )
             {
-                Game.Player.SummonFellow();
+                Session.Player.SummonFellow();
 
-                var fellow = Game.Player.Fellow;
+                var fellow = Session.Player.Fellow;
 
                 if (fellow != null)
                 {
@@ -170,8 +172,8 @@ internal class MoveScriptCommand : IScriptCommand
                 }
             }
 
-            if (!Game.Player.HasActiveVehicle && !Game.Player.IsInDungeon && !Game.Player.InAction)
-                Game.Player.SummonVehicle();
+            if (!Session.Player.HasActiveVehicle && !Session.Player.IsInDungeon && !Session.Player.InAction)
+                Session.Player.SummonVehicle();
         }
 
         //Check if the new position is nearby a cave entrance.
@@ -189,13 +191,13 @@ internal class MoveScriptCommand : IScriptCommand
 
         Log.Debug($"[Script] Move to position {pos.Region}({pos.Region.X},{pos.Region.Y}) X={pos.X}, Y={pos.Y}");
 
-        bool posResult = Game.Player.MoveTo(pos);
+        bool posResult = Session.Player.MoveTo(pos);
 
         if (MustDismount)
         {
             MustDismount = false;
-            Game.Player.Vehicle.Dismount();
-            bool previousPositionResult = Game.Player.MoveTo(previousPosition);
+            Session.Player.Vehicle.Dismount();
+            bool previousPositionResult = Session.Player.MoveTo(previousPosition);
             return previousPositionResult;
         }
         else

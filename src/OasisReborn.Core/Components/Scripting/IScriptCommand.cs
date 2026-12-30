@@ -5,6 +5,9 @@ namespace OasisReborn.Core.Components.Scripting;
 
 public interface IScriptCommand
 {
+    /// <summary>The session this command runs in.</summary>
+    Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     string Name { get; }

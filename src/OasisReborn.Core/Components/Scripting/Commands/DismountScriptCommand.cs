@@ -6,6 +6,8 @@ namespace OasisReborn.Core.Components.Scripting.Commands;
 
 internal class DismountScriptCommand : IScriptCommand
 {
+    public Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     /// <summary>
@@ -50,10 +52,10 @@ internal class DismountScriptCommand : IScriptCommand
             IsBusy = true;
 
             Log.Notify("[Script] Dismounting vehicle...");
-            if (!Game.Player.HasActiveVehicle)
+            if (!Session.Player.HasActiveVehicle)
                 return true;
 
-            Game.Player.Vehicle.Dismount();
+            Session.Player.Vehicle.Dismount();
             Thread.Sleep(500);
 
             return true;

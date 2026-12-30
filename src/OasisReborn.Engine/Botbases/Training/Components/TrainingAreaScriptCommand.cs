@@ -10,6 +10,8 @@ namespace OasisReborn.Engine.Training.Components;
 
 internal class TrainingAreaScriptCommand : IScriptCommand
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     public string Name => "area";

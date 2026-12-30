@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using OasisReborn.Core;
+using OasisReborn.Core.Components.Scripting;
 using OasisReborn.Core.Objects.Spawn;
 using OasisReborn.Core.Sessions;
 using Xunit;
@@ -118,5 +120,34 @@ public class SessionTests
         var entity = new SpawnedEntity { Session = session };
 
         Assert.Same(session, entity.Session);
+    }
+
+    [Fact]
+    public void Script_manager_gives_its_commands_the_session()
+    {
+        var session = new BotSession();
+        session.ScriptManager.Initialize();
+
+        Assert.NotEmpty(session.ScriptManager.CommandHandlers);
+        Assert.All(session.ScriptManager.CommandHandlers, command => Assert.Same(session, command.Session));
+
+        var extra = new FakeScriptCommand();
+        session.ScriptManager.AddCommand(extra);
+        Assert.Same(session, extra.Session);
+    }
+
+    private sealed class FakeScriptCommand : IScriptCommand
+    {
+        public string Name => "fake";
+
+        public bool IsBusy => false;
+
+        public Dictionary<string, string> Arguments { get; } = new();
+
+        public BotSession Session { get; set; }
+
+        public bool Execute(string[] arguments = null) => true;
+
+        public void Stop() { }
     }
 }

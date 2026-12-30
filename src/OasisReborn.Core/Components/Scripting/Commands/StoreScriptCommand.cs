@@ -5,6 +5,8 @@ namespace OasisReborn.Core.Components.Scripting.Commands;
 
 internal class StoreScriptCommand : IScriptCommand
 {
+    public Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     /// <summary>
@@ -56,10 +58,10 @@ internal class StoreScriptCommand : IScriptCommand
             IsBusy = true;
 
             Log.Notify("[Script] storing items...");
-            Game.ShoppingManager.StoreItems(arguments[0]);
+            Session.ShoppingManager.StoreItems(arguments[0]);
 
             if (PlayerConfig.Profile.Inventory.AutoSort)
-                Game.ShoppingManager.SortItems(arguments[0]);
+                Session.ShoppingManager.SortItems(arguments[0]);
 
             return true;
         }

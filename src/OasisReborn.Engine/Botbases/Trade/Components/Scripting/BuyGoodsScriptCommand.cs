@@ -10,6 +10,8 @@ namespace OasisReborn.Engine.Trade.Components.Scripting;
 
 internal class BuyGoodsScriptCommand : IScriptCommand
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     /// <summary>
@@ -45,7 +47,7 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             return false;
         }
 
-        if (Game.Player.JobTransport == null)
+        if (Session.Player.JobTransport == null)
         {
             Log.Warn("[Script] Can not buy items: No active job transport.");
 
@@ -55,7 +57,7 @@ internal class BuyGoodsScriptCommand : IScriptCommand
         if (!TradeConfig.SellGoods && !TradeConfig.BuyGoods)
             return true;
 
-        if (IsBusy || Game.ShoppingManager.Running)
+        if (IsBusy || Session.ShoppingManager.Running)
             return false;
 
         try
@@ -63,32 +65,32 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             IsBusy = true;
             var codeName = arguments[0];
 
-            Game.ShoppingManager.Running = true;
-            Game.ShoppingManager.ChooseTalkOption(codeName, TalkOption.Trade);
+            Session.ShoppingManager.Running = true;
+            Session.ShoppingManager.ChooseTalkOption(codeName, TalkOption.Trade);
 
-            if (Game.SelectedEntity == null)
+            if (Session.SelectedEntity == null)
             {
                 Log.Warn("[Script] Can not buy items: Not in dialog with an NPC.");
 
                 return false;
             }
 
-            Log.Notify($"[Script] Selling goods to {Game.SelectedEntity.Record.GetRealName()}...");
+            Log.Notify($"[Script] Selling goods to {Session.SelectedEntity.Record.GetRealName()}...");
 
             SellGoods();
 
-            Log.Notify($"[Script] Purchasing goods from {Game.SelectedEntity.Record.GetRealName()}...");
+            Log.Notify($"[Script] Purchasing goods from {Session.SelectedEntity.Record.GetRealName()}...");
 
             BuyGoods();
 
-            Game.ShoppingManager.CloseShop();
+            Session.ShoppingManager.CloseShop();
 
             return true;
         }
         finally
         {
             IsBusy = false;
-            Game.ShoppingManager.Running = false;
+            Session.ShoppingManager.Running = false;
         }
     }
 
@@ -98,14 +100,14 @@ internal class BuyGoodsScriptCommand : IScriptCommand
     /// </summary>
     private void SellGoods()
     {
-        if (!TradeConfig.SellGoods || Game.Player.JobTransport == null)
+        if (!TradeConfig.SellGoods || Session.Player.JobTransport == null)
             return;
 
-        var items = Game.Player.JobTransport.Inventory.ToArray();
+        var items = Session.Player.JobTransport.Inventory.ToArray();
         if (items.Length == 0)
             return;
 
-        var shopGroup = Game.ReferenceManager.GetRefShopGroup(Game.SelectedEntity?.Record.CodeName);
+        var shopGroup = Session.ReferenceManager.GetRefShopGroup(Session.SelectedEntity?.Record.CodeName);
         if (shopGroup == null)
         {
             Log.Warn("[Script] Can not buy items: Can not find the shop info.");
@@ -113,19 +115,19 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             return;
         }
 
-        var shopGoods = Game.ReferenceManager.GetRefShopGoods(shopGroup);
+        var shopGoods = Session.ReferenceManager.GetRefShopGoods(shopGroup);
 
         foreach (var item in items)
         {
             var canSellToNpc =
                 shopGoods.FirstOrDefault(i =>
-                    Game.ReferenceManager.GetRefPackageItem(i.RefPackageItemCodeName).RefItem.ID == item.ItemId
+                    Session.ReferenceManager.GetRefPackageItem(i.RefPackageItemCodeName).RefItem.ID == item.ItemId
                 ) == null;
 
             if (!canSellToNpc)
                 continue;
 
-            Game.ShoppingManager.SellItem(item, Game.Player.JobTransport.Bionic);
+            Session.ShoppingManager.SellItem(item, Session.Player.JobTransport.Bionic);
         }
     }
 
@@ -137,7 +139,7 @@ internal class BuyGoodsScriptCommand : IScriptCommand
         if (!TradeConfig.BuyGoods)
             return;
 
-        var shopGroup = Game.ReferenceManager.GetRefShopGroup(Game.SelectedEntity?.Record.CodeName);
+        var shopGroup = Session.ReferenceManager.GetRefShopGroup(Session.SelectedEntity?.Record.CodeName);
         if (shopGroup == null)
         {
             Log.Warn("[Script] Can not buy items: Can not find the shop info.");
@@ -145,7 +147,7 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             return;
         }
 
-        var shopGoods = Game.ReferenceManager.GetRefShopGoods(shopGroup);
+        var shopGoods = Session.ReferenceManager.GetRefShopGoods(shopGroup);
         var item = shopGoods?.FirstOrDefault();
 
         if (item == null)
@@ -155,7 +157,7 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             return;
         }
 
-        var tabIndex = Game.ReferenceManager.GetRefShopGoodTabIndex(Game.SelectedEntity?.Record.CodeName, item);
+        var tabIndex = Session.ReferenceManager.GetRefShopGoodTabIndex(Session.SelectedEntity?.Record.CodeName, item);
         if (tabIndex == 0xFF) //Specified item not available in this shop!
         {
             Log.Warn("[Script] Can not buy items: Can not find the item in the shop.");
@@ -163,7 +165,7 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             return;
         }
 
-        var packageItem = Game.ReferenceManager.GetRefPackageItem(item.RefPackageItemCodeName);
+        var packageItem = Session.ReferenceManager.GetRefPackageItem(item.RefPackageItemCodeName);
         if (packageItem?.RefItem == null)
         {
             Log.Warn("[Script] Can not buy items: Can not find the referenced item.");
@@ -172,10 +174,10 @@ internal class BuyGoodsScriptCommand : IScriptCommand
         }
 
         var bought = 0;
-        var maxSteps = Game.Player.JobTransport.Inventory.Capacity;
-        var existingItemsCount = Game.Player.JobTransport.Inventory.GetSumAmount(packageItem.RefItemCodeName);
+        var maxSteps = Session.Player.JobTransport.Inventory.Capacity;
+        var existingItemsCount = Session.Player.JobTransport.Inventory.GetSumAmount(packageItem.RefItemCodeName);
         while (
-            !Game.Player.JobTransport.Inventory.Full
+            !Session.Player.JobTransport.Inventory.Full
             && (existingItemsCount < TradeConfig.BuyGoodsQuantity || TradeConfig.BuyGoodsQuantity == 0)
         )
         {
@@ -190,10 +192,10 @@ internal class BuyGoodsScriptCommand : IScriptCommand
             if (TradeConfig.BuyGoodsQuantity > 0 && bought + buyNextQty > TradeConfig.BuyGoodsQuantity)
                 buyNextQty = TradeConfig.BuyGoodsQuantity - bought;
 
-            Game.ShoppingManager.PurchaseItem(Game.Player.JobTransport, tabIndex, item.SlotIndex, (ushort)buyNextQty);
+            Session.ShoppingManager.PurchaseItem(Session.Player.JobTransport, tabIndex, item.SlotIndex, (ushort)buyNextQty);
 
             bought += buyNextQty;
-            existingItemsCount = Game.Player.JobTransport.Inventory.GetSumAmount(packageItem.RefItemCodeName);
+            existingItemsCount = Session.Player.JobTransport.Inventory.GetSumAmount(packageItem.RefItemCodeName);
         }
     }
 

@@ -6,6 +6,8 @@ namespace OasisReborn.Core.Components.Scripting.Commands;
 
 internal class BuyScriptCommand : IScriptCommand
 {
+    public Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     public string Name => "buy";
@@ -32,8 +34,8 @@ internal class BuyScriptCommand : IScriptCommand
             IsBusy = true;
             Log.Notify("[Script] Purchasing items...");
 
-            Game.ShoppingManager.Run(arguments[0]);
-            while (!Game.ShoppingManager.Finished)
+            Session.ShoppingManager.Run(arguments[0]);
+            while (!Session.ShoppingManager.Finished)
                 Thread.Sleep(50); //Wait until shopping is finished
 
             return true;

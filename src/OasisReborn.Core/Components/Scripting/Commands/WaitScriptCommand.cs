@@ -6,6 +6,8 @@ namespace OasisReborn.Core.Components.Scripting.Commands;
 
 internal class WaitScriptCommand : IScriptCommand
 {
+    public Sessions.BotSession Session { get; set; }
+
     #region Properties
 
     public string Name => "wait";

@@ -82,9 +82,19 @@ public class ScriptManager
         foreach (var handler in types)
         {
             var instance = (IScriptCommand)Activator.CreateInstance(handler);
+            instance.Session = Session;
 
             CommandHandlers.Add(instance);
         }
+    }
+
+    /// <summary>
+    ///     Adds a command (from a botbase or a plugin) and gives it this session.
+    /// </summary>
+    public void AddCommand(IScriptCommand command)
+    {
+        command.Session = Session;
+        CommandHandlers.Add(command);
     }
 
     /// <summary>
