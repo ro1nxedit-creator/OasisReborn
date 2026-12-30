@@ -1,6 +1,7 @@
 using OasisReborn.Core;
 using OasisReborn.Core.Sessions;
 using OasisReborn.Engine;
+using OasisReborn.Engine.Plugins.Skills;
 using OasisReborn.Engine.Training.Bundle;
 using Xunit;
 
@@ -65,5 +66,13 @@ public class StartupTests
         Assert.Same(SessionManager.Current, Bundles.Attack.Session);
         Assert.Same(SessionManager.Current, Bundles.Loop.Session);
         Assert.Same(SessionManager.Current, Bundles.Protection.Session);
+    }
+
+    [Fact]
+    public void Startup_gives_the_skills_plugin_manager_its_session()
+    {
+        Startup.Initialize();
+
+        Assert.Same(SessionManager.Current, SkillsPlugin.Instance.Manager.Session);
     }
 }

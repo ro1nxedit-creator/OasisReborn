@@ -12,7 +12,7 @@ internal static class LoadCharacterSubscriber
 
     private static void LoadSkillSettings()
     {
-        SkillsManager.ApplyAttackSkills();
-        SkillsManager.ApplyBuffSkills();
+        SkillsPlugin.Instance.Manager.ApplyAttackSkills();
+        SkillsPlugin.Instance.Manager.ApplyBuffSkills();
     }
 }

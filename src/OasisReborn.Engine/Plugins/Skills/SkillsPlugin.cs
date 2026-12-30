@@ -13,7 +13,7 @@ namespace OasisReborn.Engine.Plugins.Skills
         public void Initialize()
         {
             Instance = this;
-            Manager = new SkillsManager();
+            Manager = new SkillsManager { Session = OasisReborn.Core.Sessions.SessionManager.Current };
             LoadCharacterSubscriber.SubscribeEvents();
         }
 
