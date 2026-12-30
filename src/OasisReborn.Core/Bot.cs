@@ -117,7 +117,7 @@ public class Bot
 
         Game.ScriptManager.Stop();
         Game.ShoppingManager.Stop();
-        PickupManager.Stop();
+        Game.PickupManager.Stop();
         Botbase.Stop();
 
         Log.Notify($"Stopped bot {Botbase.Name}");

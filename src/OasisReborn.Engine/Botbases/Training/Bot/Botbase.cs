@@ -63,7 +63,7 @@ internal class Botbase
         }
 
         //Wait for the pickup manager to finish
-        if (PickupManager.RunningPlayerPickup)
+        if (Game.PickupManager.RunningPlayerPickup)
             return;
 
         if (

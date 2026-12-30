@@ -125,6 +125,8 @@ public static class Game
 
     public static Components.AlchemyManager AlchemyManager => Session.AlchemyManager;
 
+    public static Components.PickupManager PickupManager => Session.PickupManager;
+
     /// <summary>
     ///     Shows a notification in the game client using the notice chat type.
     /// </summary>

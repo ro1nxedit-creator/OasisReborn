@@ -23,7 +23,7 @@ public class LureBotbase : IBotbase
         if (!Kernel.Bot.Running)
             return;
 
-        if (PickupManager.RunningPlayerPickup)
+        if (Game.PickupManager.RunningPlayerPickup)
             return;
 
         if (Area.Position.DistanceToPlayer() > 80)
@@ -68,7 +68,7 @@ public class LureBotbase : IBotbase
         AttackBundle.Tick();
         MovementBundle.Tick();
 
-        if (!PickupManager.RunningPlayerPickup && !PickupManager.RunningAbilityPetPickup)
+        if (!Game.PickupManager.RunningPlayerPickup && !Game.PickupManager.RunningAbilityPetPickup)
             EventManager.FireEvent("Bundle.Loot.Invoke");
     }
 

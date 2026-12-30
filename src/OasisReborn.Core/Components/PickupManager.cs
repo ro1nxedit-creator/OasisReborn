@@ -17,7 +17,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if running; otherwise, <c>false</c>.
     /// </value>
-    public static bool RunningPlayerPickup { get; private set; }
+    public bool RunningPlayerPickup { get; private set; }
 
     /// <summary>
     ///     Gets or sets a value indicating whether this <see cref="PickupManager" /> is running for AbilityPet.
@@ -25,7 +25,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if running; otherwise, <c>false</c>.
     /// </value>
-    public static bool RunningAbilityPetPickup { get; private set; }
+    public bool RunningAbilityPetPickup { get; private set; }
 
     /// <summary>
     ///     Gets or sets the pickup items.
@@ -33,7 +33,7 @@ public class PickupManager
     /// <value>
     ///     The pickup items.
     /// </value>
-    public static List<(string CodeName, bool PickOnlyChar)> PickupFilter { get; } = new();
+    public List<(string CodeName, bool PickOnlyChar)> PickupFilter { get; } = new();
 
     /// <summary>
     ///     Gets or sets a value indicating whether [pickup gold].
@@ -41,7 +41,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if [pickup gold]; otherwise, <c>false</c>.
     /// </value>
-    public static bool PickupGold => PlayerConfig.Profile.Pickup.PickupGold;
+    public bool PickupGold => PlayerConfig.Profile.Pickup.PickupGold;
 
     /// <summary>
     ///     Gets or sets a value indicating whether [pickup rare items].
@@ -49,7 +49,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if [pickup rare items]; otherwise, <c>false</c>.
     /// </value>
-    public static bool PickupRareItems => PlayerConfig.Profile.Pickup.PickupRareItems;
+    public bool PickupRareItems => PlayerConfig.Profile.Pickup.PickupRareItems;
 
     /// <summary>
     ///     Gets or sets a value indicating whether [pickup rare items].
@@ -57,7 +57,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if [pickup rare items]; otherwise, <c>false</c>.
     /// </value>
-    public static bool PickupBlueItems => PlayerConfig.Profile.Pickup.PickupBlueItems;
+    public bool PickupBlueItems => PlayerConfig.Profile.Pickup.PickupBlueItems;
 
     /// <summary>
     ///     Gets or sets a value indicating whether [pickup quest items].
@@ -65,7 +65,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if [pickup quest items]; otherwise, <c>false</c>.
     /// </value>
-    public static bool PickupQuestItems => PlayerConfig.Profile.Pickup.PickupQuestItems;
+    public bool PickupQuestItems => PlayerConfig.Profile.Pickup.PickupQuestItems;
 
     /// <summary>
     ///     Gets or sets a value indicating whether [pickup clean equips].
@@ -73,7 +73,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if [pickup clean equips]; otherwise, <c>false</c>.
     /// </value>
-    public static bool PickupAnyEquips => PlayerConfig.Profile.Pickup.PickupAnyEquips;
+    public bool PickupAnyEquips => PlayerConfig.Profile.Pickup.PickupAnyEquips;
 
     /// <summary>
     ///     Gets or sets a value indicating whether [pickup everything].
@@ -81,7 +81,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if [pickup everything]; otherwise, <c>false</c>.
     /// </value>
-    public static bool PickupEverything => PlayerConfig.Profile.Pickup.PickupEverything;
+    public bool PickupEverything => PlayerConfig.Profile.Pickup.PickupEverything;
 
     /// <summary>
     ///     Gets or sets a value indicating whether [use ability pet].
@@ -89,7 +89,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if [use ability pet]; otherwise, <c>false</c>.
     /// </value>
-    public static bool UseAbilityPet => PlayerConfig.Profile.Pickup.UseAbilityPet;
+    public bool UseAbilityPet => PlayerConfig.Profile.Pickup.UseAbilityPet;
 
     /// <summary>
     ///     Gets or sets a value indicating whether [just pick my items].
@@ -97,7 +97,7 @@ public class PickupManager
     /// <value>
     ///     <c>true</c> if [use ability pet]; otherwise, <c>false</c>.
     /// </value>
-    public static bool JustPickMyItems => PlayerConfig.Profile.Pickup.JustPickMyItems;
+    public bool JustPickMyItems => PlayerConfig.Profile.Pickup.JustPickMyItems;
 
     /// <summary>
     ///     Runs the specified center position.
@@ -105,7 +105,7 @@ public class PickupManager
     /// <param name="playerPosition">The player position.</param>
     /// <param name="centerPosition">The center position.</param>
     /// <param name="radius">The radius.</param>
-    public static void RunPlayer(Position playerPosition, Position centerPosition, int radius = 50)
+    public void RunPlayer(Position playerPosition, Position centerPosition, int radius = 50)
     {
         if (RunningPlayerPickup)
             return;
@@ -155,7 +155,7 @@ public class PickupManager
         }
     }
 
-    public static async void RunAbilityPet(Position centerPosition, int radius = 50)
+    public async void RunAbilityPet(Position centerPosition, int radius = 50)
     {
         if (RunningAbilityPetPickup)
             return;
@@ -199,7 +199,7 @@ public class PickupManager
         }
     }
 
-    private static bool Condition(
+    private bool Condition(
         SpawnedItem e,
         Position centerPosition,
         int radius,
@@ -254,7 +254,7 @@ public class PickupManager
             : PickupFilter.Any(p => p.CodeName == e.Record.CodeName);
     }
 
-    public static void AddFilter(string codeName, bool pickOnlyChar = false)
+    public void AddFilter(string codeName, bool pickOnlyChar = false)
     {
         PickupFilter.RemoveAll(p => p.CodeName == codeName);
         PickupFilter.Add((codeName, pickOnlyChar));
@@ -262,13 +262,13 @@ public class PickupManager
         SaveFilter();
     }
 
-    public static void RemoveFilter(string codeName)
+    public void RemoveFilter(string codeName)
     {
         PickupFilter.RemoveAll(p => p.CodeName == codeName);
         SaveFilter();
     }
 
-    public static void LoadFilter()
+    public void LoadFilter()
     {
         var config = PlayerConfig.Profile.Shopping.PickupList;
 
@@ -282,7 +282,7 @@ public class PickupManager
         }
     }
 
-    public static void SaveFilter()
+    public void SaveFilter()
     {
         var array = PickupFilter.Select(p => $"{p.CodeName}|{p.PickOnlyChar}").ToList();
         if (array.Count == 0)
@@ -294,7 +294,7 @@ public class PickupManager
     /// <summary>
     ///     Stops this instance.
     /// </summary>
-    public static void Stop()
+    public void Stop()
     {
         RunningPlayerPickup = false;
         RunningAbilityPetPickup = false;

@@ -63,9 +63,9 @@ namespace OasisReborn.Engine.Training
             if (
                 Bundles.Loot.Config.UseAbilityPet
                 && Game.Player.HasActiveAbilityPet
-                && !PickupManager.RunningAbilityPetPickup
+                && !Game.PickupManager.RunningAbilityPetPickup
             )
-                PickupManager.RunAbilityPet(Game.Player.Position);
+                Game.PickupManager.RunAbilityPet(Game.Player.Position);
         }
     }
 }
