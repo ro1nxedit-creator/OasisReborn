@@ -27,7 +27,7 @@ public class SessionTabViewModelTests
         {
             Name = "Nora",
             State = SessionState.Running,
-            Player = new Player
+            Player = new Player(1)
             {
                 Name = "Nora",
                 Level = 42,
