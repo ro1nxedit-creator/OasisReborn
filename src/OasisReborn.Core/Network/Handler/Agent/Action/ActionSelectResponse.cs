@@ -27,19 +27,19 @@ internal class ActionSelectResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 0x01)
             return;
 
         var uniqueId = packet.ReadUInt();
-        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
+        if (!session.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
         {
             Log.Warn("Selected entity could not found in the spawned list!");
             return;
         }
 
-        Game.SelectedEntity = entity;
+        session.SelectedEntity = entity;
 
         if (entity is SpawnedMonster)
         {
@@ -47,7 +47,7 @@ internal class ActionSelectResponse : IPacketHandler
             if (hasHealth)
                 entity.Health = packet.ReadInt();
 
-            /*if (Game.ClientType >= GameClientType.Chinese)
+            /*if (session.ClientType >= GameClientType.Chinese)
                 packet.ReadUInt(); // ??*/
 
             //entity.Talk.Deserialize(packet);

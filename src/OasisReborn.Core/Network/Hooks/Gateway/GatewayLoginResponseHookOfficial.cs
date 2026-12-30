@@ -3,6 +3,8 @@
 
 internal class GatewayLoginResponseHookOfficial : IPacketHook
 {
+
+    private Sessions.BotSession _session;
     /// <summary>
     ///     Gets the opcode.
     /// </summary>
@@ -24,8 +26,9 @@ internal class GatewayLoginResponseHookOfficial : IPacketHook
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(Sessions.BotSession session, Packet packet)
     {
-        return new GatewayLoginResponseHook().ReplacePacket(packet);
+        _session = session;
+        return new GatewayLoginResponseHook().ReplacePacket(session, packet);
     }
 }

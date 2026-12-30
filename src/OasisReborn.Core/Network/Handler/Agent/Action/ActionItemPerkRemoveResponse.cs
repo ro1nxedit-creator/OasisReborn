@@ -10,13 +10,13 @@ internal class ActionItemPerkRemoveResponse : IPacketHandler
     ///     Invokes the specified packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var targetId = packet.ReadUInt();
         packet.ReadUInt(); //refObjItem.Id
         var token = packet.ReadUInt();
 
-        if (!Game.SpawnManager.TryGetEntityIncludingMe(targetId, out var target))
+        if (!session.SpawnManager.TryGetEntityIncludingMe(targetId, out var target))
             return;
 
         var perk = target.State.ActiveItemPerks[token];

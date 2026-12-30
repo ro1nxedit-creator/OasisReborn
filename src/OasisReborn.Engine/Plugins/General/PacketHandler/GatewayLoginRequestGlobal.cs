@@ -26,8 +26,8 @@ internal class GatewayLoginRequestGlobal : IPacketHandler
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
-        new GatewayLoginRequest().Invoke(packet);
+        new GatewayLoginRequest().Invoke(session, packet);
     }
 }

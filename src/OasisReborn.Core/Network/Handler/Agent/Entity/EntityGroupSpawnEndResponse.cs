@@ -27,25 +27,25 @@ internal class EntityGroupSpawnEndResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        packet = Game.SpawnInfo.Packet;
+        packet = session.SpawnInfo.Packet;
         packet.Lock();
 
-        for (var i = 0UL; i < Game.SpawnInfo.Amount; i++)
+        for (var i = 0UL; i < session.SpawnInfo.Amount; i++)
             try
             {
-                switch (Game.SpawnInfo.Type)
+                switch (session.SpawnInfo.Type)
                 {
                     case 0x01: //Spawn
 
-                        Game.SpawnManager.Parse(packet, true);
+                        session.SpawnManager.Parse(packet, true);
 
                         break;
 
                     case 0x02: //Despawn
                         var uniqueId = packet.ReadUInt();
-                        Game.SpawnManager.TryRemove(uniqueId, out var removedEntity);
+                        session.SpawnManager.TryRemove(uniqueId, out var removedEntity);
                         EventManager.FireEvent("OnDespawnEntity", removedEntity);
                         break;
                 }
@@ -56,6 +56,6 @@ internal class EntityGroupSpawnEndResponse : IPacketHandler
                 break;
             }
 
-        Game.SpawnInfo = null; //release some resources!
+        session.SpawnInfo = null; //release some resources!
     }
 }

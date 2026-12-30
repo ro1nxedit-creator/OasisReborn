@@ -25,12 +25,12 @@ internal class InventoryUpdateDurabilityResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var slot = packet.ReadByte();
         var durability = packet.ReadUInt();
 
-        var item = Game.Player.Inventory.GetItemAt(slot);
+        var item = session.Player.Inventory.GetItemAt(slot);
 
         if (item == null)
             return;

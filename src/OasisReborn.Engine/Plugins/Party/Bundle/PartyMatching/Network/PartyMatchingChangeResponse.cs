@@ -25,7 +25,7 @@ internal class PartyMatchingChangeResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 0x01)
             return;
@@ -33,7 +33,7 @@ internal class PartyMatchingChangeResponse : IPacketHandler
         var id = packet.ReadUInt();
         packet.ReadUInt();
 
-        Game.Party.Settings = PartySettings.FromType(packet.ReadByte());
+        session.Party.Settings = PartySettings.FromType(packet.ReadByte());
         Container.PartyMatching.Config.Purpose = (PartyPurpose)packet.ReadByte();
         Container.PartyMatching.Config.LevelFrom = packet.ReadByte();
         Container.PartyMatching.Config.LevelTo = packet.ReadByte();

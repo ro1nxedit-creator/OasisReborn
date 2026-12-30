@@ -26,14 +26,14 @@ internal class JobUpdateTradeScaleResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        if (Game.Player.TradeInfo == null)
-            Game.Player.TradeInfo = new TradeInfo();
+        if (session.Player.TradeInfo == null)
+            session.Player.TradeInfo = new TradeInfo();
 
-        Game.Player.TradeInfo.Scale = packet.ReadByte();
+        session.Player.TradeInfo.Scale = packet.ReadByte();
 
-        Log.Notify($"[Job] Difficulty set to level {Game.Player.TradeInfo.Scale}");
+        Log.Notify($"[Job] Difficulty set to level {session.Player.TradeInfo.Scale}");
 
         EventManager.FireEvent("OnJobScaleUpdate");
     }

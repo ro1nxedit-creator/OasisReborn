@@ -10,13 +10,13 @@ namespace OasisReborn.Core.Network.Handler.Agent
 
         public PacketDestination Destination => PacketDestination.Client;
 
-        public void Invoke(Packet packet)
+        public void Invoke(Sessions.BotSession session, Packet packet)
         {
             var noticeType = packet.ReadByte();
-            if (Game.ClientType > GameClientType.Thailand)
+            if (session.ClientType > GameClientType.Thailand)
                 packet.ReadByte();
 
-            if (noticeType == 0x4 && Game.ScriptManager.Running) //can't teleport while riding on vehicle
+            if (noticeType == 0x4 && session.ScriptManager.Running) //can't teleport while riding on vehicle
             {
                 MoveScriptCommand.MustDismount = true;
             }

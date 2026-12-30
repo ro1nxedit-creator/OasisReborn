@@ -26,8 +26,8 @@ internal class AgentLoginRequestHookRigid : IPacketHook
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
-        return new AgentLoginRequestHook().ReplacePacket(packet);
+        return new AgentLoginRequestHook().ReplacePacket(session, packet);
     }
 }

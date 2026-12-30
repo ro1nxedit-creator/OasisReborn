@@ -26,7 +26,7 @@ internal class AgentLoginResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         Log.Debug("Agent login response received!");
 
@@ -34,12 +34,12 @@ internal class AgentLoginResponse : IPacketHandler
 
         if (flag == 0x01)
         {
-            if (!Game.Clientless)
+            if (!session.Clientless)
                 return;
 
             var response = new Packet(0x7007);
             response.WriteByte(0x02); //List
-            Game.Packets.SendPacket(response, PacketDestination.Server);
+            session.Packets.SendPacket(response, PacketDestination.Server);
 
             return;
         }

@@ -27,13 +27,13 @@ public class GatewayPatchResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() == 0x01)
         {
             Log.NotifyLang("NoPatchRequired");
 
-            if (Game.Clientless)
+            if (session.Clientless)
                 ClientlessManager.RequestServerList();
         }
         else
@@ -45,7 +45,7 @@ public class GatewayPatchResponse : IPacketHandler
                 packet.ReadString(); //DLServer IP
                 packet.ReadUShort(); //DLServer Port
                 var version = packet.ReadInt();
-                Log.WarnLang("ClientUpdateWarn", Game.ReferenceManager.VersionInfo.Version, version);
+                Log.WarnLang("ClientUpdateWarn", session.ReferenceManager.VersionInfo.Version, version);
             }
 
             var title = string.Empty;

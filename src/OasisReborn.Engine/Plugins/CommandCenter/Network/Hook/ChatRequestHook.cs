@@ -14,7 +14,7 @@ internal class ChatRequestHook : IPacketHook
 
     public PacketDestination Destination => PacketDestination.Server;
 
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         if (!PluginConfig.Enabled)
             return packet;
@@ -25,10 +25,10 @@ internal class ChatRequestHook : IPacketHook
 
         packet.ReadByte(); // chatIndex
 
-        if (Game.ClientType > GameClientType.Vietnam)
+        if (session.ClientType > GameClientType.Vietnam)
             packet.ReadByte(); // has linking
 
-        if (Game.ClientType >= GameClientType.Chinese_Old)
+        if (session.ClientType >= GameClientType.Chinese_Old)
             packet.ReadByte();
 
         var message = packet.ReadConditonalString();
@@ -37,7 +37,7 @@ internal class ChatRequestHook : IPacketHook
 
         var commandName = message.Split('\\')[1];
 
-        Game.CommandManager.Execute(commandName);
+        session.CommandManager.Execute(commandName);
 
         return null;
     }

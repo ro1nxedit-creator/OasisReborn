@@ -27,7 +27,7 @@ internal class GatewayServerListRequestHook : IPacketHook
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         ClientlessManager.RequestServerList();
         return null;

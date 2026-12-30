@@ -30,7 +30,7 @@ internal class GatewayServerListResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         Serverlist.Servers = new List<Server>();
 
@@ -44,13 +44,13 @@ internal class GatewayServerListResponse : IPacketHandler
         {
             var id = packet.ReadUShort();
             var serverName =
-                Game.ClientType == GameClientType.Turkey
-                || Game.ClientType == GameClientType.Global
-                || Game.ClientType == GameClientType.VTC_Game
-                || Game.ClientType == GameClientType.RuSro
-                || Game.ClientType == GameClientType.Korean
-                || Game.ClientType == GameClientType.Japanese
-                || Game.ClientType == GameClientType.Taiwan
+                session.ClientType == GameClientType.Turkey
+                || session.ClientType == GameClientType.Global
+                || session.ClientType == GameClientType.VTC_Game
+                || session.ClientType == GameClientType.RuSro
+                || session.ClientType == GameClientType.Korean
+                || session.ClientType == GameClientType.Japanese
+                || session.ClientType == GameClientType.Taiwan
                     ? packet.ReadUnicode()
                     : packet.ReadString();
 
@@ -59,7 +59,7 @@ internal class GatewayServerListResponse : IPacketHandler
 
             byte status;
 
-            if (Game.ClientType < GameClientType.Chinese)
+            if (session.ClientType < GameClientType.Chinese)
             {
                 currentCapacity = packet.ReadUShort();
                 maxCapacity = packet.ReadUShort();
@@ -72,18 +72,18 @@ internal class GatewayServerListResponse : IPacketHandler
             }
 
             // fix server names
-            if (Game.ClientType == GameClientType.Global)
+            if (session.ClientType == GameClientType.Global)
                 serverName = serverName.Remove(0, 1);
 
-            if (Game.ClientType == GameClientType.Chinese && serverName.EndsWith("#$C"))
+            if (session.ClientType == GameClientType.Chinese && serverName.EndsWith("#$C"))
                 serverName = serverName.Remove(serverName.Length - 3);
 
-            if (Game.ClientType == GameClientType.VTC_Game)
+            if (session.ClientType == GameClientType.VTC_Game)
                 if (serverName.EndsWith("Thien_Kim"))
                     serverName = serverName.Remove(0, 3);
 
             var state =
-                Game.ClientType >= GameClientType.Chinese
+                session.ClientType >= GameClientType.Chinese
                     ? $"{(ServerStatusModern)status}"
                     : $"{currentCapacity}/{maxCapacity}";
 
@@ -94,12 +94,12 @@ internal class GatewayServerListResponse : IPacketHandler
                     Name = serverName,
                     CurrentCapacity = currentCapacity,
                     MaxCapacity = maxCapacity,
-                    Status = Game.ClientType >= GameClientType.Chinese ? status != 4 : status == 1,
+                    Status = session.ClientType >= GameClientType.Chinese ? status != 4 : status == 1,
                     State = state,
                 }
             );
 
-            if (Game.ClientType == GameClientType.Vietnam)
+            if (session.ClientType == GameClientType.Vietnam)
                 packet.ReadByte(); // FarmId
 
             Log.Notify($"Found server: {serverName} ({state})");

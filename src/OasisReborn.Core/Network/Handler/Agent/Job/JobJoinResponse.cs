@@ -26,21 +26,21 @@ internal class JobJoinResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var result = packet.ReadByte();
 
         if (result != 1)
             return;
 
-        Game.Player.JobInformation = new JobInfo
+        session.Player.JobInformation = new JobInfo
         {
             Type = (JobType)packet.ReadByte(),
             Level = packet.ReadByte(),
             Experience = packet.ReadUInt(),
         };
 
-        Log.Notify($"[Job] Joined job guild {Game.Player.JobInformation.Type}.");
+        Log.Notify($"[Job] Joined job guild {session.Player.JobInformation.Type}.");
 
         EventManager.FireEvent("OnJobJoin");
     }

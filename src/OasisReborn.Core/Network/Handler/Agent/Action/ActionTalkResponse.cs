@@ -14,27 +14,27 @@ internal class ActionTalkResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var result = packet.ReadByte();
 
-        if (Game.Player.State.DialogState == null || result != 1)
+        if (session.Player.State.DialogState == null || result != 1)
             return;
 
         var talkOption = (TalkOption)packet.ReadByte();
 
-        Game.Player.State.DialogState.Npc = Game.SpawnManager.GetEntity<SpawnedNpc>(
-            Game.Player.State.DialogState.RequestedNpcId
+        session.Player.State.DialogState.Npc = session.SpawnManager.GetEntity<SpawnedNpc>(
+            session.Player.State.DialogState.RequestedNpcId
         );
-        Game.Player.State.DialogState.TalkOption = talkOption;
+        session.Player.State.DialogState.TalkOption = talkOption;
 
         if (talkOption == TalkOption.Trade)
-            Game.Player.State.DialogState.IsSpecialityTime = packet.ReadBool();
+            session.Player.State.DialogState.IsSpecialityTime = packet.ReadBool();
 
-        Game.SelectedEntity = Game.Player.State.DialogState.Npc;
+        session.SelectedEntity = session.Player.State.DialogState.Npc;
 
-        EventManager.FireEvent("OnSelectEntity", Game.SelectedEntity);
-        EventManager.FireEvent("OnTalkToNpc", Game.Player.State.DialogState.RequestedNpcId);
+        EventManager.FireEvent("OnSelectEntity", session.SelectedEntity);
+        EventManager.FireEvent("OnTalkToNpc", session.Player.State.DialogState.RequestedNpcId);
     }
 
     #endregion Methods

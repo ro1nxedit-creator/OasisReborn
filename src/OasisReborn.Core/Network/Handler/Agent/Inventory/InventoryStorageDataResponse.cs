@@ -23,8 +23,8 @@ internal class InventoryStorageDataResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.ChunkedPacket.WriteBytes(packet.GetBytes());
+        session.ChunkedPacket.WriteBytes(packet.GetBytes());
     }
 }

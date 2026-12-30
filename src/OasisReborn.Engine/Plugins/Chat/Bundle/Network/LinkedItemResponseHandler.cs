@@ -8,16 +8,20 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
 {
     internal class LinkedItemResponseHandler : IPacketHandler
     {
+        private OasisReborn.Core.Sessions.BotSession _session;
+
         public ushort Opcode => 0xB504;
 
         public PacketDestination Destination => PacketDestination.Client;
 
         private const int MaxCacheSize = 100;
 
-        private static readonly Queue<ulong> _itemHistory = new();
+        private readonly Queue<ulong> _itemHistory = new();
 
-        public void Invoke(Packet packet)
+        public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
         {
+            _session = session;
+
             if (packet.ReadByte() == 0)
             {
                 packet.ReadUShort(); // Error code
@@ -33,7 +37,7 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
                 if (id == 0)
                     continue;
 
-                var item = Game.ReferenceManager.GetRefItem(id);
+                var item = _session.ReferenceManager.GetRefItem(id);
                 if (item == null)
                 {
                     // Entries have no length prefix, so the next entry cannot be located safely.
@@ -48,7 +52,7 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
             }
         }
 
-        private static void ReadRental(Packet packet)
+        private void ReadRental(Packet packet)
         {
             var flags = packet.ReadUInt();
             if ((flags & 3) == 0)
@@ -57,7 +61,7 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
             packet.ReadUShort(); // CanDelete
             if ((flags & 1) != 0)
             {
-                if (Game.ClientType < GameClientType.Chinese || Game.ClientType == GameClientType.Rigid)
+                if (_session.ClientType < GameClientType.Chinese || _session.ClientType == GameClientType.Rigid)
                 {
                     packet.ReadUInt(); // PeriodBeginTime
                     packet.ReadUInt(); // PeriodEndTime
@@ -76,12 +80,12 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
             }
         }
 
-        private static bool TryReadItem(Packet packet, RefObjItem item, out ushort amount)
+        private bool TryReadItem(Packet packet, RefObjItem item, out ushort amount)
         {
             amount = 1;
-            if (item.IsEquip || item.IsJobEquip || (item.IsFellowEquip && Game.ClientType >= GameClientType.Chinese))
+            if (item.IsEquip || item.IsJobEquip || (item.IsFellowEquip && _session.ClientType >= GameClientType.Chinese))
             {
-                if (Game.ClientType == GameClientType.Global || Game.ClientType == GameClientType.Korean)
+                if (_session.ClientType == GameClientType.Global || _session.ClientType == GameClientType.Korean)
                     packet.ReadULong(); // separate attribute mask
                 packet.ReadByte(); // OptLevel
                 packet.ReadULong(); // Variance
@@ -89,9 +93,9 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
 
                 ReadMagicOptions(packet);
 
-                var bindingGroups = Game.ClientType switch
+                var bindingGroups = _session.ClientType switch
                 {
-                    _ when Game.ClientType < GameClientType.Chinese => 2,
+                    _ when _session.ClientType < GameClientType.Chinese => 2,
                     GameClientType.Korean => 3,
                     _ => 4,
                 };
@@ -121,7 +125,7 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
                     packet.ReadByte(); // Stone assimilation
                 else if (item.TypeID3 == 14 && item.TypeID4 == 2)
                 {
-                    if (Game.ClientType == GameClientType.Global || Game.ClientType == GameClientType.Korean)
+                    if (_session.ClientType == GameClientType.Global || _session.ClientType == GameClientType.Korean)
                     {
                         packet.ReadUInt(); // two DWORDs
                         packet.ReadUInt();
@@ -154,20 +158,20 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
             return true;
         }
 
-        private static void ReadMagicOptions(Packet packet)
+        private void ReadMagicOptions(Packet packet)
         {
             var count = packet.ReadByte();
             for (var i = 0; i < count; i++)
                 packet.ReadULong();
         }
 
-        private static bool TryReadPet(Packet packet)
+        private bool TryReadPet(Packet packet)
         {
             if (packet.ReadByte() == 1) // Inactive: no RefCharID, name or buffs follow.
                 return true;
 
             var characterId = packet.ReadUInt();
-            var character = Game.ReferenceManager.GetRefObjChar(characterId);
+            var character = _session.ReferenceManager.GetRefObjChar(characterId);
             if (character == null)
             {
                 Log.Debug($"[LinkedItemResponseHandler] Unknown pet character ID: {characterId}");
@@ -182,7 +186,7 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
                 || (
                     character.TypeID4 != 3
                     && character.TypeID4 != 4
-                    && (Game.ClientType < GameClientType.Chinese || character.TypeID4 != 9)
+                    && (_session.ClientType < GameClientType.Chinese || character.TypeID4 != 9)
                 )
             )
                 return true;
@@ -190,7 +194,7 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle.Network
             packet.ReadString(); // Name
             if (character.TypeID4 == 4)
                 packet.ReadUInt(); // Grab pet expiration (seconds)
-            else if (Game.ClientType >= GameClientType.Chinese)
+            else if (_session.ClientType >= GameClientType.Chinese)
                 packet.ReadByte(); // Growth / fellow pet level
 
             var buffCount = packet.ReadByte();

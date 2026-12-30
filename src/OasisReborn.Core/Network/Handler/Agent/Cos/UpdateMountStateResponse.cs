@@ -9,7 +9,7 @@ internal class UpdateMountStateResponse : IPacketHandler
 {
     #region Methods
 
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 0x01)
             return;
@@ -18,39 +18,39 @@ internal class UpdateMountStateResponse : IPacketHandler
         var isMounted = packet.ReadBool();
         var cosUniqueId = packet.ReadUInt();
 
-        if (ownerUniqueId == Game.Player.UniqueId)
+        if (ownerUniqueId == session.Player.UniqueId)
         {
             if (!isMounted)
             {
-                Game.Player.Vehicle = null;
-                Game.Player.Transport = null;
+                session.Player.Vehicle = null;
+                session.Player.Transport = null;
 
                 return;
             }
 
-            if (cosUniqueId == Game.Player.Transport?.UniqueId)
-                Game.Player.Vehicle = Game.Player.Transport;
+            if (cosUniqueId == session.Player.Transport?.UniqueId)
+                session.Player.Vehicle = session.Player.Transport;
 
-            if (cosUniqueId == Game.Player.JobTransport?.UniqueId)
-                Game.Player.Vehicle = Game.Player.JobTransport;
+            if (cosUniqueId == session.Player.JobTransport?.UniqueId)
+                session.Player.Vehicle = session.Player.JobTransport;
 
             // Vsro private servers uses the attack pet like pet2
-            if (cosUniqueId == Game.Player.Growth?.UniqueId)
-                Game.Player.Vehicle = Game.Player.Growth;
+            if (cosUniqueId == session.Player.Growth?.UniqueId)
+                session.Player.Vehicle = session.Player.Growth;
 
-            if (cosUniqueId == Game.Player.Fellow?.UniqueId)
-                Game.Player.Vehicle = Game.Player.Fellow;
+            if (cosUniqueId == session.Player.Fellow?.UniqueId)
+                session.Player.Vehicle = session.Player.Fellow;
 
-            var bionicPosition = Game.Player.Vehicle.Bionic.Position;
-            Game.Player.Vehicle.StopMoving(bionicPosition);
-            Game.Player.StopMoving(bionicPosition);
+            var bionicPosition = session.Player.Vehicle.Bionic.Position;
+            session.Player.Vehicle.StopMoving(bionicPosition);
+            session.Player.StopMoving(bionicPosition);
         }
 
         //Assertion: only player's are supported to have active vehicles. Think it's the same in the client.
-        if (!Game.SpawnManager.TryGetEntity<SpawnedPlayer>(ownerUniqueId, out var owner))
+        if (!session.SpawnManager.TryGetEntity<SpawnedPlayer>(ownerUniqueId, out var owner))
             return;
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedCos>(cosUniqueId, out var cos))
+        if (!session.SpawnManager.TryGetEntity<SpawnedCos>(cosUniqueId, out var cos))
             return;
 
         owner.OnTransport = isMounted;

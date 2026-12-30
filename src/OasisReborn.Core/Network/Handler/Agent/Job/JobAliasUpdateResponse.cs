@@ -25,7 +25,7 @@ internal class JobAliasUpdateResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var result = packet.ReadByte();
 
@@ -33,9 +33,9 @@ internal class JobAliasUpdateResponse : IPacketHandler
             return;
 
         packet.ReadByte(); //IsUpdate
-        Game.Player.JobInformation.Name = packet.ReadString();
+        session.Player.JobInformation.Name = packet.ReadString();
 
-        Log.Notify($"[Job] New job alias assigned: {Game.Player.JobInformation.Name}");
+        Log.Notify($"[Job] New job alias assigned: {session.Player.JobInformation.Name}");
 
         EventManager.FireEvent("OnJobAliasUpdate");
     }

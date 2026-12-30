@@ -29,7 +29,7 @@ internal class AgentLoginRequestHook : IPacketHook
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         if (!GlobalConfig.Profile.Bot.EnableAutomatedLogin)
             return packet;
@@ -40,43 +40,43 @@ internal class AgentLoginRequestHook : IPacketHook
         if (selectedAccount == null)
             return packet;
 
-        if (Game.Clientless)
+        if (session.Clientless)
             return packet;
 
         packet = new Packet(packet.Opcode, packet.Encrypted);
         packet.WriteUInt(Kernel.Proxy.Token);
 
-        if (Game.ClientType == GameClientType.RuSro)
+        if (session.ClientType == GameClientType.RuSro)
         {
             packet.WriteString(GlobalConfig.Profile.RuSro.Login);
             packet.WriteString(Sha256.ComputeHash(GlobalConfig.Profile.RuSro.Password));
         }
-        else if (Game.ClientType == GameClientType.Japanese)
+        else if (session.ClientType == GameClientType.Japanese)
         {
             packet.WriteString(GlobalConfig.Profile.Jsro.Login);
             packet.WriteString(Sha256.ComputeHash(GlobalConfig.Profile.Jsro.Token));
         }
         else
         {
-            if (Game.ClientType == GameClientType.Global && selectedAccount.Channel == 0x02)
+            if (session.ClientType == GameClientType.Global && selectedAccount.Channel == 0x02)
                 packet.WriteString(GlobalConfig.Profile.JcPlanet.Login);
             else
                 packet.WriteString(selectedAccount.Username);
 
             if (
-                Game.ClientType == GameClientType.Turkey
-                || Game.ClientType == GameClientType.VTC_Game
-                || Game.ClientType == GameClientType.Global
-                || Game.ClientType == GameClientType.Korean
-                || Game.ClientType == GameClientType.Taiwan
+                session.ClientType == GameClientType.Turkey
+                || session.ClientType == GameClientType.VTC_Game
+                || session.ClientType == GameClientType.Global
+                || session.ClientType == GameClientType.Korean
+                || session.ClientType == GameClientType.Taiwan
             )
                 packet.WriteString(Sha256.ComputeHash(selectedAccount.Password));
             else
                 packet.WriteString(selectedAccount.Password);
         }
 
-        packet.WriteByte(Game.ReferenceManager.DivisionInfo.Locale);
-        packet.WriteBytes(Game.MacAddress);
+        packet.WriteByte(session.ReferenceManager.DivisionInfo.Locale);
+        packet.WriteBytes(session.MacAddress);
         packet.Lock();
 
         return packet;

@@ -11,7 +11,7 @@ internal class PartyMatchingInviteRequest : IPacketHandler
 
     public PacketDestination Destination => PacketDestination.Client;
 
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         if (Container.PartyMatching.Config.AutoAccept)
         {
@@ -24,18 +24,18 @@ internal class PartyMatchingInviteRequest : IPacketHandler
             //var member = PartyMember.FromPacket(packet);
 
             ushort opcode = 0x306E;
-            if (Game.ClientType >= GameClientType.Chinese)
+            if (session.ClientType >= GameClientType.Chinese)
                 opcode = 0x308D;
 
             var requestPacket = new Packet(opcode);
             requestPacket.WriteUInt(requestID);
             requestPacket.WriteUInt(requestType);
             requestPacket.WriteByte(1); //1 - accept, 2 - decline
-            Game.Packets.SendPacket(requestPacket, PacketDestination.Server);
+            session.Packets.SendPacket(requestPacket, PacketDestination.Server);
         }
 
         if (Container.PartyMatching.Config.AutoReform)
-            if (Game.Party != null && Game.Party.Members?.Count + 1 >= Game.Party.Settings.MaxMember)
+            if (session.Party != null && session.Party.Members?.Count + 1 >= session.Party.Settings.MaxMember)
                 _ = Task.Run(() => Container.PartyMatching.RequestPartyList());
     }
 }

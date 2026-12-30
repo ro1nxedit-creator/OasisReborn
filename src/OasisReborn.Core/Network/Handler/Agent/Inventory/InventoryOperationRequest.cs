@@ -26,7 +26,7 @@ internal class InventoryOperationRequest : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 1)
             return;
@@ -58,7 +58,7 @@ internal class InventoryOperationRequest : IPacketHandler
             case InventoryOperation.SP_BUY_ITEM_COS:
 
                 var cosUniqueId = packet.ReadUInt();
-                if (Game.Player.Transport?.UniqueId != cosUniqueId)
+                if (session.Player.Transport?.UniqueId != cosUniqueId)
                     return;
 
                 tab = packet.ReadByte();
@@ -73,7 +73,7 @@ internal class InventoryOperationRequest : IPacketHandler
             case InventoryOperation.SP_SELL_ITEM_COS:
 
                 cosUniqueId = packet.ReadUInt();
-                if (Game.Player.Transport?.UniqueId != cosUniqueId)
+                if (session.Player.Transport?.UniqueId != cosUniqueId)
                     return;
 
                 slot = packet.ReadByte();

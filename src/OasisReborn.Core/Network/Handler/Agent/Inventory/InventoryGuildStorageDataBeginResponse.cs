@@ -25,10 +25,10 @@ internal class InventoryGuildStorageDataBeginResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.ChunkedPacket = new Packet(0);
-        Game.Player.GuildStorage = new Storage();
-        Game.Player.GuildStorage.Gold = packet.ReadULong();
+        session.ChunkedPacket = new Packet(0);
+        session.Player.GuildStorage = new Storage();
+        session.Player.GuildStorage.Gold = packet.ReadULong();
     }
 }

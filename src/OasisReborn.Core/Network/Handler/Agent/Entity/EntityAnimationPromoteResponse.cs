@@ -25,13 +25,13 @@ internal class EntityAnimationPromoteResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
 
-        if (Game.Player.HasActiveAttackPet && uniqueId == Game.Player.Growth.UniqueId)
+        if (session.Player.HasActiveAttackPet && uniqueId == session.Player.Growth.UniqueId)
             EventManager.FireEvent("OnGrowthLevelUp");
-        else if (Game.Player.HasActiveFellowPet && uniqueId == Game.Player.Fellow.UniqueId)
+        else if (session.Player.HasActiveFellowPet && uniqueId == session.Player.Fellow.UniqueId)
             EventManager.FireEvent("OnFellowLevelUp");
     }
 }

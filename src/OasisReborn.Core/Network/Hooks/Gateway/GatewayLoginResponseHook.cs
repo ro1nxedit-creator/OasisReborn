@@ -29,7 +29,7 @@ internal class GatewayLoginResponseHook : IPacketHook
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(Sessions.BotSession session, Packet packet)
     {
         var result = packet.ReadByte();
         if (result == 0x01)
@@ -37,7 +37,7 @@ internal class GatewayLoginResponseHook : IPacketHook
             Kernel.Proxy.Token = packet.ReadUInt();
             string agentIp;
             ushort agentPort;
-            if (Game.ClientType == GameClientType.RuSro)
+            if (session.ClientType == GameClientType.RuSro)
             {
                 Dictionary<string, string> localPublicIP = new()
                 {
@@ -55,7 +55,7 @@ internal class GatewayLoginResponseHook : IPacketHook
                 agentPort = packet.ReadUShort();
             }
 
-            if (Game.Clientless)
+            if (session.Clientless)
             {
                 Kernel.Proxy.SetAgentserverAddress(agentIp, agentPort);
             }
@@ -90,7 +90,7 @@ internal class GatewayLoginResponseHook : IPacketHook
                 }
             }
 
-            if (Game.Clientless)
+            if (session.Clientless)
                 return null;
         }
         else
@@ -108,10 +108,10 @@ internal class GatewayLoginResponseHook : IPacketHook
             resultPacket.WriteBytes(packet.ReadBytes(packet.Remaining));
         /*
         //unknown value
-        if (Game.ClientType == GameClientType.Japanese_Old)
+        if (session.ClientType == GameClientType.Japanese_Old)
             resultPacket.WriteInt(packet.ReadInt());
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (session.ClientType >= GameClientType.Chinese)
         {
             var unk1 = packet.ReadByte();
             resultPacket.WriteByte(unk1);

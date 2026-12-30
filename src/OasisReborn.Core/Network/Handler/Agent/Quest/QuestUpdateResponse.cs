@@ -26,12 +26,12 @@ internal class QuestUpdateResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var type = (QuestUpdateType)packet.ReadByte();
         var questId = packet.ReadUInt();
 
-        var quest = Game.ReferenceManager.GetRefQuest(questId);
+        var quest = session.ReferenceManager.GetRefQuest(questId);
         if (quest == null)
         {
             Log.Warn($"QuestLog with id {questId} not found!");
@@ -43,7 +43,7 @@ internal class QuestUpdateResponse : IPacketHandler
         {
             Log.Notify($"Abandon quest [{quest.GetTranslatedName()}]");
 
-            if (!Game.Player.QuestLog.ActiveQuests.TryGetValue(questId, out var playerQuest))
+            if (!session.Player.QuestLog.ActiveQuests.TryGetValue(questId, out var playerQuest))
                 return;
 
             playerQuest.Status = QuestStatus.Cancelled;
@@ -53,13 +53,13 @@ internal class QuestUpdateResponse : IPacketHandler
         {
             Log.Notify($"Remove quest [{quest.GetTranslatedName()}");
 
-            Game.Player.QuestLog.ActiveQuests.Remove(questId);
+            session.Player.QuestLog.ActiveQuests.Remove(questId);
         }
 
         if (type == QuestUpdateType.Add)
         {
             var activeQuest = QuestLog.ParseActiveQuest(packet, questId);
-            Game.Player.QuestLog.ActiveQuests.TryAdd(questId, activeQuest);
+            session.Player.QuestLog.ActiveQuests.TryAdd(questId, activeQuest);
 
             Log.Notify($"Added quest [{activeQuest.Quest.GetTranslatedName()}");
         }
@@ -68,7 +68,7 @@ internal class QuestUpdateResponse : IPacketHandler
         {
             var activeQuest = QuestLog.ParseActiveQuest(packet, questId);
 
-            Game.Player.QuestLog.ActiveQuests[questId] = activeQuest;
+            session.Player.QuestLog.ActiveQuests[questId] = activeQuest;
 
             Log.Debug($"Updated quest [{activeQuest.Quest.GetTranslatedName()}");
         }

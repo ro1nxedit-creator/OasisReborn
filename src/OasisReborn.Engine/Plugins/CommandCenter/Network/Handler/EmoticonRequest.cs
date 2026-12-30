@@ -13,7 +13,7 @@ internal class EmoticonRequest : IPacketHandler
 
     public PacketDestination Destination => PacketDestination.Server;
 
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         if (!PluginConfig.Enabled)
             return;
@@ -24,7 +24,7 @@ internal class EmoticonRequest : IPacketHandler
 
         Task.Run(() =>
         {
-            if (!Game.CommandManager.Execute(assignedCommand))
+            if (!session.CommandManager.Execute(assignedCommand))
                 Log.Debug(
                     $"[Command center] Command execution of the command [{assignedCommand}] for emoticon [{emoticon.Name}] failed."
                 );

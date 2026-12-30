@@ -31,7 +31,7 @@ internal class ChatResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         var type = (ChatType)packet.ReadByte();
 
@@ -45,10 +45,10 @@ internal class ChatResponse : IPacketHandler
                 var senderId = packet.ReadUInt();
                 message = packet.ReadConditonalString();
 
-                if (senderId == Game.Player.UniqueId)
+                if (senderId == session.Player.UniqueId)
                     return;
 
-                if (!Game.SpawnManager.TryGetEntity(senderId, out player))
+                if (!session.SpawnManager.TryGetEntity(senderId, out player))
                     return;
 
                 Container.Commands.Handle(player, message.Trim());
@@ -61,7 +61,7 @@ internal class ChatResponse : IPacketHandler
                 var sender = packet.ReadString();
                 message = packet.ReadConditonalString();
 
-                if (!Game.SpawnManager.TryGetEntity(p => p.Name == sender, out player))
+                if (!session.SpawnManager.TryGetEntity(p => p.Name == sender, out player))
                     return;
 
                 Container.Commands.Handle(player, message.Trim());

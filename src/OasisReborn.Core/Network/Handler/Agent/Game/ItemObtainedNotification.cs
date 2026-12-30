@@ -9,7 +9,7 @@ internal class ItemObtainedNotification : IPacketHandler
 
     public PacketDestination Destination => PacketDestination.Client;
 
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         byte mode = packet.ReadByte();
         byte subtype = 0;
@@ -33,12 +33,12 @@ internal class ItemObtainedNotification : IPacketHandler
         }
 
         uint itemId = packet.ReadUInt();
-        RefObjItem item = Game.ReferenceManager.GetRefItem(itemId);
+        RefObjItem item = session.ReferenceManager.GetRefItem(itemId);
         string itemName = item?.GetRealName() ?? itemId.ToString();
 
         if (mode == 0)
         {
-            RefRegionCode region = Game.ReferenceManager.GetRefRegionCode(regionId);
+            RefRegionCode region = session.ReferenceManager.GetRefRegionCode(regionId);
             string regionName = region?.GetRealName() ?? regionId.ToString();
             Log.Notify($"Item [{itemName}] is picked up by [{characterName}] in [{regionName}].");
             return;
@@ -54,7 +54,7 @@ internal class ItemObtainedNotification : IPacketHandler
 
         if (boxCode != null)
         {
-            RefObjItem box = Game.ReferenceManager.GetRefItem(boxCode);
+            RefObjItem box = session.ReferenceManager.GetRefItem(boxCode);
             string boxName = box?.GetRealName() ?? boxCode;
             Log.Notify($"Item [{itemName}] is received by [{characterName}] from [{boxName}].");
             return;

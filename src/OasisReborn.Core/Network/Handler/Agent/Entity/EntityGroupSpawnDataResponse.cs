@@ -23,11 +23,11 @@ internal class EntityGroupSpawnDataResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        if (Game.SpawnInfo == null)
+        if (session.SpawnInfo == null)
             return; //No active spawn!
 
-        Game.SpawnInfo.Packet.WriteBytes(packet.GetBytes());
+        session.SpawnInfo.Packet.WriteBytes(packet.GetBytes());
     }
 }

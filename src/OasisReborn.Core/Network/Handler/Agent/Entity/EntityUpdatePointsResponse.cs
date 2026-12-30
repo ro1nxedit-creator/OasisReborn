@@ -25,23 +25,23 @@ internal class PlayerUpdatePointsResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var type = packet.ReadByte();
         switch (type)
         {
             case 1: //Gold
-                Game.Player.Gold = packet.ReadULong();
+                session.Player.Gold = packet.ReadULong();
                 EventManager.FireEvent("OnUpdateGold");
                 break;
 
             case 2: //Skill points
-                Game.Player.SkillPoints = packet.ReadUInt();
+                session.Player.SkillPoints = packet.ReadUInt();
                 EventManager.FireEvent("OnUpdateSP");
                 break;
 
             case 4: //Berzerker
-                Game.Player.BerzerkPoints = packet.ReadByte();
+                session.Player.BerzerkPoints = packet.ReadByte();
                 EventManager.FireEvent("OnUpdateBerzerkerPoints");
                 break;
         }

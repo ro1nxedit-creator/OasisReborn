@@ -12,10 +12,10 @@ internal class ExchangeApprovedResponse : IPacketHandler
     public PacketDestination Destination => PacketDestination.Client;
 
     /// <inheritdoc />
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.Player.Exchange.Complete();
-        Game.Player.Exchange = null;
+        session.Player.Exchange.Complete();
+        session.Player.Exchange = null;
 
         Log.Notify("Exchange completed.");
 

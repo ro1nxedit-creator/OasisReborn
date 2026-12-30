@@ -27,14 +27,14 @@ internal class GatewayLoginResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() == 0x01)
         {
             Log.NotifyLang("AuthGetewaySuccess");
             GeneralViewSink.PendingWindow?.End();
 
-            if (Game.ClientType == GameClientType.Japanese)
+            if (session.ClientType == GameClientType.Japanese)
             {
                 packet.ReadUInt(); //Token
                 packet.ReadString(); //IP
@@ -47,7 +47,7 @@ internal class GatewayLoginResponse : IPacketHandler
                 p.Username == GlobalConfig.Profile.Bot.AutoLoginAccountUsername
             );
 
-            if (Game.ClientType == GameClientType.Global && selectedAccount.Channel == 0x02)
+            if (session.ClientType == GameClientType.Global && selectedAccount.Channel == 0x02)
             {
                 packet.ReadUInt(); //Token
                 packet.ReadString(); //IP

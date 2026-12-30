@@ -23,11 +23,11 @@ internal class CharacterDataResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        if (Game.ChunkedPacket == null)
+        if (session.ChunkedPacket == null)
             return;
 
-        Game.ChunkedPacket.WriteBytes(packet.GetBytes());
+        session.ChunkedPacket.WriteBytes(packet.GetBytes());
     }
 }

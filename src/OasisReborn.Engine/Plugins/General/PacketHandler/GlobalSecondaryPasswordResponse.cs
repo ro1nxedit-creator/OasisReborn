@@ -10,7 +10,7 @@ public class GlobalSecondaryPasswordResponse : IPacketHandler
 
     public PacketDestination Destination => PacketDestination.Client;
 
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         var type = packet.ReadByte();
         if (type != 4)

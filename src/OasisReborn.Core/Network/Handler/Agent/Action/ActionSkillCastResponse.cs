@@ -27,7 +27,7 @@ internal class ActionSkillCastResponse : IPacketHandler
     ///     Invokes the specified packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var result = packet.ReadByte();
         if (result != 0x01)
@@ -41,7 +41,7 @@ internal class ActionSkillCastResponse : IPacketHandler
                     break;
 
                 case 0x0E:
-                    Game.Player.EquipAmmunition();
+                    session.Player.EquipAmmunition();
                     break;
 
                 case 0x05:
@@ -67,11 +67,11 @@ internal class ActionSkillCastResponse : IPacketHandler
 
         if (action.PlayerIsExecutor)
         {
-            //Game.Player.StopMoving();
+            //session.Player.StopMoving();
 
-            var skillInfo = Game.Player.Skills.GetSkillInfoById(action.SkillId);
+            var skillInfo = session.Player.Skills.GetSkillInfoById(action.SkillId);
             if (skillInfo == null)
-                skillInfo = Game.SkillManager.Buffs.Find(p => p.Id == action.SkillId);
+                skillInfo = session.SkillManager.Buffs.Find(p => p.Id == action.SkillId);
 
             skillInfo?.Update();
 

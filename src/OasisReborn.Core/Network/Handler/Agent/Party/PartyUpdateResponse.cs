@@ -27,16 +27,16 @@ internal class PartyUpdateResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        PartyUpdateResponseCommon(packet);
+        PartyUpdateResponseCommon(session, packet);
     }
 
-    public static void PartyUpdateResponseCommon(Packet packet)
+    public static void PartyUpdateResponseCommon(Sessions.BotSession session, Packet packet)
     {
         var type = (PartyUpdateType)packet.ReadByte();
 
-        var party = Game.Party;
+        var party = session.Party;
         var members = party?.Members;
 
         switch (type)
@@ -60,7 +60,7 @@ internal class PartyUpdateResponse : IPacketHandler
                 var memberIdLeft = packet.ReadUInt();
                 var banned = packet.ReadByte() == 0x04;
                 var memberLeft = members?.Find(entry => entry.MemberId == memberIdLeft);
-                var player = Game.Player;
+                var player = session.Player;
                 var isLocalPlayer =
                     player != null
                     && (

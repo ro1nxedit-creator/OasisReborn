@@ -20,7 +20,7 @@ public class StorageBoxTakeItemResponse : IPacketHandler
     ///     <inheritdoc />
     /// </summary>
     /// <param name="packet"></param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var result = packet.ReadBool();
         if (!result)
@@ -33,7 +33,7 @@ public class StorageBoxTakeItemResponse : IPacketHandler
             if (item == null)
                 continue;
 
-            Game.Player.Inventory.Add(item);
+            session.Player.Inventory.Add(item);
         }
 
         EventManager.FireEvent("OnInventoryUpdate");

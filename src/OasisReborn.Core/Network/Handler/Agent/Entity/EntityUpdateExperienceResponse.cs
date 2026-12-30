@@ -26,34 +26,34 @@ internal class EntityUpdateExperienceResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         packet.ReadUInt(); //Mobs unique ID!
 
         long experienceAmount;
 
-        if (Game.ClientType >= GameClientType.Thailand)
+        if (session.ClientType >= GameClientType.Thailand)
             experienceAmount = packet.ReadLong();
         else
             experienceAmount = packet.ReadUInt();
 
-        Game.Player.Experience += experienceAmount;
+        session.Player.Experience += experienceAmount;
 
-        var iLevel = Game.Player.Level;
-        var oldLevel = Game.Player.Level;
+        var iLevel = session.Player.Level;
+        var oldLevel = session.Player.Level;
 
-        while (Game.Player.Experience > Game.ReferenceManager.GetRefLevel(iLevel).Exp_C)
+        while (session.Player.Experience > session.ReferenceManager.GetRefLevel(iLevel).Exp_C)
         {
-            Game.Player.Experience -= Game.ReferenceManager.GetRefLevel(iLevel).Exp_C;
+            session.Player.Experience -= session.ReferenceManager.GetRefLevel(iLevel).Exp_C;
             iLevel++;
         }
 
-        if (Game.Player.Level < iLevel)
+        if (session.Player.Level < iLevel)
         {
-            Game.Player.StatPoints += Convert.ToUInt16((iLevel - oldLevel) * 3);
-            Game.Player.Level = iLevel;
+            session.Player.StatPoints += Convert.ToUInt16((iLevel - oldLevel) * 3);
+            session.Player.Level = iLevel;
 
-            Log.Notify($"Congratulations, your level has increased to lv.{Game.Player.Level}");
+            Log.Notify($"Congratulations, your level has increased to lv.{session.Player.Level}");
 
             EventManager.FireEvent("OnLevelUp", oldLevel);
         }

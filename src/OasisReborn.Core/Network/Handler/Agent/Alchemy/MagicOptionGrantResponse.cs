@@ -9,7 +9,7 @@ internal class MagicOptionGrantResponse : IPacketHandler
 
     public PacketDestination Destination => PacketDestination.Client;
 
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var slot = packet.ReadByte();
         var attribute = packet.ReadString();

@@ -26,18 +26,18 @@ internal class ActionDeselectResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 1)
             return;
 
         if (
-            Game.Player.State.DialogState is { IsInDialog: true }
-            && Game.Player.State.DialogState.RequestedCloseNpcId != 0
+            session.Player.State.DialogState is { IsInDialog: true }
+            && session.Player.State.DialogState.RequestedCloseNpcId != 0
         )
-            Game.Player.State.DialogState = null;
+            session.Player.State.DialogState = null;
 
-        //Game.SelectedEntity = null;
+        //session.SelectedEntity = null;
         EventManager.FireEvent("OnDeselectEntity");
     }
 }

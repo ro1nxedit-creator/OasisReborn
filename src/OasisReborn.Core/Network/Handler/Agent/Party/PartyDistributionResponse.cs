@@ -10,17 +10,17 @@ namespace OasisReborn.Core.Network.Handler.Agent.Party
 
         public PacketDestination Destination => PacketDestination.Client;
 
-        public void Invoke(Packet packet)
+        public void Invoke(Sessions.BotSession session, Packet packet)
         {
             uint partyMemberJID = packet.ReadUInt();
 
-            PartyMember member = Game.Party.Members.Find(member => member.MemberId == partyMemberJID);
+            PartyMember member = session.Party.Members.Find(member => member.MemberId == partyMemberJID);
 
             if (member == null)
                 return;
 
             uint itemId = packet.ReadUInt();
-            RefObjItem item = Game.ReferenceManager.GetRefItem(itemId);
+            RefObjItem item = session.ReferenceManager.GetRefItem(itemId);
             if (item.TypeID1 == 3)
             {
                 //ITEM_

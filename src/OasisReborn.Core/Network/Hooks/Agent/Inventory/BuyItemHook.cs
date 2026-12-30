@@ -27,9 +27,9 @@ internal class BuyItemHook : IPacketHook
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(Sessions.BotSession session, Packet packet)
     {
-        if (packet.ReadByte() != 0x01 || !Game.ShoppingManager.Running)
+        if (packet.ReadByte() != 0x01 || !session.ShoppingManager.Running)
             return packet;
 
         var type = (InventoryOperation)packet.ReadByte();
@@ -59,7 +59,7 @@ internal class BuyItemHook : IPacketHook
         byte[] destinationSlots = null;
         ushort amount = 0;
         byte itemAmount = 0;
-        if (Game.ClientType >= GameClientType.Chinese && Game.ClientType != GameClientType.Rigid)
+        if (session.ClientType >= GameClientType.Chinese && session.ClientType != GameClientType.Rigid)
         {
             amount = packet.ReadUShort();
             itemAmount = packet.ReadByte();
@@ -72,12 +72,12 @@ internal class BuyItemHook : IPacketHook
             amount = packet.ReadUShort();
         }
 
-        var bionic = Game.SelectedEntity;
+        var bionic = session.SelectedEntity;
         if (bionic == null)
             return packet;
 
-        var refPackageItem = Game.ReferenceManager.GetRefPackageItem(bionic.Record.CodeName, tab, slot);
-        var refItem = Game.ReferenceManager.GetRefItem(refPackageItem.RefItemCodeName);
+        var refPackageItem = session.ReferenceManager.GetRefPackageItem(bionic.Record.CodeName, tab, slot);
+        var refItem = session.ReferenceManager.GetRefItem(refPackageItem.RefItemCodeName);
 
         if (refItem == null)
         {
@@ -101,7 +101,7 @@ internal class BuyItemHook : IPacketHook
             }
             else
             {
-                if (Game.Player.JobTransport == null || cosId != Game.Player.JobTransport.UniqueId)
+                if (session.Player.JobTransport == null || cosId != session.Player.JobTransport.UniqueId)
                     return packet;
 
                 response.WriteByte(InventoryOperation.SP_PICK_ITEM_COS);
@@ -110,7 +110,7 @@ internal class BuyItemHook : IPacketHook
 
             response.WriteByte(destination);
 
-            if (Game.ClientType > GameClientType.Thailand)
+            if (session.ClientType > GameClientType.Thailand)
                 response.WriteInt(0);
 
             response.WriteInt(refItem.ID);
@@ -126,10 +126,10 @@ internal class BuyItemHook : IPacketHook
 
                     response.WriteByte(0); //No magic options!
 
-                    if (Game.ClientType > GameClientType.Thailand)
+                    if (session.ClientType > GameClientType.Thailand)
                     {
                         var bindingCount = 2;
-                        switch (Game.ClientType)
+                        switch (session.ClientType)
                         {
                             case GameClientType.Chinese_Old:
                             case GameClientType.Chinese:
@@ -188,9 +188,9 @@ internal class BuyItemHook : IPacketHook
             }
 
             if (cosId != 0)
-                response.WriteString(Game.Player.Name); //OwnerName
+                response.WriteString(session.Player.Name); //OwnerName
             if (itemAmount > 1)
-                Game.Packets.SendPacket(response, Destination);
+                session.Packets.SendPacket(response, Destination);
             else
                 return response;
         }

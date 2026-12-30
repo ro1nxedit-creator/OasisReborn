@@ -26,11 +26,11 @@ internal class JobUpdateExperienceResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.Player.JobInformation.Type = (JobType)packet.ReadByte();
-        Game.Player.JobInformation.Level = packet.ReadByte();
-        Game.Player.JobInformation.Experience = packet.ReadUInt();
+        session.Player.JobInformation.Type = (JobType)packet.ReadByte();
+        session.Player.JobInformation.Level = packet.ReadByte();
+        session.Player.JobInformation.Experience = packet.ReadUInt();
 
         EventManager.FireEvent("OnJobExperienceUpdate");
     }

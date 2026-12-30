@@ -27,12 +27,12 @@ internal class EntitySingleDespawnResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
 
         //Check if it's a vehicle for any player
-        var player = Game.SpawnManager.GetEntity<SpawnedPlayer>(e => e.TransportUniqueId == uniqueId);
+        var player = session.SpawnManager.GetEntity<SpawnedPlayer>(e => e.TransportUniqueId == uniqueId);
 
         if (player != null)
         {
@@ -40,7 +40,7 @@ internal class EntitySingleDespawnResponse : IPacketHandler
             player.TransportUniqueId = 0;
         }
 
-        Game.SpawnManager.TryRemove(uniqueId, out var removedEntity);
+        session.SpawnManager.TryRemove(uniqueId, out var removedEntity);
         EventManager.FireEvent("OnDespawnEntity", removedEntity);
     }
 }

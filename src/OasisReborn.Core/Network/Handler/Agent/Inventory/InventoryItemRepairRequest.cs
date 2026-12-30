@@ -11,7 +11,7 @@ internal class InventoryItemRepairRequest : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var entityId = packet.ReadUInt();
         var repairType = packet.ReadByte();
@@ -21,7 +21,7 @@ internal class InventoryItemRepairRequest : IPacketHandler
         {
             slot = packet.ReadByte();
 
-            Log.Notify($"Repairing item {Game.Player.Inventory.GetItemAt(slot).Record.GetRealName()}");
+            Log.Notify($"Repairing item {session.Player.Inventory.GetItemAt(slot).Record.GetRealName()}");
         }
         else
         {

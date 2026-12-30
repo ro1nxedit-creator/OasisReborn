@@ -11,7 +11,7 @@ internal class ActionItemPerkAddResponse : IPacketHandler
     ///     Invokes the specified packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var targetId = packet.ReadUInt();
         var refObjItemId = packet.ReadUInt();
@@ -19,7 +19,7 @@ internal class ActionItemPerkAddResponse : IPacketHandler
         var value = packet.ReadUInt();
         var remainingTime = packet.ReadUInt();
 
-        if (!Game.SpawnManager.TryGetEntityIncludingMe(targetId, out var target))
+        if (!session.SpawnManager.TryGetEntityIncludingMe(targetId, out var target))
             return;
 
         if (target.State.ActiveItemPerks.ContainsKey(token))

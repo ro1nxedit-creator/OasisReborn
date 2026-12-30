@@ -7,7 +7,7 @@ internal class ElixirFuseRequestHandler : IPacketHandler
 
     public PacketDestination Destination => PacketDestination.Server;
 
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         GenericAlchemyRequestHandler.Invoke(packet);
     }

@@ -15,7 +15,7 @@ namespace OasisReborn.Core.Network.Handler.Agent.Guild
 
         public PacketDestination Destination => PacketDestination.Client;
 
-        public void Invoke(Packet packet)
+        public void Invoke(Sessions.BotSession session, Packet packet)
         {
             uint entityId = packet.ReadUInt();
             packet.ReadUInt(); //guildId
@@ -27,7 +27,7 @@ namespace OasisReborn.Core.Network.Handler.Agent.Guild
             packet.ReadByte(); //isFriendly
             packet.ReadByte(); //memberSiegeAuthority
 
-            if (Game.SpawnManager.TryGetEntityIncludingMe(entityId, out SpawnedEntity entity))
+            if (session.SpawnManager.TryGetEntityIncludingMe(entityId, out SpawnedEntity entity))
                 entity.GuildName = guildName;
         }
     }

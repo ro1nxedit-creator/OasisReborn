@@ -28,14 +28,14 @@ internal class EntityUpdateStateResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
 
         var type = packet.ReadByte();
         var state = packet.ReadByte();
 
-        if (!Game.SpawnManager.TryGetEntityIncludingMe(uniqueId, out var entity))
+        if (!session.SpawnManager.TryGetEntityIncludingMe(uniqueId, out var entity))
             return;
 
         switch (type)
@@ -43,21 +43,21 @@ internal class EntityUpdateStateResponse : IPacketHandler
             case 0:
 
                 entity.State.LifeState = (LifeState)state;
-                if ( /*uniqueId == Game.SelectedEntity?.UniqueId || */
-                    Game.Player.GetAttackers().Any(e => e.UniqueId == uniqueId)
+                if ( /*uniqueId == session.SelectedEntity?.UniqueId || */
+                    session.Player.GetAttackers().Any(e => e.UniqueId == uniqueId)
                     && entity.State.LifeState == LifeState.Dead
                 )
                     EventManager.FireEvent("OnKillEnemy");
 
-                if (uniqueId == Game.SelectedEntity?.UniqueId && entity.State.LifeState == LifeState.Dead)
+                if (uniqueId == session.SelectedEntity?.UniqueId && entity.State.LifeState == LifeState.Dead)
                 {
                     EventManager.FireEvent("OnKillSelectedEnemy");
-                    Game.SelectedEntity = null;
+                    session.SelectedEntity = null;
                 }
 
                 EventManager.FireEvent("OnUpdateEntityLifeState", uniqueId);
 
-                if (uniqueId == Game.Player.UniqueId && entity.State.LifeState == LifeState.Dead)
+                if (uniqueId == session.Player.UniqueId && entity.State.LifeState == LifeState.Dead)
                     EventManager.FireEvent("OnPlayerDied");
 
                 break;
@@ -113,7 +113,7 @@ internal class EntityUpdateStateResponse : IPacketHandler
                 entity.State.ScrollState = scrollState;
 
                 //Do not stop bot on scroll cancel, it will stop bot on death while teleporting.
-                //if (uniqueId == Game.Player.UniqueId)
+                //if (uniqueId == session.Player.UniqueId)
                 //    if (scrollState == ScrollState.Cancel && Kernel.Bot.Running)
                 //        Kernel.Bot.Stop();
 

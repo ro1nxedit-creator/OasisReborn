@@ -27,21 +27,21 @@ internal class EntityUpdateMoveSpeedResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
         var walkSpeed = packet.ReadFloat();
         var runSpeed = packet.ReadFloat();
 
-        if (uniqueId == Game.Player.UniqueId || Game.Player.Vehicle?.UniqueId == uniqueId)
+        if (uniqueId == session.Player.UniqueId || session.Player.Vehicle?.UniqueId == uniqueId)
         {
-            Game.Player.SetSpeed(walkSpeed, runSpeed);
+            session.Player.SetSpeed(walkSpeed, runSpeed);
 
             EventManager.FireEvent("OnUpdatePlayerSpeed");
         }
         else
         {
-            if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var bionic))
+            if (!session.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var bionic))
                 return;
 
             bionic.SetSpeed(walkSpeed, runSpeed);

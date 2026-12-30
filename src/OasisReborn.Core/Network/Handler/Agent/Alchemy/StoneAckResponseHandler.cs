@@ -8,13 +8,13 @@ internal class StoneAckResponseHandler : IPacketHandler
 {
     #region Methods
 
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var type = AlchemyType.MagicStone;
 
-        if (Game.AlchemyManager.ActiveAlchemyItems != null && Game.AlchemyManager.ActiveAlchemyItems.Count >= 2)
+        if (session.AlchemyManager.ActiveAlchemyItems != null && session.AlchemyManager.ActiveAlchemyItems.Count >= 2)
         {
-            var stone = Game.AlchemyManager.ActiveAlchemyItems[1].Record;
+            var stone = session.AlchemyManager.ActiveAlchemyItems[1].Record;
             if (stone.TypeID3 == 11 && stone.TypeID4 == 2)
                 type = AlchemyType.AttributeStone;
         }

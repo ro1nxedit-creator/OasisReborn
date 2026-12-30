@@ -26,10 +26,10 @@ internal class BuffTokenUpdateResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.Ready = true;
-        Game.Player.Teleportation = null;
+        session.Ready = true;
+        session.Player.Teleportation = null;
 
         Log.Debug("Game loaded!");
         EventManager.FireEvent("OnTeleportComplete");
@@ -47,8 +47,8 @@ internal class BuffTokenUpdateResponse : IPacketHandler
             var skillId = packet.ReadUInt();
             var milliseconds = packet.ReadInt();
 
-            var skillInfo = Game.Player.Skills.GetSkillInfoById(skillId);
-            skillInfo ??= Game.SkillManager.Buffs.Find(p => p.Id == skillId);
+            var skillInfo = session.Player.Skills.GetSkillInfoById(skillId);
+            skillInfo ??= session.SkillManager.Buffs.Find(p => p.Id == skillId);
 
             skillInfo?.SetCoolDown(milliseconds);
         }

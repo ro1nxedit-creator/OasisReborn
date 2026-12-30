@@ -10,7 +10,7 @@ public class GlobalGatewayLoginAccepted : IPacketHandler
 
     public PacketDestination Destination => PacketDestination.Client;
 
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         var isAccepted = packet.ReadByte() != 2;
         if (isAccepted)

@@ -12,9 +12,9 @@ internal class ExchangeCanceledResponse : IPacketHandler
     public PacketDestination Destination => PacketDestination.Client;
 
     /// <inheritdoc />
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.Player.Exchange = null;
+        session.Player.Exchange = null;
 
         Log.Notify("Exchange has been canceled.");
 

@@ -25,10 +25,10 @@ internal class InventoryUpdateAmmoResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var ammunitionAmount = packet.ReadUShort();
-        Game.Player.Inventory.UpdateItemAmount(7, ammunitionAmount);
+        session.Player.Inventory.UpdateItemAmount(7, ammunitionAmount);
 
         EventManager.FireEvent("OnUpdateAmmunition");
     }

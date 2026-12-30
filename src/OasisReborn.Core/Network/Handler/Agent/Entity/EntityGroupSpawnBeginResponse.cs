@@ -25,14 +25,14 @@ internal class EntityGroupSpawnBeginResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.SpawnInfo = new SpawnPacketInfo
+        session.SpawnInfo = new SpawnPacketInfo
         {
             Packet = new Packet(0x3019),
             Type = packet.ReadByte(),
             Amount =
-                Game.ClientType >= GameClientType.Chinese && Game.ClientType != GameClientType.Rigid
+                session.ClientType >= GameClientType.Chinese && session.ClientType != GameClientType.Rigid
                     ? packet.ReadULong()
                     : packet.ReadUShort(),
         };

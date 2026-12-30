@@ -27,10 +27,10 @@ internal class AgentNotifyResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         var noticeType = packet.ReadByte();
-        if (Game.ClientType > GameClientType.Thailand)
+        if (session.ClientType > GameClientType.Thailand)
             packet.ReadByte();
 
         switch (noticeType)
@@ -38,7 +38,7 @@ internal class AgentNotifyResponse : IPacketHandler
             //[%s] has appeared
             case 0x5:
                 var refObjId = packet.ReadUInt();
-                if (!Game.ReferenceManager.CharacterData.TryGetValue(refObjId, out var obj))
+                if (!session.ReferenceManager.CharacterData.TryGetValue(refObjId, out var obj))
                     return;
 
                 string realName = obj.GetRealName();
@@ -51,7 +51,7 @@ internal class AgentNotifyResponse : IPacketHandler
             case 0x6:
 
                 refObjId = packet.ReadUInt();
-                if (!Game.ReferenceManager.CharacterData.TryGetValue(refObjId, out obj))
+                if (!session.ReferenceManager.CharacterData.TryGetValue(refObjId, out obj))
                     return;
 
                 var characterName = packet.ReadString();

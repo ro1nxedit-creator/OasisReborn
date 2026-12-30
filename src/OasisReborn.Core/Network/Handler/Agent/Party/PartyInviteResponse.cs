@@ -27,18 +27,18 @@ internal class PartyInviteResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.AcceptanceRequest = AcceptanceRequest.FromPacket(packet);
+        session.AcceptanceRequest = AcceptanceRequest.FromPacket(packet);
 
-        switch (Game.AcceptanceRequest.Type)
+        switch (session.AcceptanceRequest.Type)
         {
             case InviteRequestType.Party1:
             case InviteRequestType.Party2:
 
-                Game.AcceptanceRequest.Settings = PartySettings.FromType(packet.ReadByte());
+                session.AcceptanceRequest.Settings = PartySettings.FromType(packet.ReadByte());
 
-                if (Game.Party.HasPendingRequest)
+                if (session.Party.HasPendingRequest)
                     EventManager.FireEvent("OnPartyRequest");
 
                 break;

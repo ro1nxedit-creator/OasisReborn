@@ -12,9 +12,9 @@ internal class ExchangeUpdateItemsResponse : IPacketHandler
     public PacketDestination Destination => PacketDestination.Client;
 
     /// <inheritdoc />
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.Player.Exchange?.UpdateItems(packet);
+        session.Player.Exchange?.UpdateItems(packet);
 
         EventManager.FireEvent("OnUpdateExchangeItems");
     }

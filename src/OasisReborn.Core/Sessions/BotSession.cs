@@ -50,6 +50,11 @@ public sealed class BotSession
 
     public PacketManager Packets { get; } = new();
 
+    public BotSession()
+    {
+        Packets.Session = this;
+    }
+
     public SpawnManager SpawnManager { get; } = new();
 
     public SkillManager SkillManager { get; } = new();

@@ -1,4 +1,4 @@
-﻿namespace OasisReborn.Core.Network;
+namespace OasisReborn.Core.Network;
 
 public interface IPacketHook
 {
@@ -22,5 +22,5 @@ public interface IPacketHook
     ///     Replaces the packet and returns a new packet.
     /// </summary>
     /// <returns></returns>
-    Packet ReplacePacket(Packet packet);
+    Packet ReplacePacket(Sessions.BotSession session, Packet packet);
 }

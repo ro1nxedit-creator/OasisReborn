@@ -26,28 +26,28 @@ internal class SkillWithdrawResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 1)
         {
-            Game.Player.Skills.PendingWithdrawSkill = 0;
+            session.Player.Skills.PendingWithdrawSkill = 0;
             return;
         }
 
         var skillId = packet.ReadUInt(); //the new skill's id
 
-        var oldSkill = Game.Player.Skills.GetSkillInfoById(Game.Player.Skills.PendingWithdrawSkill);
+        var oldSkill = session.Player.Skills.GetSkillInfoById(session.Player.Skills.PendingWithdrawSkill);
         if (oldSkill == null)
             return;
 
         var newSkill = new SkillInfo(skillId, true);
 
-        Game.Player.Skills.RemoveSkillById(oldSkill.Id);
+        session.Player.Skills.RemoveSkillById(oldSkill.Id);
 
         if (skillId != oldSkill.Id)
-            Game.Player.Skills.KnownSkills.Add(newSkill);
+            session.Player.Skills.KnownSkills.Add(newSkill);
 
-        Game.Player.Skills.PendingWithdrawSkill = 0;
+        session.Player.Skills.PendingWithdrawSkill = 0;
         EventManager.FireEvent("OnWithdrawSkill", oldSkill, newSkill);
     }
 }

@@ -25,7 +25,7 @@ internal class InventoryUpdateSizeResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var type = packet.ReadByte();
         var size = packet.ReadByte();
@@ -33,14 +33,14 @@ internal class InventoryUpdateSizeResponse : IPacketHandler
         switch (type)
         {
             case 1:
-                Game.Player.Inventory.Capacity = size;
+                session.Player.Inventory.Capacity = size;
                 Log.Debug($"Inventory size has been updated to [{size}] slots");
                 EventManager.FireEvent("OnUpdateInventorySize");
                 break;
 
             case 2:
-                if (Game.Player.Storage != null)
-                    Game.Player.Storage.Capacity = size;
+                if (session.Player.Storage != null)
+                    session.Player.Storage.Capacity = size;
                 Log.Debug($"Storage size has been updated to [{size}] slots");
                 EventManager.FireEvent("OnUpdateStorageSize");
                 break;

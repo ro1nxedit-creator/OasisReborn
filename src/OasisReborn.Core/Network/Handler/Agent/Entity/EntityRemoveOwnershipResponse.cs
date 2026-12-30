@@ -11,10 +11,10 @@ internal class EntityRemoveOwnershipResponse : IPacketHandler
     ///     Invokes the specified packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var itemUniqueId = packet.ReadUInt();
-        if (!Game.SpawnManager.TryGetEntity<SpawnedItem>(itemUniqueId, out var entity))
+        if (!session.SpawnManager.TryGetEntity<SpawnedItem>(itemUniqueId, out var entity))
             return;
 
         entity.HasOwner = false;

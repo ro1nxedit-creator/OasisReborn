@@ -11,7 +11,7 @@ internal class StorageOpenRequest : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var entityId = packet.ReadUInt();
 

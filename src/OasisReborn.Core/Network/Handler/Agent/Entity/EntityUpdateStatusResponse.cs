@@ -9,6 +9,8 @@ namespace OasisReborn.Core.Network.Handler.Agent.Entity;
 
 internal class EntityUpdateStatusResponse : IPacketHandler
 {
+
+    private Sessions.BotSession _session;
     /// <summary>
     ///     Gets or sets the opcode.
     /// </summary>
@@ -29,37 +31,38 @@ internal class EntityUpdateStatusResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
+        _session = session;
         var uniqueId = packet.ReadUInt();
         var updateSource = packet.ReadUShort(); //UpdateSource
         var updateFlag = (EntityUpdateStatusFlag)packet.ReadByte();
 
-        if (uniqueId == Game.Player.UniqueId)
+        if (uniqueId == _session.Player.UniqueId)
             UpdatePlayerStatus(packet, updateFlag);
-        else if (Game.Player.Growth?.UniqueId == uniqueId)
+        else if (_session.Player.Growth?.UniqueId == uniqueId)
             UpdateGrowthStatus(packet, updateFlag);
-        else if (Game.Player.Fellow?.UniqueId == uniqueId)
+        else if (_session.Player.Fellow?.UniqueId == uniqueId)
             UpdateFellowStatus(packet, updateFlag);
-        else if (Game.Player.Transport?.UniqueId == uniqueId)
+        else if (_session.Player.Transport?.UniqueId == uniqueId)
             UpdateTransportStatus(packet, updateFlag);
-        else if (Game.Player.JobTransport?.UniqueId == uniqueId)
+        else if (_session.Player.JobTransport?.UniqueId == uniqueId)
             UpdateJobTransportStatus(packet, updateFlag);
-        else if (Game.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
+        else if (_session.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
             UpdateEntityStatus(packet, updateFlag, entity);
     }
 
-    private static void UpdatePlayerStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
+    private void UpdatePlayerStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
     {
         if ((updateFlag & EntityUpdateStatusFlag.HP) == EntityUpdateStatusFlag.HP)
         {
-            Game.Player.Health = packet.ReadInt();
+            _session.Player.Health = packet.ReadInt();
             EventManager.FireEvent("OnUpdateHP");
         }
 
         if ((updateFlag & EntityUpdateStatusFlag.MP) == EntityUpdateStatusFlag.MP)
         {
-            Game.Player.Mana = packet.ReadInt();
+            _session.Player.Mana = packet.ReadInt();
             EventManager.FireEvent("OnUpdateMP");
         }
 
@@ -68,7 +71,7 @@ internal class EntityUpdateStatusResponse : IPacketHandler
 
         if ((updateFlag & EntityUpdateStatusFlag.BadEffect) == EntityUpdateStatusFlag.BadEffect)
         {
-            var effectPrevious = Game.Player.BadEffect;
+            var effectPrevious = _session.Player.BadEffect;
             var effectCurrent = (BadEffect)packet.ReadUInt();
             var effectStarted = ~effectPrevious & effectCurrent;
             var effectEnded = effectPrevious & ~effectCurrent;
@@ -90,7 +93,7 @@ internal class EntityUpdateStatusResponse : IPacketHandler
                     Log.Warn($"{effectValue} status has ended.");
             }
 
-            Game.Player.BadEffect = effectCurrent;
+            _session.Player.BadEffect = effectCurrent;
 
             if (effectStarted != BadEffect.None)
                 EventManager.FireEvent("OnPlayerBadEffect");
@@ -100,10 +103,10 @@ internal class EntityUpdateStatusResponse : IPacketHandler
         }
     }
 
-    private static void UpdateGrowthStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
+    private void UpdateGrowthStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
     {
         if ((updateFlag & EntityUpdateStatusFlag.HP) == EntityUpdateStatusFlag.HP)
-            Game.Player.Growth.Health = packet.ReadInt();
+            _session.Player.Growth.Health = packet.ReadInt();
 
         if ((updateFlag & EntityUpdateStatusFlag.MP) == EntityUpdateStatusFlag.MP)
             packet.ReadUInt();
@@ -113,7 +116,7 @@ internal class EntityUpdateStatusResponse : IPacketHandler
 
         if ((updateFlag & EntityUpdateStatusFlag.BadEffect) == EntityUpdateStatusFlag.BadEffect)
         {
-            var effectPrevious = Game.Player.Growth.BadEffect;
+            var effectPrevious = _session.Player.Growth.BadEffect;
             var effectCurrent = (BadEffect)packet.ReadUInt();
             var effectStarted = ~effectPrevious & effectCurrent;
             var effectEnded = effectPrevious & ~effectCurrent;
@@ -135,20 +138,20 @@ internal class EntityUpdateStatusResponse : IPacketHandler
                     Log.Warn($"Your pet's bad status {effectValue} has ended.");
             }
 
-            Game.Player.Growth.BadEffect = effectCurrent;
+            _session.Player.Growth.BadEffect = effectCurrent;
 
             if (effectStarted != BadEffect.None)
-                EventManager.FireEvent("OnCosBadEffect", Game.Player.Growth);
+                EventManager.FireEvent("OnCosBadEffect", _session.Player.Growth);
 
             if (effectEnded != BadEffect.None)
-                EventManager.FireEvent("OnCosGrowthEffectEnd", Game.Player.Growth);
+                EventManager.FireEvent("OnCosGrowthEffectEnd", _session.Player.Growth);
         }
     }
 
-    private static void UpdateFellowStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
+    private void UpdateFellowStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
     {
         if ((updateFlag & EntityUpdateStatusFlag.HP) == EntityUpdateStatusFlag.HP)
-            Game.Player.Fellow.Health = packet.ReadInt();
+            _session.Player.Fellow.Health = packet.ReadInt();
 
         if ((updateFlag & EntityUpdateStatusFlag.MP) == EntityUpdateStatusFlag.MP)
             packet.ReadUInt();
@@ -158,14 +161,14 @@ internal class EntityUpdateStatusResponse : IPacketHandler
 
         if (updateFlag == EntityUpdateStatusFlag.Fellow)
         {
-            Game.Player.Fellow.Satiety = packet.ReadInt();
+            _session.Player.Fellow.Satiety = packet.ReadInt();
             EventManager.FireEvent("OnFellowSatietyUpdate");
             //packet.ReadInt(); // bad status??
         }
 
         if ((updateFlag & EntityUpdateStatusFlag.BadEffect) == EntityUpdateStatusFlag.BadEffect)
         {
-            var effectPrevious = Game.Player.Fellow.BadEffect;
+            var effectPrevious = _session.Player.Fellow.BadEffect;
             var effectCurrent = (BadEffect)packet.ReadUInt();
             var effectStarted = ~effectPrevious & effectCurrent;
             var effectEnded = effectPrevious & ~effectCurrent;
@@ -187,20 +190,20 @@ internal class EntityUpdateStatusResponse : IPacketHandler
                     Log.Warn($"Your fellow pet's bad status {effectValue} has ended.");
             }
 
-            Game.Player.Fellow.BadEffect = effectCurrent;
+            _session.Player.Fellow.BadEffect = effectCurrent;
 
             if (effectStarted != BadEffect.None)
-                EventManager.FireEvent("OnCosBadEffect", Game.Player.Fellow);
+                EventManager.FireEvent("OnCosBadEffect", _session.Player.Fellow);
 
             if (effectEnded != BadEffect.None)
-                EventManager.FireEvent("OnCosBadEffectEnd", Game.Player.Fellow);
+                EventManager.FireEvent("OnCosBadEffectEnd", _session.Player.Fellow);
         }
     }
 
-    private static void UpdateTransportStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
+    private void UpdateTransportStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
     {
         if ((updateFlag & EntityUpdateStatusFlag.HP) == EntityUpdateStatusFlag.HP)
-            Game.Player.Transport.Health = packet.ReadInt();
+            _session.Player.Transport.Health = packet.ReadInt();
 
         if ((updateFlag & EntityUpdateStatusFlag.MP) == EntityUpdateStatusFlag.MP)
             packet.ReadUInt();
@@ -210,7 +213,7 @@ internal class EntityUpdateStatusResponse : IPacketHandler
 
         if ((updateFlag & EntityUpdateStatusFlag.BadEffect) == EntityUpdateStatusFlag.BadEffect)
         {
-            var effectPrevious = Game.Player.Transport.BadEffect;
+            var effectPrevious = _session.Player.Transport.BadEffect;
             var effectCurrent = (BadEffect)packet.ReadUInt();
             var effectStarted = ~effectPrevious & effectCurrent;
             var effectEnded = effectPrevious & ~effectCurrent;
@@ -232,20 +235,20 @@ internal class EntityUpdateStatusResponse : IPacketHandler
                     Log.Warn($"Your vehicle's bad status {effectValue} has ended.");
             }
 
-            Game.Player.Transport.BadEffect = effectCurrent;
+            _session.Player.Transport.BadEffect = effectCurrent;
 
             if (effectStarted != BadEffect.None)
-                EventManager.FireEvent("OnCosBadEffect", Game.Player.Transport);
+                EventManager.FireEvent("OnCosBadEffect", _session.Player.Transport);
 
             if (effectEnded != BadEffect.None)
-                EventManager.FireEvent("OnCosBadEffectEnd", Game.Player.Transport);
+                EventManager.FireEvent("OnCosBadEffectEnd", _session.Player.Transport);
         }
     }
 
-    private static void UpdateJobTransportStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
+    private void UpdateJobTransportStatus(Packet packet, EntityUpdateStatusFlag updateFlag)
     {
         if ((updateFlag & EntityUpdateStatusFlag.HP) == EntityUpdateStatusFlag.HP)
-            Game.Player.JobTransport.Health = packet.ReadInt();
+            _session.Player.JobTransport.Health = packet.ReadInt();
 
         if ((updateFlag & EntityUpdateStatusFlag.MP) == EntityUpdateStatusFlag.MP)
             packet.ReadUInt();
@@ -255,7 +258,7 @@ internal class EntityUpdateStatusResponse : IPacketHandler
 
         if ((updateFlag & EntityUpdateStatusFlag.BadEffect) == EntityUpdateStatusFlag.BadEffect)
         {
-            var effectPrevious = Game.Player.JobTransport.BadEffect;
+            var effectPrevious = _session.Player.JobTransport.BadEffect;
             var effectCurrent = (BadEffect)packet.ReadUInt();
             var effectStarted = ~effectPrevious & effectCurrent;
             var effectEnded = effectPrevious & ~effectCurrent;
@@ -277,25 +280,25 @@ internal class EntityUpdateStatusResponse : IPacketHandler
                     Log.Warn($"Your job vehicle's bad status {effectValue} has ended.");
             }
 
-            Game.Player.JobTransport.BadEffect = effectCurrent;
+            _session.Player.JobTransport.BadEffect = effectCurrent;
 
             if (effectStarted != BadEffect.None)
-                EventManager.FireEvent("OnCosBadEffect", Game.Player.JobTransport);
+                EventManager.FireEvent("OnCosBadEffect", _session.Player.JobTransport);
 
             if (effectEnded != BadEffect.None)
-                EventManager.FireEvent("OnCosBadEffectEnd", Game.Player.JobTransport);
+                EventManager.FireEvent("OnCosBadEffectEnd", _session.Player.JobTransport);
         }
     }
 
-    private static void UpdateEntityStatus(Packet packet, EntityUpdateStatusFlag updateFlag, SpawnedBionic bionic)
+    private void UpdateEntityStatus(Packet packet, EntityUpdateStatusFlag updateFlag, SpawnedBionic bionic)
     {
         if ((updateFlag & EntityUpdateStatusFlag.HP) == EntityUpdateStatusFlag.HP)
         {
             var health = packet.ReadInt();
             bionic.Health = health;
 
-            if (health <= 0 && Game.SelectedEntity?.UniqueId == bionic.UniqueId)
-                Game.SelectedEntity = null;
+            if (health <= 0 && _session.SelectedEntity?.UniqueId == bionic.UniqueId)
+                _session.SelectedEntity = null;
 
             EventManager.FireEvent("OnUpdateEntityHp", bionic);
         }

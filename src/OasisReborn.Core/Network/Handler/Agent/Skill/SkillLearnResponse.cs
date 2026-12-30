@@ -26,21 +26,21 @@ internal class SkillLearnResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var result = packet.ReadByte();
         if (result != 1)
             return;
 
         var skillId = packet.ReadUInt();
-        var skill = Game.ReferenceManager.GetRefSkill(skillId);
+        var skill = session.ReferenceManager.GetRefSkill(skillId);
 
-        var existingSkill = Game.Player.Skills.GetSkillRecordByName(skill.GetRealName());
+        var existingSkill = session.Player.Skills.GetSkillRecordByName(skill.GetRealName());
         if (existingSkill == null)
         {
             var skillInfo = new SkillInfo(skillId, true);
 
-            Game.Player.Skills.KnownSkills.Add(skillInfo);
+            session.Player.Skills.KnownSkills.Add(skillInfo);
             EventManager.FireEvent("OnSkillLearned", skillInfo);
         }
         else

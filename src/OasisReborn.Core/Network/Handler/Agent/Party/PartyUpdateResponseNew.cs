@@ -23,8 +23,8 @@ internal class PartyUpdateResponseNew : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        PartyUpdateResponse.PartyUpdateResponseCommon(packet);
+        PartyUpdateResponse.PartyUpdateResponseCommon(session, packet);
     }
 }

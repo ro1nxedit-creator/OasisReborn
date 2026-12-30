@@ -25,7 +25,7 @@ internal class SkillMasteryWithdrawResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 0x01)
             return;
@@ -33,9 +33,9 @@ internal class SkillMasteryWithdrawResponse : IPacketHandler
         var masteryId = packet.ReadUInt();
         var level = packet.ReadByte();
 
-        Game.Player.Skills.UpdateMasteryLevel(masteryId, level);
+        session.Player.Skills.UpdateMasteryLevel(masteryId, level);
         Log.Notify(
-            $"The mastery [{Game.Player.Skills.GetMasteryInfoById(masteryId).Record.Name}] was withdrawn to [lv.{level}]"
+            $"The mastery [{session.Player.Skills.GetMasteryInfoById(masteryId).Record.Name}] was withdrawn to [lv.{level}]"
         );
         EventManager.FireEvent("OnWithdrawMastery", masteryId, level);
     }

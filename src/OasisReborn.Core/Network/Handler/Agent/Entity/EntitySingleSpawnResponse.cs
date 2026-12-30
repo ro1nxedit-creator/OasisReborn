@@ -25,9 +25,9 @@ internal class EntitySingleSpawnResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         // 0x3015 contains exactly one entity and includes the single-spawn trailer.
-        Game.SpawnManager.Parse(packet, isGroup: false);
+        session.SpawnManager.Parse(packet, isGroup: false);
     }
 }

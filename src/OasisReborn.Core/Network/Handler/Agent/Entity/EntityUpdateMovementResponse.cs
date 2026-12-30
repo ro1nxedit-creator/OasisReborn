@@ -28,34 +28,34 @@ internal class EntityUpdateMovementResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
 
         var movement = Movement.MotionFromPacket(packet);
-        if (uniqueId == Game.Player.UniqueId)
+        if (uniqueId == session.Player.UniqueId)
         {
             // Set source from movement
             if (movement.HasSource)
-                Game.Player.SetSource(movement.Source);
+                session.Player.SetSource(movement.Source);
 
             if (movement.HasAngle)
             {
                 // Movement through angle
-                Game.Player.Move(movement.Angle);
+                session.Player.Move(movement.Angle);
                 EventManager.FireEvent("OnPlayerMoveAngle");
 
                 return;
             }
 
             // Movement through click
-            Game.Player.Move(movement.Destination);
+            session.Player.Move(movement.Destination);
             EventManager.FireEvent("OnPlayerMove");
 
             return;
         }
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
+        if (!session.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
             return;
 
         // Set source from movement
@@ -71,7 +71,7 @@ internal class EntityUpdateMovementResponse : IPacketHandler
             return;
         }
 
-        if (Game.Player.Vehicle?.UniqueId == uniqueId)
+        if (session.Player.Vehicle?.UniqueId == uniqueId)
             EventManager.FireEvent("OnVehicleMove");
         else
             EventManager.FireEvent("OnEntityMove", uniqueId);

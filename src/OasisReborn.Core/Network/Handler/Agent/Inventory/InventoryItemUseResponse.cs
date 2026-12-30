@@ -25,7 +25,7 @@ internal class InventoryItemUseResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 0x01)
             return;
@@ -33,7 +33,7 @@ internal class InventoryItemUseResponse : IPacketHandler
         var sourceSlot = packet.ReadByte();
         var newAmount = packet.ReadUShort();
 
-        Game.Player.Inventory.UpdateItemAmount(sourceSlot, newAmount);
+        session.Player.Inventory.UpdateItemAmount(sourceSlot, newAmount);
 
         EventManager.FireEvent("OnUseItem", sourceSlot);
     }

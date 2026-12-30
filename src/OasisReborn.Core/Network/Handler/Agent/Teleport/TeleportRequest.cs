@@ -29,7 +29,7 @@ internal class TeleportRequest : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var teleporterUniqueId = packet.ReadUInt();
         var teleportType = (TeleportType)packet.ReadByte();
@@ -41,12 +41,12 @@ internal class TeleportRequest : IPacketHandler
 
         var destination = packet.ReadUInt();
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(teleporterUniqueId, out var portal))
+        if (!session.SpawnManager.TryGetEntity<SpawnedBionic>(teleporterUniqueId, out var portal))
             return;
 
-        Game.Player.Teleportation = new Teleportation
+        session.Player.Teleportation = new Teleportation
         {
-            Destination = Game.ReferenceManager.TeleportData.FirstOrDefault(t => t.ID == destination),
+            Destination = session.ReferenceManager.TeleportData.FirstOrDefault(t => t.ID == destination),
         };
 
         EventManager.FireEvent("OnRequestTeleport", destination, portal.Record.CodeName);

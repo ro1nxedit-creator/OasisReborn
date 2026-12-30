@@ -25,7 +25,7 @@ internal class SkillMasteryLearnResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var result = packet.ReadByte();
 
@@ -35,7 +35,7 @@ internal class SkillMasteryLearnResponse : IPacketHandler
         var masteryId = packet.ReadUInt();
         var level = packet.ReadByte();
 
-        Game.Player.Skills.UpdateMasteryLevel(masteryId, level);
-        EventManager.FireEvent("OnLearnSkillMastery", Game.Player.Skills.GetMasteryInfoById(masteryId));
+        session.Player.Skills.UpdateMasteryLevel(masteryId, level);
+        EventManager.FireEvent("OnLearnSkillMastery", session.Player.Skills.GetMasteryInfoById(masteryId));
     }
 }

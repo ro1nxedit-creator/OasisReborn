@@ -28,14 +28,14 @@ internal class CharacterDataEndResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.SpawnManager.Clear();
+        session.SpawnManager.Clear();
 
-        packet = Game.ChunkedPacket;
+        packet = session.ChunkedPacket;
         packet.Lock();
 
-        if (Game.ClientType >= GameClientType.Thailand)
+        if (session.ClientType >= GameClientType.Thailand)
             packet.ReadUInt(); // serverTimestamp
 
         var modelId = packet.ReadUInt();
@@ -55,7 +55,7 @@ internal class CharacterDataEndResponse : IPacketHandler
         character.Mana = packet.ReadInt();
         character.AutoInverstExperience = (AutoInverstType)packet.ReadByte();
 
-        if (Game.ClientType == GameClientType.Chinese_Old)
+        if (session.ClientType == GameClientType.Chinese_Old)
             character.DailyPK = (byte)packet.ReadUShort();
         else
             character.DailyPK = packet.ReadByte();
@@ -63,57 +63,57 @@ internal class CharacterDataEndResponse : IPacketHandler
         character.TotalPK = packet.ReadUShort();
         character.PKPenaltyPoint = packet.ReadUInt();
 
-        if (Game.ClientType >= GameClientType.Thailand)
+        if (session.ClientType >= GameClientType.Thailand)
             character.BerzerkLevel = packet.ReadByte();
 
-        if (Game.ClientType > GameClientType.Thailand)
+        if (session.ClientType > GameClientType.Thailand)
             /*character.PvpFlag = (PvpFlag)*/packet.ReadByte();
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (session.ClientType >= GameClientType.Chinese)
         {
-            if (Game.ClientType != GameClientType.Chinese)
+            if (session.ClientType != GameClientType.Chinese)
                 packet.ReadByte();
 
             packet.ReadUInt(); //You can use VIP service until this time
             packet.ReadByte();
 
             if (
-                Game.ClientType == GameClientType.Turkey
-                || Game.ClientType == GameClientType.VTC_Game
-                || Game.ClientType == GameClientType.RuSro
-                || Game.ClientType == GameClientType.Taiwan
+                session.ClientType == GameClientType.Turkey
+                || session.ClientType == GameClientType.VTC_Game
+                || session.ClientType == GameClientType.RuSro
+                || session.ClientType == GameClientType.Taiwan
             )
                 packet.ReadUInt();
 
-            if (Game.ClientType == GameClientType.Rigid)
+            if (session.ClientType == GameClientType.Rigid)
                 packet.ReadBytes(12);
 
-            if (Game.ClientType == GameClientType.VTC_Game)
+            if (session.ClientType == GameClientType.VTC_Game)
                 packet.ReadByte(); // ??
 
-            if (Game.ClientType == GameClientType.Taiwan)
+            if (session.ClientType == GameClientType.Taiwan)
                 packet.ReadBytes(5);
 
             var serverCap = packet.ReadByte();
             Log.Notify($"The game server cap is {serverCap}!");
 
             if (
-                Game.ClientType != GameClientType.Korean
-                && Game.ClientType != GameClientType.Chinese
-                && Game.ClientType != GameClientType.Japanese
+                session.ClientType != GameClientType.Korean
+                && session.ClientType != GameClientType.Chinese
+                && session.ClientType != GameClientType.Japanese
             )
                 packet.ReadUShort();
         }
 
         character.Inventory = new CharacterInventory(packet);
 
-        if (Game.ClientType >= GameClientType.Thailand)
+        if (session.ClientType >= GameClientType.Thailand)
             character.Avatars = new InventoryItemCollection(packet);
         else
             character.Avatars = new InventoryItemCollection(5);
 
         // JOB2
-        if (Game.ClientType > GameClientType.Vietnam)
+        if (session.ClientType > GameClientType.Vietnam)
         {
             character.Job2SpecialtyBag = new InventoryItemCollection(packet);
 
@@ -125,7 +125,7 @@ internal class CharacterDataEndResponse : IPacketHandler
 
         packet.ReadByte(); // Unknown
 
-        if (Game.ClientType > GameClientType.Thailand)
+        if (session.ClientType > GameClientType.Thailand)
         {
             var collectionBookStartedThemeCount = packet.ReadUInt();
             for (var i = 0; i < collectionBookStartedThemeCount; i++)
@@ -144,28 +144,28 @@ internal class CharacterDataEndResponse : IPacketHandler
         character.OnTransport = packet.ReadBool(); //On transport?
         character.InCombat = packet.ReadBool();
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (session.ClientType >= GameClientType.Chinese)
             packet.ReadByte();
 
         if (character.OnTransport)
             character.TransportUniqueId = packet.ReadUInt();
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (session.ClientType >= GameClientType.Chinese)
             packet.ReadUInt(); //unkUint2 i think it is using for balloon event or buff for events
 
-        if (Game.ClientType > GameClientType.Vietnam)
+        if (session.ClientType > GameClientType.Vietnam)
             packet.ReadByte();
 
         packet.ReadByte(); //PVP dress for the CTF event //0 = Red Side, 1 = Blue Side, 0xFF = None
 
         if (
-            Game.ClientType > GameClientType.Chinese
-            && Game.ClientType != GameClientType.Global
-            && Game.ClientType != GameClientType.Rigid
-            && Game.ClientType != GameClientType.RuSro
-            && Game.ClientType != GameClientType.Korean
-            && Game.ClientType != GameClientType.VTC_Game
-            && Game.ClientType != GameClientType.Japanese
+            session.ClientType > GameClientType.Chinese
+            && session.ClientType != GameClientType.Global
+            && session.ClientType != GameClientType.Rigid
+            && session.ClientType != GameClientType.RuSro
+            && session.ClientType != GameClientType.Korean
+            && session.ClientType != GameClientType.VTC_Game
+            && session.ClientType != GameClientType.Japanese
         )
         {
             packet.ReadByte(); // 0xFF
@@ -174,23 +174,23 @@ internal class CharacterDataEndResponse : IPacketHandler
         }
 
         //GuideFlag
-        if (Game.ClientType >= GameClientType.Thailand)
+        if (session.ClientType >= GameClientType.Thailand)
             packet.ReadULong();
         else
             packet.ReadUInt();
 
         if (
-            Game.ClientType == GameClientType.Chinese_Old
-            || Game.ClientType == GameClientType.Chinese
-            || Game.ClientType == GameClientType.Global
-            || Game.ClientType == GameClientType.RuSro
-            || Game.ClientType == GameClientType.Korean
-            || Game.ClientType == GameClientType.VTC_Game
-            || Game.ClientType == GameClientType.Japanese
+            session.ClientType == GameClientType.Chinese_Old
+            || session.ClientType == GameClientType.Chinese
+            || session.ClientType == GameClientType.Global
+            || session.ClientType == GameClientType.RuSro
+            || session.ClientType == GameClientType.Korean
+            || session.ClientType == GameClientType.VTC_Game
+            || session.ClientType == GameClientType.Japanese
         )
             packet.ReadByte();
 
-        if (Game.ClientType == GameClientType.Chinese)
+        if (session.ClientType == GameClientType.Chinese)
             packet.ReadByte();
 
         character.JID = packet.ReadUInt();
@@ -199,16 +199,16 @@ internal class CharacterDataEndResponse : IPacketHandler
         // Load Notification sound settings
 
         //Set instance..
-        Game.Player = character;
-        Game.ChunkedPacket = null;
+        session.Player = character;
+        session.ChunkedPacket = null;
 
         EventManager.FireEvent("OnLoadCharacter");
 
 
-        if (!Game.Clientless)
+        if (!session.Clientless)
             return;
 
-        Game.Packets.SendPacket(new Packet(0x3012), PacketDestination.Server);
-        Game.Ready = true;
+        session.Packets.SendPacket(new Packet(0x3012), PacketDestination.Server);
+        session.Ready = true;
     }
 }

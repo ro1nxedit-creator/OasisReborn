@@ -26,18 +26,18 @@ internal class EntityUpdateAngleResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
         var angle = packet.ReadShort();
 
-        if (Game.Player.UniqueId == uniqueId)
+        if (session.Player.UniqueId == uniqueId)
         {
-            Game.Player.SetAngle(angle);
+            session.Player.SetAngle(angle);
             return;
         }
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
+        if (!session.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
             return;
 
         entity.SetAngle(angle);

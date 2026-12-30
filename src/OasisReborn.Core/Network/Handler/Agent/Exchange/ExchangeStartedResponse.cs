@@ -13,12 +13,12 @@ internal class ExchangeStartedResponse : IPacketHandler
     public PacketDestination Destination => PacketDestination.Client;
 
     /// <inheritdoc />
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var playerUniqueId = packet.ReadUInt();
-        Game.Player.Exchange = new ExchangeInstance(playerUniqueId);
+        session.Player.Exchange = new ExchangeInstance(playerUniqueId);
 
-        Log.Notify($"Started exchanging with the player {Game.Player.Exchange.ExchangePlayer.Name}");
+        Log.Notify($"Started exchanging with the player {session.Player.Exchange.ExchangePlayer.Name}");
 
         EventManager.FireEvent("OnStartExchange");
     }

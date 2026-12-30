@@ -23,12 +23,12 @@ internal class CharacterDataBeginResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.Player?.StopMoving();
-        Game.ChunkedPacket = new Packet(0);
+        session.Player?.StopMoving();
+        session.ChunkedPacket = new Packet(0);
 
-        if (Game.Clientless)
-            Game.Ready = false;
+        if (session.Clientless)
+            session.Ready = false;
     }
 }

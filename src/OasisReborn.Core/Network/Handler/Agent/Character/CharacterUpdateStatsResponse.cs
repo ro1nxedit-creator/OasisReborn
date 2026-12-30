@@ -25,9 +25,9 @@ internal class CharacterUpdateStatsResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        var player = Game.Player;
+        var player = session.Player;
         player.PhysicalAttackMin = packet.ReadUInt();
         player.PhysicalAttackMax = packet.ReadUInt();
         player.MagicalAttackMin = packet.ReadUInt();

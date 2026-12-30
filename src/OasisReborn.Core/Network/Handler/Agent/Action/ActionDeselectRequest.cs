@@ -23,15 +23,15 @@ internal class ActionDeselectRequest : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var entityId = packet.ReadUInt();
 
         if (
-            Game.Player.State.DialogState is { IsInDialog: true }
-            && Game.Player.State.DialogState.Npc != null
-            && Game.Player.State.DialogState.Npc.UniqueId == entityId
+            session.Player.State.DialogState is { IsInDialog: true }
+            && session.Player.State.DialogState.Npc != null
+            && session.Player.State.DialogState.Npc.UniqueId == entityId
         )
-            Game.Player.State.DialogState.RequestedCloseNpcId = entityId;
+            session.Player.State.DialogState.RequestedCloseNpcId = entityId;
     }
 }

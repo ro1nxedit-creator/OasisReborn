@@ -27,12 +27,12 @@ internal class CosDataResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
         var objectId = packet.ReadUInt();
 
-        var objChar = Game.ReferenceManager.GetRefObjChar(objectId);
+        var objChar = session.ReferenceManager.GetRefObjChar(objectId);
         if (objChar.TypeID2 == 2 && objChar.TypeID3 == 3)
         {
             var hp = packet.ReadInt();
@@ -43,7 +43,7 @@ internal class CosDataResponse : IPacketHandler
             {
                 case 1:
 
-                    Game.Player.Transport = new Transport
+                    session.Player.Transport = new Transport
                     {
                         Id = objectId,
                         UniqueId = uniqueId,
@@ -51,16 +51,16 @@ internal class CosDataResponse : IPacketHandler
                         MaxHealth = maxHp,
                     };
 
-                    Game.Player.StopMoving();
-                    Game.Player.SetSpeed(objChar.Speed1, objChar.Speed2);
+                    session.Player.StopMoving();
+                    session.Player.SetSpeed(objChar.Speed1, objChar.Speed2);
 
                     EventManager.FireEvent("OnSummonTransport");
-                    EventManager.FireEvent("OnSummonCos", Game.Player.Transport);
+                    EventManager.FireEvent("OnSummonCos", session.Player.Transport);
 
                     break;
                 case 2:
 
-                    Game.Player.JobTransport = new JobTransport
+                    session.Player.JobTransport = new JobTransport
                     {
                         Id = objectId,
                         UniqueId = uniqueId,
@@ -71,30 +71,30 @@ internal class CosDataResponse : IPacketHandler
                     };
 
                     EventManager.FireEvent("OnSummonJobTransport");
-                    EventManager.FireEvent("OnSummonCos", Game.Player.JobTransport);
+                    EventManager.FireEvent("OnSummonCos", session.Player.JobTransport);
 
-                    Game.Player.StopMoving();
-                    Game.Player.SetSpeed(objChar.Speed1, objChar.Speed2);
+                    session.Player.StopMoving();
+                    session.Player.SetSpeed(objChar.Speed1, objChar.Speed2);
 
                     break;
                 case 3:
 
-                    Game.Player.Growth = new Growth
+                    session.Player.Growth = new Growth
                     {
                         Id = objectId,
                         UniqueId = uniqueId,
                         Health = hp,
                         MaxHealth = maxHp,
                     };
-                    Game.Player.Growth.Deserialize(packet);
+                    session.Player.Growth.Deserialize(packet);
 
                     EventManager.FireEvent("OnSummonGrowth");
-                    EventManager.FireEvent("OnSummonCos", Game.Player.Growth);
+                    EventManager.FireEvent("OnSummonCos", session.Player.Growth);
 
                     break;
                 case 4:
 
-                    Game.Player.AbilityPet = new Ability
+                    session.Player.AbilityPet = new Ability
                     {
                         Id = objectId,
                         UniqueId = uniqueId,
@@ -102,14 +102,14 @@ internal class CosDataResponse : IPacketHandler
                         MaxHealth = maxHp,
                     };
 
-                    Game.Player.AbilityPet.Deserialize(packet);
-                    EventManager.FireEvent("OnSummonCos", Game.Player.AbilityPet);
+                    session.Player.AbilityPet.Deserialize(packet);
+                    EventManager.FireEvent("OnSummonCos", session.Player.AbilityPet);
                     EventManager.FireEvent("OnSummonAbility");
 
                     break;
                 case 9:
 
-                    Game.Player.Fellow = new Fellow
+                    session.Player.Fellow = new Fellow
                     {
                         Id = objectId,
                         UniqueId = uniqueId,
@@ -117,8 +117,8 @@ internal class CosDataResponse : IPacketHandler
                         MaxHealth = maxHp,
                     };
 
-                    Game.Player.Fellow.Deserialize(packet);
-                    EventManager.FireEvent("OnSummonCos", Game.Player.Fellow);
+                    session.Player.Fellow.Deserialize(packet);
+                    EventManager.FireEvent("OnSummonCos", session.Player.Fellow);
 
                     break;
             }

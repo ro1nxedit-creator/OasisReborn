@@ -25,10 +25,10 @@ internal class PartyAutoRefuseResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        if (Game.Party.HasPendingRequest)
-            Game.AcceptanceRequest = null;
+        if (session.Party.HasPendingRequest)
+            session.AcceptanceRequest = null;
 
         EventManager.FireEvent("OnPartyRequestRefused");
     }

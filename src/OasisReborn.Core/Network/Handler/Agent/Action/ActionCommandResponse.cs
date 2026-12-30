@@ -7,7 +7,7 @@ internal class ActionCommandResponse : IPacketHandler
     ///     Invokes the specified packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 0x01)
             return;

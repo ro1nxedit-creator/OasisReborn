@@ -27,18 +27,18 @@ internal class EntitySourcePositionUpdate : IPacketHandler
     ///     Invoke the packet handler
     /// </summary>
     /// <param name="packet"></param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var position = Position.FromPacket(packet);
         var uniqueId = packet.ReadUInt();
 
-        if (uniqueId == Game.Player.UniqueId)
+        if (uniqueId == session.Player.UniqueId)
         {
-            Game.Player.SetSource(position);
+            session.Player.SetSource(position);
             return;
         }
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
+        if (!session.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
             return;
 
         entity.SetSource(position);

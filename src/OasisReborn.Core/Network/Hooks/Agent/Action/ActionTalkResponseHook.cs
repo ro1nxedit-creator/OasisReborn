@@ -26,9 +26,9 @@ internal class ActionTalkResponseHook : IPacketHook
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(Sessions.BotSession session, Packet packet)
     {
-        //if (Kernel.Bot.Running || Game.ShoppingManager.Running)
+        //if (Kernel.Bot.Running || session.ShoppingManager.Running)
         //    return null;
 
         return packet;

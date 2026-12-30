@@ -1,4 +1,4 @@
-﻿namespace OasisReborn.Core.Network;
+namespace OasisReborn.Core.Network;
 
 /// <summary>
 ///     Every packet handler has to inerhit this interface.
@@ -25,5 +25,5 @@ public interface IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    void Invoke(Packet packet);
+    void Invoke(Sessions.BotSession session, Packet packet);
 }

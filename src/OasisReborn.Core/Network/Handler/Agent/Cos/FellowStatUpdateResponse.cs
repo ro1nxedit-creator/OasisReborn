@@ -23,11 +23,11 @@ public class FellowStatUpdateResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
 
-        var fellow = Game.Player.Fellow;
+        var fellow = session.Player.Fellow;
         if (fellow?.UniqueId != uniqueId)
             return;
 

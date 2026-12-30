@@ -25,22 +25,22 @@ internal class GameResetRequest : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        Game.Ready = false;
+        session.Ready = false;
         Log.Debug("Game client is loading...");
 
-        if (Game.Clientless)
+        if (session.Clientless)
         {
             Packet gameResetResponse = new Packet(0x34B6);
-            Game.Packets.SendPacket(gameResetResponse, PacketDestination.Server);
+            session.Packets.SendPacket(gameResetResponse, PacketDestination.Server);
         }
 
-        if (Game.Player.Teleportation == null)
+        if (session.Player.Teleportation == null)
             return;
 
-        Game.Player.Teleportation.IsTeleporting = true;
-        Game.Player.State.DialogState = null;
+        session.Player.Teleportation.IsTeleporting = true;
+        session.Player.State.DialogState = null;
 
         EventManager.FireEvent("OnTeleportStart");
     }

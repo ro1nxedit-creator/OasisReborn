@@ -10,9 +10,9 @@ internal class ChatResponseHook : IPacketHook
 
     public PacketDestination Destination => PacketDestination.Client;
 
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
-        if (!Game.Clientless && Bundle.Chat.IgnoreChatResponsePacket)
+        if (!session.Clientless && Bundle.Chat.IgnoreChatResponsePacket)
         {
             Bundle.Chat.IgnoreChatResponsePacket = false;
             return null;

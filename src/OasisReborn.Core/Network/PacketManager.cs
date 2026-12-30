@@ -18,6 +18,11 @@ public sealed class PacketManager
     /// </summary>
     public Action<Packet, PacketDestination>? Send { get; set; }
 
+    /// <summary>
+    ///     The session that owns this manager; the handlers receive it.
+    /// </summary>
+    public Sessions.BotSession? Session { get; internal set; }
+
     public IReadOnlyList<IPacketHandler> Handlers => _handlers;
 
     public IReadOnlyList<IPacketHook> Hooks => _hooks;
@@ -37,7 +42,7 @@ public sealed class PacketManager
     {
         foreach (var handler in _handlers.Where(h => h != null && h.Opcode == packet.Opcode && h.Destination == destination).ToList())
         {
-            handler.Invoke(packet);
+            handler.Invoke(Session!, packet);
             packet.SeekRead(0, SeekOrigin.Begin);
         }
     }
@@ -48,7 +53,7 @@ public sealed class PacketManager
     public Packet CallHook(Packet packet, PacketDestination destination)
     {
         foreach (var hook in _hooks.Where(h => packet != null && h.Opcode == packet.Opcode && h.Destination == destination).ToList())
-            packet = hook.ReplacePacket(packet);
+            packet = hook.ReplacePacket(Session!, packet);
 
         return packet;
     }

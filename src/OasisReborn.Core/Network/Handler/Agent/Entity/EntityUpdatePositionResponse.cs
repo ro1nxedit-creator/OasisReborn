@@ -27,18 +27,18 @@ internal class EntityUpdatePositionResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
         var position = Position.FromPacket(packet);
-        if (uniqueId == Game.Player.UniqueId)
+        if (uniqueId == session.Player.UniqueId)
         {
-            Game.Player.StopMoving(position);
+            session.Player.StopMoving(position);
 
             return;
         }
 
-        if (!Game.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
+        if (!session.SpawnManager.TryGetEntity<SpawnedEntity>(uniqueId, out var entity))
             return;
 
         entity.StopMoving(position);

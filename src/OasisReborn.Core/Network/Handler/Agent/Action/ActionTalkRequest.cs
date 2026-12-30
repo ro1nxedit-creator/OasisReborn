@@ -12,12 +12,12 @@ internal class ActionTalkRequest : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var entityId = packet.ReadUInt();
         var option = (TalkOption)packet.ReadByte();
 
-        Game.Player.State.DialogState = new DialogState { RequestedNpcId = entityId, TalkOption = option };
+        session.Player.State.DialogState = new DialogState { RequestedNpcId = entityId, TalkOption = option };
 
         EventManager.FireEvent("OnTalkRequest", entityId, option);
     }

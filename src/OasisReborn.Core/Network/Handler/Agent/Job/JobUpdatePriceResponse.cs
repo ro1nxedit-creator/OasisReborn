@@ -26,18 +26,18 @@ internal class JobUpdatePriceResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var itemCount = packet.ReadByte();
 
-        Game.Player.TradeInfo.Prices = new Dictionary<uint, uint>(itemCount);
+        session.Player.TradeInfo.Prices = new Dictionary<uint, uint>(itemCount);
 
         for (var i = 0; i < itemCount; i++)
         {
             var itemId = packet.ReadUInt();
             var sellPrice = packet.ReadUInt();
 
-            Game.Player.TradeInfo.Prices.Add(itemId, sellPrice);
+            session.Player.TradeInfo.Prices.Add(itemId, sellPrice);
         }
 
         EventManager.FireEvent("OnUpdateJobPrices");

@@ -12,9 +12,9 @@ namespace OasisReborn.Engine.Plugins.Protection.Network.Handler
 
         public PacketDestination Destination => PacketDestination.Client;
 
-        public void Invoke(Packet packet)
+        public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
         {
-            if (Game.ClientType == GameClientType.VTC_Game)
+            if (session.ClientType == GameClientType.VTC_Game)
             {
                 uint serviceFatigueSecondsSpent = packet.ReadUInt();
                 packet.ReadByte(); //serviceFatigue type or color of bar (0x80 - 100%, 0x00 - 50%)

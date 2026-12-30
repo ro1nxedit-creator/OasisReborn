@@ -27,13 +27,13 @@ internal class PartyCreateFromMatching : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var party = new Objects.Party.Party { Members = new List<PartyMember>() };
 
         packet.ReadByte(); //FF
 
-        if (Game.ClientType > GameClientType.Thailand)
+        if (session.ClientType > GameClientType.Thailand)
             packet.ReadUInt(); // partyId
 
         var leaderId = packet.ReadUInt();
@@ -46,7 +46,7 @@ internal class PartyCreateFromMatching : IPacketHandler
 
         party.Leader = party.GetMemberById(leaderId);
 
-        Game.Party = party;
+        session.Party = party;
         EventManager.FireEvent("OnPartyData");
     }
 }

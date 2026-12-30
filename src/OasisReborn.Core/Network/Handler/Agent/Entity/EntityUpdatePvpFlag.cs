@@ -11,7 +11,7 @@ namespace OasisReborn.Core.Network.Handler.Agent.Entity
 
         public PacketDestination Destination => PacketDestination.Client;
 
-        public void Invoke(Packet packet)
+        public void Invoke(Sessions.BotSession session, Packet packet)
         {
             if (!packet.ReadBool())
                 return;
@@ -19,15 +19,15 @@ namespace OasisReborn.Core.Network.Handler.Agent.Entity
             var uniqueId = packet.ReadUInt();
             var flag = (PvpFlag)packet.ReadByte();
 
-            if (Game.Player.UniqueId == uniqueId)
+            if (session.Player.UniqueId == uniqueId)
             {
-                var oldFlag = Game.Player.PvpFlag;
-                Game.Player.PvpFlag = flag;
+                var oldFlag = session.Player.PvpFlag;
+                session.Player.PvpFlag = flag;
                 Log.Notify($"Player pvp status updated from {oldFlag} to {flag}");
                 return;
             }
 
-            var entity = Game.SpawnManager.GetEntity<SpawnedPlayer>(uniqueId);
+            var entity = session.SpawnManager.GetEntity<SpawnedPlayer>(uniqueId);
             if (entity == null)
                 return;
 

@@ -25,13 +25,13 @@ internal class SkillWithdrawRequest : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         packet.ReadUInt(); //withdrawingItemId
         var skillId = packet.ReadUInt();
         var level = packet.ReadByte();
 
-        Game.Player.Skills.PendingWithdrawSkill = skillId;
+        session.Player.Skills.PendingWithdrawSkill = skillId;
         EventManager.FireEvent("OnWithdrawSkillRequest", skillId, level);
     }
 }

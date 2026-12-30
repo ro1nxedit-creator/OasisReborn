@@ -5,7 +5,7 @@ namespace OasisReborn.Core.Network.Handler.Agent.Alchemy;
 
 internal class ElixirAckResponseHandler : IPacketHandler
 {
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         GenericAlchemyAckResponse.Invoke(packet, AlchemyType.Elixir);
     }

@@ -10,7 +10,7 @@ namespace OasisReborn.Engine.Plugins.General.PacketHandler
 
         public PacketDestination Destination => PacketDestination.Server;
 
-        public Packet ReplacePacket(Packet packet)
+        public Packet ReplacePacket(OasisReborn.Core.Sessions.BotSession session, Packet packet)
         {
             AutoLogin.Cts?.Cancel();
             return packet;

@@ -8,6 +8,8 @@ namespace OasisReborn.Core.Network.Handler.Agent.Inventory;
 
 internal class InventoryUpdateItemResponse : IPacketHandler
 {
+
+    private Sessions.BotSession _session;
     /// <summary>
     ///     Gets or sets the opcode.
     /// </summary>
@@ -28,9 +30,10 @@ internal class InventoryUpdateItemResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        if (Game.ClientType == GameClientType.Global || Game.ClientType == GameClientType.RuSro)
+        _session = session;
+        if (_session.ClientType == GameClientType.Global || _session.ClientType == GameClientType.RuSro)
         {
             InvokeModernClients(packet);
             return;
@@ -39,12 +42,12 @@ internal class InventoryUpdateItemResponse : IPacketHandler
         InvokeLegacy(packet);
     }
 
-    private static void InvokeLegacy(Packet packet)
+    private void InvokeLegacy(Packet packet)
     {
         var sourceSlot = packet.ReadByte();
         var itemUpdateFlag = (ItemUpdateFlag)packet.ReadByte();
 
-        var item = Game.Player.Inventory.GetItemAt(sourceSlot);
+        var item = _session.Player.Inventory.GetItemAt(sourceSlot);
         if (item == null)
             return;
 
@@ -84,7 +87,7 @@ internal class InventoryUpdateItemResponse : IPacketHandler
         EventManager.FireEvent("OnUpdateInventoryItem", sourceSlot);
     }
 
-    private static void InvokeModernClients(Packet packet)
+    private void InvokeModernClients(Packet packet)
     {
         var updateType = packet.ReadByte();
 
@@ -98,7 +101,7 @@ internal class InventoryUpdateItemResponse : IPacketHandler
 
             ApplyModernClientsContainerUpdate(packet, containerItem, updateFlags);
 
-            if (containerItem != null && ReferenceEquals(inventory, Game.Player.Inventory))
+            if (containerItem != null && ReferenceEquals(inventory, _session.Player.Inventory))
                 EventManager.FireEvent("OnUpdateInventoryItem", containerSlot);
 
             return;
@@ -106,7 +109,7 @@ internal class InventoryUpdateItemResponse : IPacketHandler
 
         var sourceSlot = packet.ReadByte();
         var itemUpdateFlags = (ModernItemUpdateFlag)packet.ReadUShort();
-        var item = Game.Player.Inventory.GetItemAt(sourceSlot);
+        var item = _session.Player.Inventory.GetItemAt(sourceSlot);
         if (item == null)
             return;
 
@@ -114,7 +117,7 @@ internal class InventoryUpdateItemResponse : IPacketHandler
         EventManager.FireEvent("OnUpdateInventoryItem", sourceSlot);
     }
 
-    private static void ApplyModernClientsContainerUpdate(
+    private void ApplyModernClientsContainerUpdate(
         Packet packet,
         InventoryItem item,
         ModernItemUpdateFlag updateFlags
@@ -131,7 +134,7 @@ internal class InventoryUpdateItemResponse : IPacketHandler
             ReadBindingOptions(packet, item);
     }
 
-    private static void ApplyModernClientsItemUpdate(
+    private void ApplyModernClientsItemUpdate(
         Packet packet,
         InventoryItem item,
         byte sourceSlot,
@@ -172,7 +175,7 @@ internal class InventoryUpdateItemResponse : IPacketHandler
         }
     }
 
-    private static void ReadMagicOptions(Packet packet, InventoryItem item)
+    private void ReadMagicOptions(Packet packet, InventoryItem item)
     {
         item.MagicOptions = new List<MagicOptionInfo>();
 
@@ -181,7 +184,7 @@ internal class InventoryUpdateItemResponse : IPacketHandler
             item.MagicOptions.Add(MagicOptionInfo.FromPacket(packet));
     }
 
-    private static void ReadBindingOptions(Packet packet, InventoryItem item)
+    private void ReadBindingOptions(Packet packet, InventoryItem item)
     {
         item ??= new InventoryItem();
         item.BindingOptions = new List<BindingOption>();
@@ -196,22 +199,22 @@ internal class InventoryUpdateItemResponse : IPacketHandler
         }
     }
 
-    private static InventoryItemCollection GetInventoryForObject(uint objectId)
+    private InventoryItemCollection GetInventoryForObject(uint objectId)
     {
-        if (Game.Player.UniqueId == objectId)
-            return Game.Player.Inventory;
+        if (_session.Player.UniqueId == objectId)
+            return _session.Player.Inventory;
 
-        if (Game.Player.AbilityPet?.UniqueId == objectId)
-            return Game.Player.AbilityPet.Inventory;
+        if (_session.Player.AbilityPet?.UniqueId == objectId)
+            return _session.Player.AbilityPet.Inventory;
 
-        if (Game.Player.Fellow?.UniqueId == objectId)
-            return Game.Player.Fellow.Inventory;
+        if (_session.Player.Fellow?.UniqueId == objectId)
+            return _session.Player.Fellow.Inventory;
 
-        if (Game.Player.Growth?.UniqueId == objectId)
-            return Game.Player.Growth.Inventory;
+        if (_session.Player.Growth?.UniqueId == objectId)
+            return _session.Player.Growth.Inventory;
 
-        if (Game.Player.Vehicle?.UniqueId == objectId)
-            return Game.Player.Vehicle.Inventory;
+        if (_session.Player.Vehicle?.UniqueId == objectId)
+            return _session.Player.Vehicle.Inventory;
 
         return null;
     }

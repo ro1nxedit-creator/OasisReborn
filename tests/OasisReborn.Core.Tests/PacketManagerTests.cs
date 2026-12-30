@@ -1,4 +1,5 @@
 using OasisReborn.Core.Network;
+using OasisReborn.Core.Sessions;
 using Xunit;
 
 namespace OasisReborn.Core.Tests;
@@ -11,10 +12,12 @@ public class PacketManagerTests
         public PacketDestination Destination => PacketDestination.Server;
         public int Calls { get; private set; }
         public int Value { get; private set; }
+        public BotSession LastSession { get; private set; }
 
-        public void Invoke(Packet packet)
+        public void Invoke(BotSession session, Packet packet)
         {
             Calls++;
+            LastSession = session;
             Value = packet.ReadInt();
         }
     }
@@ -24,7 +27,7 @@ public class PacketManagerTests
         public ushort Opcode => 0x2000;
         public PacketDestination Destination => PacketDestination.Client;
 
-        public Packet ReplacePacket(Packet packet) => new Packet(0x2001);
+        public Packet ReplacePacket(BotSession session, Packet packet) => new Packet(0x2001);
     }
 
     [Fact]
@@ -120,5 +123,21 @@ public class PacketManagerTests
         Assert.Equal(9, value);
         Assert.True(callback.IsCompleted);
         Assert.True(callback.IsClosed);
+    }
+
+    [Fact]
+    public void CallHandler_passes_the_session_that_owns_the_manager()
+    {
+        var session = new BotSession { Name = "HandlerSession" };
+        var handler = new ReadIntHandler();
+        session.Packets.RegisterHandler(handler);
+
+        var packet = new Packet(0x1000);
+        packet.WriteInt(5);
+        packet.Lock();
+
+        session.Packets.CallHandler(packet, PacketDestination.Server);
+
+        Assert.Same(session, handler.LastSession);
     }
 }

@@ -25,16 +25,16 @@ internal class QuestAbandonResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() == 0x01)
         {
             var questId = packet.ReadUInt();
 
-            if (!Game.Player.QuestLog.ActiveQuests.TryGetValue(questId, out var playerQuest))
+            if (!session.Player.QuestLog.ActiveQuests.TryGetValue(questId, out var playerQuest))
                 return;
 
-            Game.Player.QuestLog.ActiveQuests.Remove(questId);
+            session.Player.QuestLog.ActiveQuests.Remove(questId);
 
             Log.Notify($"Abandoned quest [{playerQuest.Quest.GetTranslatedName()}]");
         }

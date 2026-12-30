@@ -24,15 +24,15 @@ internal class CosActionRequestHook : IPacketHook
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public Packet ReplacePacket(Packet packet)
+    public Packet ReplacePacket(Sessions.BotSession session, Packet packet)
     {
         var uniqueId = packet.ReadUInt();
         var type = packet.ReadByte();
 
         if (
             Kernel.Bot.Running
-            && Game.Player.HasActiveAbilityPet
-            && Game.Player.AbilityPet.UniqueId == uniqueId
+            && session.Player.HasActiveAbilityPet
+            && session.Player.AbilityPet.UniqueId == uniqueId
             && type == 0x08
         )
             return null;

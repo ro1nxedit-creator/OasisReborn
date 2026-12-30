@@ -25,8 +25,8 @@ internal class AgentLoginResponseRigid : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
-        new AgentLoginResponse().Invoke(packet);
+        new AgentLoginResponse().Invoke(session, packet);
     }
 }

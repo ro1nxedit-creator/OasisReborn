@@ -28,24 +28,24 @@ internal class GatewayLoginRequest : IPacketHandler
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    public void Invoke(Packet packet)
+    public void Invoke(OasisReborn.Core.Sessions.BotSession session, Packet packet)
     {
         packet.ReadByte(); // locale
         packet.ReadString(); //username
         packet.ReadString(); //password
 
         if (
-            (packet.Opcode == 0x610A && Game.ClientType == GameClientType.Turkey)
-            || Game.ClientType == GameClientType.VTC_Game
-            || Game.ClientType == GameClientType.RuSro
-            || Game.ClientType == GameClientType.Japanese
-            || Game.ClientType == GameClientType.Taiwan
+            (packet.Opcode == 0x610A && session.ClientType == GameClientType.Turkey)
+            || session.ClientType == GameClientType.VTC_Game
+            || session.ClientType == GameClientType.RuSro
+            || session.ClientType == GameClientType.Japanese
+            || session.ClientType == GameClientType.Taiwan
         )
-            Game.MacAddress = packet.ReadBytes(6); //reassigned in case of manual login when auto is enabled
+            session.MacAddress = packet.ReadBytes(6); //reassigned in case of manual login when auto is enabled
 
         var shardId = packet.ReadUShort();
 
-        if (Game.ClientType == GameClientType.Chinese)
+        if (session.ClientType == GameClientType.Chinese)
         {
             if (packet.Remaining >= 8)
             {
@@ -56,7 +56,7 @@ internal class GatewayLoginRequest : IPacketHandler
                     packet.ReadBytes((int)ticketLength); // ticket
             }
         }
-        else if (Game.ClientType >= GameClientType.Chinese)
+        else if (session.ClientType >= GameClientType.Chinese)
             packet.ReadByte(); // channel
 
         Serverlist.SetJoining(shardId);

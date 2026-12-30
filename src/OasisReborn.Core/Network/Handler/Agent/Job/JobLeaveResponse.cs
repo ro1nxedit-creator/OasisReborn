@@ -26,14 +26,14 @@ internal class JobLeaveResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var result = packet.ReadByte();
 
         if (result != 1)
             return;
 
-        Game.Player.JobInformation = new JobInfo { Type = JobType.None };
+        session.Player.JobInformation = new JobInfo { Type = JobType.None };
 
         Log.Notify("[Job] Left previous job guild.");
 

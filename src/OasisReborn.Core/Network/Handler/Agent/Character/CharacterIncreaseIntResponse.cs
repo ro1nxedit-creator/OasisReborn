@@ -25,12 +25,12 @@ internal class CharacterIncreaseIntResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         if (packet.ReadByte() != 1)
             return;
 
-        Game.Player.StatPoints--;
+        session.Player.StatPoints--;
         EventManager.FireEvent("OnIncreaseIntelligence");
     }
 }

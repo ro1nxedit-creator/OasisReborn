@@ -25,21 +25,21 @@ internal class InventoryGuildStorageDataEndResponse : IPacketHandler
     ///     Handles the packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        if (Game.ChunkedPacket == null)
+        if (session.ChunkedPacket == null)
             return;
 
-        packet = Game.ChunkedPacket;
+        packet = session.ChunkedPacket;
         packet.Lock();
 
-        var storage = Game.Player.GuildStorage;
+        var storage = session.Player.GuildStorage;
         storage.Deserialize(packet);
 
         EventManager.FireEvent("OnGuildStorageData");
 
         Log.Notify($"Found {storage.Count} item(s) in guild storage.");
 
-        Game.ChunkedPacket = null;
+        session.ChunkedPacket = null;
     }
 }

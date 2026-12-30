@@ -11,7 +11,7 @@ internal class ActionBuffRemoveResponse : IPacketHandler
     ///     Invokes the specified packet.
     /// </summary>
     /// <param name="packet">The packet.</param>
-    public void Invoke(Packet packet)
+    public void Invoke(Sessions.BotSession session, Packet packet)
     {
         var buffTokensCount = packet.ReadByte();
 
@@ -21,19 +21,19 @@ internal class ActionBuffRemoveResponse : IPacketHandler
             if (token == 0)
                 continue;
 
-            if (Game.Player.State.TryRemoveActiveBuff(token, out var buff))
+            if (session.Player.State.TryRemoveActiveBuff(token, out var buff))
             {
                 Log.Notify($"The buff [{buff.Record?.GetRealName()}] expired");
 
                 EventManager.FireEvent("OnRemoveBuff", buff);
 
-                var playerSkill = Game.Player.Skills.GetSkillInfoById(buff.Id);
+                var playerSkill = session.Player.Skills.GetSkillInfoById(buff.Id);
                 playerSkill?.Reset();
 
                 continue;
             }
 
-            if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(p => p.State.TryGetActiveBuff(token, out _), out var bionic))
+            if (!session.SpawnManager.TryGetEntity<SpawnedBionic>(p => p.State.TryGetActiveBuff(token, out _), out var bionic))
             {
                 Log.Warn($"{token} not found while trying remove buff with token!");
                 continue;
