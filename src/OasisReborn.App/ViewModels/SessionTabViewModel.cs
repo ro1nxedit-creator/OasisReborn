@@ -1,60 +1,72 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using OasisReborn.Core;
+using OasisReborn.Core.Sessions;
 
 namespace OasisReborn.App.ViewModels;
 
 /// <summary>
-///     One account tab in the main window.
+///     One account tab in the main window, backed by a <see cref="BotSession" />.
 /// </summary>
 public partial class SessionTabViewModel : ObservableObject
 {
-    [ObservableProperty]
-    private string _name = "Nora";
+    public SessionTabViewModel(BotSession session)
+    {
+        Session = session;
+    }
 
-    [ObservableProperty]
-    private int _level = 42;
+    public BotSession Session { get; }
 
-    [ObservableProperty]
-    private SessionState _state = SessionState.Running;
+    public string Name => Session.Name;
 
-    [ObservableProperty]
-    private string _statusText = "Training";
-
-    [ObservableProperty]
-    private string _locationText = "Lv 42 · Jangan South Gate";
-
-    [ObservableProperty]
-    private string _hpText = "1,240 / 1,300";
-
-    [ObservableProperty]
-    private string _mpText = "860 / 900";
-
-    [ObservableProperty]
-    private double _hpPercent = 95;
-
-    [ObservableProperty]
-    private double _mpPercent = 95;
-
-    [ObservableProperty]
-    private string _expPerHour = "1.2M";
-
-    [ObservableProperty]
-    private string _gold = "48,230";
-
-    [ObservableProperty]
-    private string _targetText = "Bandit Archer · 6 m";
-
-    public string LevelText => $"Lv {Level}";
+    public string LevelText => Session.Player != null ? $"Lv {Session.Player.Level}" : "—";
 
     public string StateColor =>
-        State switch
+        Session.State switch
         {
             SessionState.Running => "#3fb6a8",
             SessionState.Connecting => "#d29922",
             SessionState.Error => "#e5534b",
             _ => "#5b6675",
         };
+
+    public string StatusText =>
+        Session.State switch
+        {
+            SessionState.Running => "شغال",
+            SessionState.Connecting => "بيحاول يتصل",
+            SessionState.Error => "خطأ",
+            _ => "واقف",
+        };
+
+    public string LocationText =>
+        Session.Player != null ? $"Lv {Session.Player.Level} · {Session.JoinedServer ?? "—"}" : "مفيش شخصية";
+
+    public string HpText =>
+        Session.Player != null
+            ? $"{Session.Player.Health.ToString("N0", CultureInfo.InvariantCulture)} / {Session.Player.MaximumHealth.ToString("N0", CultureInfo.InvariantCulture)}"
+            : "—";
+
+    public string MpText =>
+        Session.Player != null
+            ? $"{Session.Player.Mana.ToString("N0", CultureInfo.InvariantCulture)} / {Session.Player.MaximumMana.ToString("N0", CultureInfo.InvariantCulture)}"
+            : "—";
+
+    public double HpPercent =>
+        Session.Player is { MaximumHealth: > 0 }
+            ? Session.Player.Health * 100.0 / Session.Player.MaximumHealth
+            : 0;
+
+    public double MpPercent =>
+        Session.Player is { MaximumMana: > 0 } ? Session.Player.Mana * 100.0 / Session.Player.MaximumMana : 0;
+
+    public string ExpPerHour => "—";
+
+    public string Gold =>
+        Session.Player != null ? Session.Player.Gold.ToString("N0", CultureInfo.InvariantCulture) : "—";
+
+    public string TargetText => Game.SelectedEntity != null ? $"Target #{Game.SelectedEntity.UniqueId}" : "—";
 
     public ObservableCollection<string> Areas { get; } = new()
     {
@@ -68,10 +80,10 @@ public partial class SessionTabViewModel : ObservableObject
         "12:04:11  قتل Bandit Archer — +420 EXP",
         "12:04:05  استخدم HP Potion",
         "12:03:58  لقط 120 Gold",
-        "12:03:40  غيّر الهدف: Bandit Archer",
     };
 
-    partial void OnLevelChanged(int value) => OnPropertyChanged(nameof(LevelText));
-
-    partial void OnStateChanged(SessionState value) => OnPropertyChanged(nameof(StateColor));
+    /// <summary>
+    ///     Re-reads every value from the session and notifies the bindings.
+    /// </summary>
+    public void Refresh() => OnPropertyChanged(string.Empty);
 }

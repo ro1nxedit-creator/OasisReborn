@@ -1,11 +1,12 @@
 using System.Collections.ObjectModel;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OasisReborn.Core;
+using OasisReborn.Core.Sessions;
 
 namespace OasisReborn.App.ViewModels;
 
 /// <summary>
-///     The main window: one tab per account session.
+///     The main window: one tab per <see cref="BotSession" /> in <see cref="SessionManager" />.
 /// </summary>
 public partial class MainWindowViewModel : ObservableObject
 {
@@ -28,51 +29,23 @@ public partial class MainWindowViewModel : ObservableObject
 
     public MainWindowViewModel()
     {
-        Sessions.Add(
-            new SessionTabViewModel
-            {
-                Name = "Nora",
-                Level = 42,
-                State = SessionState.Running,
-                StatusText = "Training · شغال",
-                LocationText = "Lv 42 · Jangan South Gate",
-            }
-        );
-        Sessions.Add(
-            new SessionTabViewModel
-            {
-                Name = "Sara",
-                Level = 35,
-                State = SessionState.Connecting,
-                StatusText = "Trade · بيعيد الاتصال",
-                LocationText = "Lv 35 · Donwhang",
-                TargetText = "—",
-                HpText = "900 / 1,050",
-                MpText = "600 / 700",
-                HpPercent = 85,
-                MpPercent = 85,
-                ExpPerHour = "—",
-                Gold = "12,400",
-            }
-        );
-        Sessions.Add(
-            new SessionTabViewModel
-            {
-                Name = "Omar",
-                Level = 12,
-                State = SessionState.Stopped,
-                StatusText = "Lure · واقف",
-                LocationText = "Lv 12 · Taklamakan",
-                TargetText = "—",
-                HpText = "—",
-                MpText = "—",
-                HpPercent = 0,
-                MpPercent = 0,
-                ExpPerHour = "—",
-                Gold = "3,150",
-            }
-        );
+        Refresh();
+    }
 
-        SelectedSession = Sessions[0];
+    /// <summary>
+    ///     Picks up sessions added to <see cref="SessionManager" /> and re-reads every tab.
+    /// </summary>
+    public void Refresh()
+    {
+        foreach (var session in SessionManager.Sessions)
+        {
+            if (Sessions.All(tab => !ReferenceEquals(tab.Session, session)))
+                Sessions.Add(new SessionTabViewModel(session));
+        }
+
+        SelectedSession ??= Sessions.FirstOrDefault();
+
+        foreach (var tab in Sessions)
+            tab.Refresh();
     }
 }
