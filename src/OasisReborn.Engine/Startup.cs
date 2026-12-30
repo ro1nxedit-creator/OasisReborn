@@ -52,6 +52,8 @@ public static class Startup
 
         ClientManager.Launcher = new GameClientLauncher();
 
+        InitializePlugins();
+
         if (!InitializeArchiveFiles(session))
             return false;
 
@@ -59,6 +61,27 @@ public static class Startup
         session.ReferenceManager.Load();
 
         return true;
+    }
+
+    /// <summary>
+    ///     Initializes the plugins that ship with the engine (one <see cref="IPlugin" /> per feature page).
+    /// </summary>
+    public static void InitializePlugins()
+    {
+        foreach (var type in typeof(Startup).Assembly.GetTypes())
+        {
+            if (type.IsAbstract || type.IsInterface || !typeof(IPlugin).IsAssignableFrom(type))
+                continue;
+
+            try
+            {
+                ((IPlugin)Activator.CreateInstance(type)).Initialize();
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"[Startup] Plugin {type.Name} failed to initialize: {ex.Message}");
+            }
+        }
     }
 
     /// <summary>

@@ -21,6 +21,7 @@ public enum SidebarSection
     Party = 6,
     Settings = 7,
     Log = 8,
+    Accounts = 9,
 }
 
 /// <summary>

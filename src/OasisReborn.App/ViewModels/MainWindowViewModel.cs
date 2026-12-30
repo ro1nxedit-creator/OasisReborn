@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using OasisReborn.Core.Sessions;
 
 namespace OasisReborn.App.ViewModels;
@@ -29,6 +30,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public LogPageViewModel LogPage { get; } = new();
 
+    public AccountsPageViewModel AccountsPage { get; } = new();
+
     public ObservableCollection<string> NavItems { get; } = new()
     {
         "التدريب",
@@ -40,6 +43,7 @@ public partial class MainWindowViewModel : ObservableObject
         "البارتي",
         "الإعدادات",
         "اللوج",
+        "الحسابات",
     };
 
     public MainWindowViewModel()
@@ -55,12 +59,16 @@ public partial class MainWindowViewModel : ObservableObject
         Refresh();
     }
 
+    [RelayCommand]
+    private void OpenAccounts() => SelectedNavIndex = 9;
+
     partial void OnSelectedNavIndexChanged(int value)
     {
         CurrentPage = value switch
         {
             0 => Training,
             8 => LogPage,
+            9 => AccountsPage,
             _ => _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training,
         };
     }
@@ -85,5 +93,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (CurrentPage is SectionPageViewModel section)
             section.Refresh();
+
+        if (SelectedNavIndex == 9)
+            AccountsPage.Refresh();
     }
 }
