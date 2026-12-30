@@ -1,5 +1,6 @@
 using OasisReborn.App.ViewModels;
 using OasisReborn.Core;
+using OasisReborn.Core.Client;
 using OasisReborn.Core.Objects;
 using OasisReborn.Core.Sessions;
 using Xunit;
@@ -23,6 +24,9 @@ public class SessionTabViewModelTests
     [Fact]
     public void Tab_reads_the_player_stats()
     {
+        // The Player constructor reads its record through the reference manager.
+        Game.ReferenceManager = new ReferenceManager();
+
         var session = new BotSession
         {
             Name = "Nora",
