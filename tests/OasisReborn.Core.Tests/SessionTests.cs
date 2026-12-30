@@ -49,4 +49,13 @@ public class SessionTests
 
         Assert.NotSame(first.SkillManager, second.SkillManager);
     }
+
+    [Fact]
+    public void Every_session_owns_its_own_script_manager()
+    {
+        var first = SessionManager.Create("A");
+        var second = SessionManager.Create("B");
+
+        Assert.NotSame(first.ScriptManager, second.ScriptManager);
+    }
 }

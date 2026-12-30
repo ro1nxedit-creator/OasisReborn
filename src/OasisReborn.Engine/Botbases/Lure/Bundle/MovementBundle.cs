@@ -26,7 +26,7 @@ internal static class MovementBundle
         }
 
         //Return to center?
-        if (LureConfig.Area.Position.DistanceToPlayer() > 5 && LureConfig.StayAtCenterFor && !ScriptManager.Running)
+        if (LureConfig.Area.Position.DistanceToPlayer() > 5 && LureConfig.StayAtCenterFor && !Game.ScriptManager.Running)
         {
             Log.Status("Walking back to center...");
 
@@ -58,12 +58,12 @@ internal static class MovementBundle
                 return;
             }
 
-            if (ScriptManager.Running)
+            if (Game.ScriptManager.Running)
                 return;
 
             Log.Status("Running lure script...");
-            ScriptManager.Load(LureConfig.SelectedScriptPath);
-            Task.Run(() => ScriptManager.RunScript(false));
+            Game.ScriptManager.Load(LureConfig.SelectedScriptPath);
+            Task.Run(() => Game.ScriptManager.RunScript(false));
         }
 
         if (LureConfig.StayAtCenter || Game.Player.Movement.Moving)

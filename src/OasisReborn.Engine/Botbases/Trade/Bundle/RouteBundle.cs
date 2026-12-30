@@ -47,7 +47,7 @@ internal class RouteBundle
     /// </summary>
     public bool ScriptManaggerIsRunning
     {
-        get => ScriptManager.Running;
+        get => Game.ScriptManager.Running;
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ internal class RouteBundle
             return null;
 
         var filename = Path.Combine(
-            ScriptManager.InitialDirectory,
+            Game.ScriptManager.InitialDirectory,
             "Towns",
             Game.Player.Movement.Source.Region + ".rbs"
         );
@@ -142,8 +142,8 @@ internal class RouteBundle
         {
             Log.Status("Waiting for resurrection");
 
-            if (ScriptManager.Running && !ScriptManager.Paused)
-                ScriptManager.Pause();
+            if (Game.ScriptManager.Running && !Game.ScriptManager.Paused)
+                Game.ScriptManager.Pause();
 
             return;
         }
@@ -152,10 +152,10 @@ internal class RouteBundle
             return;
 
         //Interrupt in case of attack or waiting for the transport
-        if ((ScriptManager.Running && Bundles.TransportBundle.Busy) || Bundles.AttackBundle.Busy)
+        if ((Game.ScriptManager.Running && Bundles.TransportBundle.Busy) || Bundles.AttackBundle.Busy)
         {
-            if (!ScriptManager.Paused && ScriptManager.Running)
-                ScriptManager.Pause();
+            if (!Game.ScriptManager.Paused && Game.ScriptManager.Running)
+                Game.ScriptManager.Pause();
 
             return;
         }
@@ -184,8 +184,8 @@ internal class RouteBundle
                 _lastScriptIsTownScript = true;
                 TownscriptRunning = true;
 
-                ScriptManager.Load(CurrentRouteFile);
-                Task.Run(() => ScriptManager.RunScript(false));
+                Game.ScriptManager.Load(CurrentRouteFile);
+                Task.Run(() => Game.ScriptManager.RunScript(false));
 
                 Thread.Sleep(100);
 
@@ -196,11 +196,11 @@ internal class RouteBundle
         }
 
         //Nothing more to do, skip tick
-        if (ScriptManager.Running && !ScriptManager.Paused)
+        if (Game.ScriptManager.Running && !Game.ScriptManager.Paused)
             return;
 
         //Pick next route
-        if (CurrentRouteFile == null && !ScriptManager.Running && TradeBase.IsActive && !_blockedByRouteDialog)
+        if (CurrentRouteFile == null && !Game.ScriptManager.Running && TradeBase.IsActive && !_blockedByRouteDialog)
         {
             var restartNearby = false;
 
@@ -223,21 +223,21 @@ internal class RouteBundle
 
             Game.ShowNotification($"[RSBot] Picked trade route {Path.GetFileNameWithoutExtension(CurrentRouteFile)}");
 
-            ScriptManager.Load(CurrentRouteFile);
-            Task.Run(() => ScriptManager.RunScript(restartNearby));
+            Game.ScriptManager.Load(CurrentRouteFile);
+            Task.Run(() => Game.ScriptManager.RunScript(restartNearby));
 
             Thread.Sleep(100);
 
             return;
         }
 
-        if (!ScriptManager.Running && CurrentRouteFile != null)
-            ScriptManager.Load(CurrentRouteFile);
+        if (!Game.ScriptManager.Running && CurrentRouteFile != null)
+            Game.ScriptManager.Load(CurrentRouteFile);
 
         //Continue previous script
-        if ((!Game.Player.InAction && !ScriptManager.Running) || ScriptManager.Paused)
+        if ((!Game.Player.InAction && !Game.ScriptManager.Running) || Game.ScriptManager.Paused)
         {
-            Task.Run(() => ScriptManager.RunScript());
+            Task.Run(() => Game.ScriptManager.RunScript());
 
             //Make sure that the next tick the script manager is ready
             Thread.Sleep(100);
@@ -361,9 +361,9 @@ internal class RouteBundle
         //Randomize next route
         foreach (var file in TradeConfig.RouteScripts[selectedRouteList].OrderBy(_ => random.Next(0, 100)))
         {
-            ScriptManager.Load(file);
+            Game.ScriptManager.Load(file);
 
-            var walkScript = ScriptManager.GetWalkScript();
+            var walkScript = Game.ScriptManager.GetWalkScript();
             if (walkScript == null || walkScript.Count == 0)
                 continue;
 
@@ -390,6 +390,6 @@ internal class RouteBundle
         _blockedByRouteDialog = false;
         _lastScriptIsTownScript = false;
 
-        ScriptManager.Stop();
+        Game.ScriptManager.Stop();
     }
 }

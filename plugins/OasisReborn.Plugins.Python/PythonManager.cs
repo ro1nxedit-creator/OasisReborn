@@ -107,13 +107,13 @@ namespace OasisReborn.Plugins.Python
 
         private void RegisterScriptCommand()
         {
-            if (ScriptManager.CommandHandlers == null)
+            if (Game.ScriptManager.CommandHandlers == null)
                 return;
 
-            if (ScriptManager.CommandHandlers.Any(h => h is PythonScriptCommand))
+            if (Game.ScriptManager.CommandHandlers.Any(h => h is PythonScriptCommand))
                 return;
 
-            ScriptManager.CommandHandlers.Add(new PythonScriptCommand());
+            Game.ScriptManager.CommandHandlers.Add(new PythonScriptCommand());
         }
 
         public async Task RestoreSavedPluginsAsync()

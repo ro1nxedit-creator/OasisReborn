@@ -16,7 +16,7 @@ namespace OasisReborn.Core.Network.Handler.Agent
             if (Game.ClientType > GameClientType.Thailand)
                 packet.ReadByte();
 
-            if (noticeType == 0x4 && ScriptManager.Running) //can't teleport while riding on vehicle
+            if (noticeType == 0x4 && Game.ScriptManager.Running) //can't teleport while riding on vehicle
             {
                 MoveScriptCommand.MustDismount = true;
             }

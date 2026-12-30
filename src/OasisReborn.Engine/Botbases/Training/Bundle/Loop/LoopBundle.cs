@@ -74,8 +74,8 @@ internal class LoopBundle : IBundle
 
     public void Stop()
     {
-        if (ScriptManager.Running)
-            ScriptManager.Stop();
+        if (Game.ScriptManager.Running)
+            Game.ScriptManager.Stop();
 
         if (ShoppingManager.Running)
             ShoppingManager.Stop();
@@ -102,11 +102,11 @@ internal class LoopBundle : IBundle
     /// </summary>
     public void CheckForTownScript()
     {
-        if (ScriptManager.Running)
+        if (Game.ScriptManager.Running)
             return;
 
         var filename = Path.Combine(
-            ScriptManager.InitialDirectory,
+            Game.ScriptManager.InitialDirectory,
             "Towns",
             Game.Player.Movement.Source.Region + ".rbs"
         );
@@ -128,8 +128,8 @@ internal class LoopBundle : IBundle
 
         TownscriptRunning = true;
 
-        ScriptManager.Load(filename);
-        ScriptManager.RunScript(false);
+        Game.ScriptManager.Load(filename);
+        Game.ScriptManager.RunScript(false);
 
         if (Running && Config.UseReverse)
         {
@@ -164,7 +164,7 @@ internal class LoopBundle : IBundle
     /// </summary>
     public void CheckForWalkbackScript(bool startFromTown = false)
     {
-        if (ScriptManager.Running || !Kernel.Bot.Running)
+        if (Game.ScriptManager.Running || !Kernel.Bot.Running)
             return;
 
         if (Config.WalkScript == null || !File.Exists(Config.WalkScript))
@@ -194,7 +194,7 @@ internal class LoopBundle : IBundle
         Invoke();
         Log.NotifyLang("LoadingWalkScript", Config.WalkScript);
 
-        ScriptManager.Load(Config.WalkScript);
-        ScriptManager.RunScript(!startFromTown);
+        Game.ScriptManager.Load(Config.WalkScript);
+        Game.ScriptManager.RunScript(!startFromTown);
     }
 }

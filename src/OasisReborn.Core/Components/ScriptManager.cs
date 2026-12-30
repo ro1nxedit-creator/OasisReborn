@@ -14,7 +14,7 @@ public class ScriptManager
     /// <summary>
     ///     Gets the initial directory
     /// </summary>
-    public static string InitialDirectory => Path.Combine(Kernel.BasePath, "Data", "Scripts");
+    public string InitialDirectory => Path.Combine(Kernel.BasePath, "Data", "Scripts");
 
     /// <summary>
     ///     Gets or sets the file.
@@ -22,7 +22,7 @@ public class ScriptManager
     /// <value>
     ///     The file.
     /// </value>
-    public static string File { get; set; }
+    public string File { get; set; }
 
     /// <summary>
     ///     Gets or sets the commands.
@@ -30,7 +30,7 @@ public class ScriptManager
     /// <value>
     ///     The commands.
     /// </value>
-    public static string[] Commands { get; set; }
+    public string[] Commands { get; set; }
 
     /// <summary>
     ///     Gets or sets a value indicating whether this <see cref="ScriptManager" /> is running.
@@ -38,13 +38,13 @@ public class ScriptManager
     /// <value>
     ///     <c>true</c> if running; otherwise, <c>false</c>.
     /// </value>
-    public static bool Running { get; set; }
+    public bool Running { get; set; }
 
     /// <summary>
     ///     Gets the command handlers.
     /// </summary>
     /// <value>The command handlers.</value>
-    public static List<IScriptCommand> CommandHandlers { get; private set; }
+    public List<IScriptCommand> CommandHandlers { get; private set; }
 
     /// <summary>
     ///     Gets the index of the current line.
@@ -52,7 +52,7 @@ public class ScriptManager
     /// <value>
     ///     The index of the current line.
     /// </value>
-    public static int CurrentLineIndex { get; private set; }
+    public int CurrentLineIndex { get; private set; }
 
     /// <summary>
     ///     Gets or sets the argument separator.
@@ -61,11 +61,11 @@ public class ScriptManager
     /// <value>
     ///     The argument separator.
     /// </value>
-    public static char ArgumentSeparator { get; set; } = ' ';
+    public char ArgumentSeparator { get; set; } = ' ';
 
-    public static bool Paused { get; private set; }
+    public bool Paused { get; private set; }
 
-    public static void Initialize()
+    public void Initialize()
     {
         CommandHandlers = new List<IScriptCommand>(10);
 
@@ -88,7 +88,7 @@ public class ScriptManager
     ///     Loads the specified file.
     /// </summary>
     /// <param name="file">The file.</param>
-    public static void Load(string file)
+    public void Load(string file)
     {
         if (!System.IO.File.Exists(file))
         {
@@ -107,7 +107,7 @@ public class ScriptManager
     ///     Loads the specified commands.
     /// </summary>
     /// <param name="commands">The commands.</param>
-    public static void Load(string[] commands)
+    public void Load(string[] commands)
     {
         Commands = commands;
         EventManager.FireEvent("OnLoadScript");
@@ -116,7 +116,7 @@ public class ScriptManager
     /// <summary>
     ///     Pauses the command execution.
     /// </summary>
-    public static void Pause()
+    public void Pause()
     {
         Paused = true;
 
@@ -126,7 +126,7 @@ public class ScriptManager
     /// <summary>
     ///     Runs this instance.
     /// </summary>
-    public static void RunScript(bool useNearbyWaypoint = true, bool ignoreBotRunning = false)
+    public void RunScript(bool useNearbyWaypoint = true, bool ignoreBotRunning = false)
     {
         if (Commands == null || Commands.Length == 0)
         {
@@ -221,7 +221,7 @@ public class ScriptManager
     /// <summary>
     ///     Stops this instance.
     /// </summary>
-    public static void Stop(bool error = false)
+    public void Stop(bool error = false)
     {
         Running = false;
         Commands = null;
@@ -240,7 +240,7 @@ public class ScriptManager
     ///     XOffset, YOffset, ZOffset, XSector, YSector.
     /// </summary>
     /// <returns></returns>
-    public static List<Position> GetWalkScript()
+    public List<Position> GetWalkScript()
     {
         var walkCommands = Commands.Where(c => c.Trim().StartsWith("move"));
 
@@ -255,7 +255,7 @@ public class ScriptManager
     /// </summary>
     /// <param name="args">The arguments.</param>
     /// <returns></returns>
-    private static Position ParsePosition(string[] args)
+    private Position ParsePosition(string[] args)
     {
         if (
             !float.TryParse(args[0], out var xOffset)
@@ -276,7 +276,7 @@ public class ScriptManager
     /// <param name="line">The line.</param>
     /// <param name="level">The level.</param>
     /// <param name="command">The command.</param>
-    private static void LogScriptMessage(
+    private void LogScriptMessage(
         string message,
         int line,
         LogLevel level = LogLevel.Notify,
@@ -293,7 +293,7 @@ public class ScriptManager
     ///     Finds the nearest walk command line.
     /// </summary>
     /// <returns></returns>
-    private static int FindNearestMoveCommandLine()
+    private int FindNearestMoveCommandLine()
     {
         var playerPos = Game.Player.Movement.Source;
 

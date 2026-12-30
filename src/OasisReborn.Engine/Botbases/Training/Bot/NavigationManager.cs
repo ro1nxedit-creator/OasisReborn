@@ -435,7 +435,7 @@ internal static class NavigationManager
         }
 
         var fileName = $"dynamic_walk_{DateTime.Now:yyyyMMdd_HHmmss}.rbs";
-        var dynamicScriptsDir = Path.Combine(ScriptManager.InitialDirectory, "Dynamic");
+        var dynamicScriptsDir = Path.Combine(Game.ScriptManager.InitialDirectory, "Dynamic");
 
         if (!Directory.Exists(dynamicScriptsDir))
             Directory.CreateDirectory(dynamicScriptsDir);

@@ -100,7 +100,7 @@ namespace OasisReborn.Engine.Training
             ConfigSubscriber.SubscribeEvents();
             TeleportSubscriber.SubscribeEvents();
 
-            ScriptManager.CommandHandlers.Add(new TrainingAreaScriptCommand());
+            Game.ScriptManager.CommandHandlers.Add(new TrainingAreaScriptCommand());
             Log.Debug("[Training] Botbase registered to the kernel!");
         }
     }

@@ -28,7 +28,7 @@ public class LureBotbase : IBotbase
 
         if (Area.Position.DistanceToPlayer() > 80)
         {
-            if (!ScriptManager.Running)
+            if (!Game.ScriptManager.Running)
                 EventManager.FireEvent("Bundle.Loop.Start");
 
             EventManager.FireEvent("Bundle.Loop.Invoke");
@@ -43,7 +43,7 @@ public class LureBotbase : IBotbase
         var interruptMessage = LoopConditionValidator.CheckLoopConditions();
         if (interruptMessage != null)
         {
-            ScriptManager.Stop();
+            Game.ScriptManager.Stop();
 
             if (LureConfig.Area.Position.DistanceToPlayer() > 2)
                 Game.Player.MoveTo(LureConfig.Area.Position);

@@ -149,7 +149,7 @@ internal class MoveScriptCommand : IScriptCommand
             if (
                 !Game.Player.HasActiveVehicle
                 && !Game.Player.InAction
-                && !(ScriptManager.Running && ScriptManager.File == PlayerConfig.Profile.Lure.SelectedScriptPath)
+                && !(Game.ScriptManager.Running && Game.ScriptManager.File == PlayerConfig.Profile.Lure.SelectedScriptPath)
             )
             {
                 Game.Player.SummonFellow();

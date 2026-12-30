@@ -40,7 +40,7 @@ public static class Startup
         ClientlessManager.Initialize();
         Game.SkillManager.Initialize();
         ShoppingManager.Initialize();
-        ScriptManager.Initialize();
+        Game.ScriptManager.Initialize();
 
         var botbases = CreateBotbases();
         foreach (var botbase in botbases)

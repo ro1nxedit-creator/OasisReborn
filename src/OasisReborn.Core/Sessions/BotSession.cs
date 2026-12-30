@@ -54,6 +54,8 @@ public sealed class BotSession
 
     public SkillManager SkillManager { get; } = new();
 
+    public ScriptManager ScriptManager { get; } = new();
+
     public Proxy Proxy { get; set; }
 
     internal SpawnPacketInfo SpawnInfo { get; set; }

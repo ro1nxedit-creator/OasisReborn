@@ -51,7 +51,7 @@ internal class RepairScriptCommand : IScriptCommand
             return false;
         }
 
-        if (!ScriptManager.Running)
+        if (!Game.ScriptManager.Running)
         {
             IsBusy = false;
 

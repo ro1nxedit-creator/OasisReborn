@@ -57,7 +57,7 @@ public class TradeBase : IBotbase
     {
         Log.Debug("[Trade] Botbase registered to the kernel!");
 
-        ScriptManager.CommandHandlers.Add(new BuyGoodsScriptCommand());
+        Game.ScriptManager.CommandHandlers.Add(new BuyGoodsScriptCommand());
 
         Bundles.Initialize();
     }
