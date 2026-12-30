@@ -1,0 +1,34 @@
+using OasisReborn.Core;
+using OasisReborn.Core.Sessions;
+using Xunit;
+
+namespace OasisReborn.Core.Tests;
+
+public class SessionTests
+{
+    [Fact]
+    public void Switching_the_current_session_switches_what_Game_reads()
+    {
+        var first = SessionManager.Create("A");
+        var second = SessionManager.Create("B");
+        first.ClientType = GameClientType.Korean;
+        second.ClientType = GameClientType.Global;
+
+        SessionManager.Current = first;
+        Assert.Equal(GameClientType.Korean, Game.ClientType);
+        Assert.Contains(first, SessionManager.Sessions);
+
+        SessionManager.Current = second;
+        Assert.Equal(GameClientType.Global, Game.ClientType);
+        Assert.Contains(second, SessionManager.Sessions);
+    }
+
+    [Fact]
+    public void Every_session_owns_its_own_packet_manager()
+    {
+        var first = SessionManager.Create("A");
+        var second = SessionManager.Create("B");
+
+        Assert.NotSame(first.Packets, second.Packets);
+    }
+}

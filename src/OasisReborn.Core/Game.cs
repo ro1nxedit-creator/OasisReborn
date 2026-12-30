@@ -1,102 +1,127 @@
 #nullable disable
 using OasisReborn.Core.Client;
-using OasisReborn.Core.Extensions;
 using OasisReborn.Core.Network;
 using OasisReborn.Core.Objects;
 using OasisReborn.Core.Objects.Party;
 using OasisReborn.Core.Objects.Spawn;
+using OasisReborn.Core.Sessions;
 using OasisReborn.FileSystem;
 
 namespace OasisReborn.Core;
 
 /// <summary>
-///     State shared by the ported object layer (the old static Game).
-///     TEMPORARY: one <c>BotSession</c> instance per account replaces this.
+///     Facade over the current <see cref="BotSession" />. The ported object layer
+///     still reads the game state through these static members.
 /// </summary>
 public static class Game
 {
-    public static AcceptanceRequest AcceptanceRequest;
+    private static BotSession Session => SessionManager.Current;
 
-    public static byte[] MacAddress { get; set; }
+    public static AcceptanceRequest AcceptanceRequest
+    {
+        get => Session.AcceptanceRequest;
+        set => Session.AcceptanceRequest = value;
+    }
 
-    public static ushort Port { get; set; }
+    public static byte[] MacAddress
+    {
+        get => Session.MacAddress;
+        set => Session.MacAddress = value;
+    }
 
-    public static string JoinedServer { get; set; }
+    public static ushort Port
+    {
+        get => Session.Port;
+        set => Session.Port = value;
+    }
 
-    public static IFileSystem MediaPk2 { get; set; }
+    public static string JoinedServer
+    {
+        get => Session.JoinedServer;
+        set => Session.JoinedServer = value;
+    }
 
-    public static IFileSystem DataPk2 { get; set; }
+    public static IFileSystem MediaPk2
+    {
+        get => Session.MediaPk2;
+        set => Session.MediaPk2 = value;
+    }
 
-    public static ReferenceManager ReferenceManager { get; set; }
+    public static IFileSystem DataPk2
+    {
+        get => Session.DataPk2;
+        set => Session.DataPk2 = value;
+    }
 
-    public static Player Player { get; internal set; }
+    public static ReferenceManager ReferenceManager
+    {
+        get => Session.ReferenceManager;
+        set => Session.ReferenceManager = value;
+    }
 
-    public static SpawnedBionic SelectedEntity { get; set; }
+    public static Player Player
+    {
+        get => Session.Player;
+        internal set => Session.Player = value;
+    }
 
-    internal static SpawnPacketInfo SpawnInfo { get; set; }
+    public static SpawnedBionic SelectedEntity
+    {
+        get => Session.SelectedEntity;
+        set => Session.SelectedEntity = value;
+    }
 
-    internal static Packet ChunkedPacket { get; set; }
+    internal static SpawnPacketInfo SpawnInfo
+    {
+        get => Session.SpawnInfo;
+        set => Session.SpawnInfo = value;
+    }
 
-    public static Party Party { get; internal set; }
+    internal static Packet ChunkedPacket
+    {
+        get => Session.ChunkedPacket;
+        set => Session.ChunkedPacket = value;
+    }
 
-    public static bool Clientless { get; set; }
+    public static Party Party
+    {
+        get => Session.Party;
+        internal set => Session.Party = value;
+    }
 
-    public static bool Started { get; set; }
+    public static bool Clientless
+    {
+        get => Session.Clientless;
+        set => Session.Clientless = value;
+    }
 
-    public static bool Ready { get; internal set; }
+    public static bool Started
+    {
+        get => Session.Started;
+        set => Session.Started = value;
+    }
 
-    public static GameClientType ClientType { get; set; }
+    public static bool Ready
+    {
+        get => Session.Ready;
+        internal set => Session.Ready = value;
+    }
 
-    public static PacketManager Packets { get; set; }
+    public static GameClientType ClientType
+    {
+        get => Session.ClientType;
+        set => Session.ClientType = value;
+    }
+
+    public static PacketManager Packets => Session.Packets;
 
     /// <summary>
     ///     Shows a notification in the game client using the notice chat type.
     /// </summary>
-    public static void ShowNotification(string message)
-    {
-        if (!Ready)
-            return;
-
-        var chatPacket = new Packet(0x3026);
-        chatPacket.WriteByte(ChatType.Notice);
-        chatPacket.WriteConditonalString(message);
-
-        Packets.SendPacket(chatPacket, PacketDestination.Client);
-    }
+    public static void ShowNotification(string message) => Session.ShowNotification(message);
 
     /// <summary>
-    ///     Starts the session proxy against the gateway of the configured division/server.
+    ///     Starts the current session's proxy against the gateway of the configured division/server.
     /// </summary>
-    public static void Start()
-    {
-        Started = false;
-
-        if (Kernel.Bot.Running)
-            Kernel.Bot.Stop();
-
-        Kernel.Proxy?.Shutdown();
-
-        var divisionIndex = GlobalConfig.Profile.DivisionIndex;
-        var serverIndex = GlobalConfig.Profile.GatewayIndex;
-
-        Port = 0;
-
-        Kernel.Proxy = new Proxy(Packets);
-
-        Started = true;
-        try
-        {
-            Kernel.Proxy.Start(
-                Port,
-                ReferenceManager.DivisionInfo.Divisions[divisionIndex].GatewayServers[serverIndex],
-                ReferenceManager.GatewayInfo.Port
-            );
-            Port = Kernel.Proxy.Port;
-        }
-        catch
-        {
-            Kernel.Proxy.Shutdown();
-            throw;
-        }
-    }
+    public static void Start() => Session.Start();
 }

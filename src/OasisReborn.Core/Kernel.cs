@@ -16,5 +16,9 @@ public static class Kernel
 
     public static string Language { get; set; } = "en_US";
 
-    public static Network.Proxy Proxy { get; set; }
+    public static Network.Proxy Proxy
+    {
+        get => Sessions.SessionManager.Current.Proxy;
+        set => Sessions.SessionManager.Current.Proxy = value;
+    }
 }
