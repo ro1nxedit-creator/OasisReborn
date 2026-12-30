@@ -1,6 +1,7 @@
 #nullable disable
 using System.IO;
 using System.Threading;
+using OasisReborn.Core.Agent;
 
 namespace OasisReborn.Core.Network;
 
@@ -32,6 +33,8 @@ public sealed class Proxy : IDisposable
     // Avoid log spam when the remote end drops quickly or connection attempts fail repeatedly.
     private DateTime _lastGatewayDisconnectLogUtc;
     private DateTime _lastAgentDisconnectLogUtc;
+
+    private AgentClient _agent;
 
     public Proxy(PacketManager packets)
     {
@@ -65,6 +68,11 @@ public sealed class Proxy : IDisposable
     ///     True while the gateway connection is being handed over to the agent server.
     /// </summary>
     public bool IsSwitchingToAgentserver { get; private set; }
+
+    /// <summary>
+    ///     The agent running inside the game client, when one is attached.
+    /// </summary>
+    public AgentClient Agent => _agent;
 
     public event Action ClientConnected;
 
@@ -108,6 +116,44 @@ public sealed class Proxy : IDisposable
     /// <summary>
     ///     Stops the client listener and the server connection and raises the matching disconnected event.
     /// </summary>
+    /// <summary>
+    ///     Connects to the agent injected into the client process and checks that it answers.
+    /// </summary>
+    public bool AttachAgent(int processId)
+    {
+        DetachAgent();
+
+        try
+        {
+            var agent = new AgentClient(processId);
+
+            if (!agent.Ping())
+            {
+                agent.Dispose();
+                Log.Warn($"[Proxy] The agent in process {processId} did not answer the ping.");
+                return false;
+            }
+
+            _agent = agent;
+            Log.Debug($"[Proxy] Connected to the agent in process {processId}.");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"[Proxy] Could not connect to the agent in process {processId}: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    ///     Disconnects from the agent (the agent itself stays in the client).
+    /// </summary>
+    public void DetachAgent()
+    {
+        var agent = Interlocked.Exchange(ref _agent, null);
+        agent?.Dispose();
+    }
+
     public void Shutdown()
     {
         Client client;
@@ -140,6 +186,7 @@ public sealed class Proxy : IDisposable
 
         client?.Shutdown();
         server?.Disconnect();
+        DetachAgent();
 
         _agentIp = null;
         _agentPort = 0;

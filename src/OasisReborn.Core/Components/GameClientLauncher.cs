@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
+using OasisReborn.Core.Sessions;
 
 namespace OasisReborn.Core.Components;
 
@@ -56,6 +57,7 @@ public sealed class GameClientLauncher : IGameClientLauncher
                 return Task.FromResult(false);
 
             InjectAgent(_process);
+            SessionManager.Current.Proxy?.AttachAgent(_process.Id);
             return Task.FromResult(true);
         }
         catch (Exception ex)
