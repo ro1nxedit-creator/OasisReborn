@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>OasisReborn.NavMeshApi</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OasisReborn.FileSystem\OasisReborn.FileSystem.csproj" />
+  </ItemGroup>
+</Project>

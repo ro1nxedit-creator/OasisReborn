@@ -118,6 +118,8 @@ src/
   OasisReborn.Core/        protocol, packets, crypto, models, proxy
   OasisReborn.Engine/      bot state machine, managers, navigation, scripts
   OasisReborn.Contracts/   plugin interfaces (published as NuGet)
+  OasisReborn.FileSystem/  PK2 archive reader (ported from RSBot.FileSystem)
+  OasisReborn.NavMeshApi/  navigation mesh (ported from RSBot.NavMeshApi)
   OasisReborn.App/         Avalonia UI + Generic Host
   OasisReborn.Agent/       C++20 x86 (CMake)
 plugins/

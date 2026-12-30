@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="src/OasisReborn.Contracts/OasisReborn.Contracts.csproj" />
+  <Project Path="src/OasisReborn.FileSystem/OasisReborn.FileSystem.csproj" />
+  <Project Path="src/OasisReborn.NavMeshApi/OasisReborn.NavMeshApi.csproj" />
   <Project Path="src/OasisReborn.Core/OasisReborn.Core.csproj" />
   <Project Path="src/OasisReborn.Engine/OasisReborn.Engine.csproj" />
   <Project Path="src/OasisReborn.App/OasisReborn.App.csproj" />
