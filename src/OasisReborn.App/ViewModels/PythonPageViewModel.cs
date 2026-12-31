@@ -78,7 +78,7 @@ public partial class PythonPageViewModel : ObservableObject
         if (manager != null)
         {
             foreach (var info in manager.FoundPlugins)
-                Plugins.Add(new PythonPluginRowViewModel(info, manager.SetEnabledAsync));
+                Plugins.Add(new PythonPluginRowViewModel(info, (plugin, enabled) => manager.SetEnabledAsync(plugin, enabled)));
         }
 
         OnPropertyChanged(nameof(Summary));
