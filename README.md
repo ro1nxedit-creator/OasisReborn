@@ -2,45 +2,59 @@
 
 A modern rebuild of [OasisBot](https://github.com/Silkroad-Developer-Community/OasisBot) — a Silkroad Online bot — on a new architecture.
 
-> **Status: skeleton.** The solution, CI and an empty Avalonia shell exist. The protocol and the engine are not implemented yet. The proposal lives in [ARCHITECTURE.md](ARCHITECTURE.md).
+> **Status: working build.** The protocol, the engine, the agent, the Avalonia UI and the tests are ported and run in CI. The bot has not been run against a real game client yet.
 
-## Why a rebuild
+## What is in the repo
 
-OasisBot works, but its structure has become hard to change:
+| Path | What it is |
+| --- | --- |
+| `src/OasisReborn.Core` | protocol (packets, Blowfish handshake, 94 packet handlers + 6 hooks), proxy, per-session state (`BotSession`), managers (spawn, skill, shopping, script, alchemy, pickup, command), reference data (items, skills, quests, shops…) |
+| `src/OasisReborn.Engine` | 4 botbases (Training, Lure, Trade, Alchemy), 13 plugins (Chat, CommandCenter, Inventory, Items, Log, Map, Party, Protection, Quest, Skills, Statistics, General, ServerInfo) and `Startup.Initialize()` |
+| `src/OasisReborn.App` | Avalonia 11 UI: session tabs, sidebar, 20 pages |
+| `plugins/OasisReborn.Plugins.Python` | Python plugin host (pythonnet) |
+| `src/OasisReborn.FileSystem` | PK2 archive reader (ported) |
+| `src/OasisReborn.NavMeshApi` | navigation mesh (ported) |
+| `src/OasisReborn.Contracts` | shared contracts |
+| `agent/` | the 32-bit C++ agent: socket redirect (MinHook) + named pipe memory bridge |
+| `tests/` | xUnit: 53 core tests + 28 app tests |
 
-- ~105,000 lines of C# in a single WinForms solution, built for x86.
-- Global static state everywhere (`Kernel.Bot`, `Kernel.Proxy`, managers as static classes).
-- A hand-written UI library (`SDUI`) and WinForms views inside every plugin.
-- Plugins loaded by reflection from a folder, sharing one load context.
-- A C++ loader using Detours, injected through a `dsound` proxy DLL, hooking Winsock.
-- The bot patches the game client's memory from outside the process.
-- No unit tests for the core.
-- One bot window per account: a second account is a second process.
+## How it fits together
 
-## Target stack
-
-| Concern        | Today                              | Proposed                                    |
-| -------------- | ---------------------------------- | ------------------------------------------- |
-| Runtime        | .NET 8 WinForms, x86               | .NET 10 (LTS), Generic Host + DI            |
-| UI             | WinForms + custom SDUI submodule   | Avalonia 11 (XAML, MVVM)                    |
-| In-game agent  | C++ + Detours, dsound proxy        | C++20 + MinHook, CMake + vcpkg              |
-| Agent ↔ core   | out-of-process memory patching     | named pipe IPC                              |
-| State          | static `Kernel.*` singletons       | one `BotSession` per character, injected    |
-| Events         | hand-written `EventManager`        | `System.Threading.Channels`, typed events   |
-| Plugins        | reflection over `Data/`, shared    | contract NuGet package, `AssemblyLoadContext` per plugin |
-| Config         | mixed XML/JSON                     | System.Text.Json + JSON schema              |
-| Tests & CI     | none for the core                  | xUnit + packet replay, GitHub Actions       |
-| Multi-account  | one bot window per account         | one window, a tab per account (`BotSession`) |
+- The **agent** (`agent/`, C++20, x86) is injected into the game client by the launcher. It redirects the client's `connect()` to the local proxy (`OASISREBORN_PROXY_PORT`) and serves the named pipe `\\.\pipe\OasisReborn.Agent.<pid>` (ping, read and write memory).
+- The **core** (.NET 10, 64-bit) listens for the client, connects to the gateway and then to the agent server, and routes every packet through the session's `PacketManager`. Handlers receive their `BotSession` explicitly.
+- **One `BotSession` per account**: its own proxy, packet manager, managers, reference data, script runner and botbase. The UI shows one tab per session.
+- The **UI** (Avalonia + CommunityToolkit.Mvvm) binds to the session and to the plugin managers. Plugins contribute view models, not windows.
 
 ## Build
 
-Needs the .NET 10 SDK.
+Needs the .NET 10 SDK (plus CMake and MSVC for the agent).
 
 ```shell
 dotnet build OasisReborn.slnx
 dotnet test OasisReborn.slnx
 dotnet run --project src/OasisReborn.App
 ```
+
+The agent is Win32 only:
+
+```shell
+cmake -S agent -B agent/build -A Win32
+cmake --build agent/build --config Release
+```
+
+Copy `OasisRebornAgent.dll` next to the app executable.
+
+## Pages
+
+Sidebar, in order: Training, Lure, Trade, Alchemy, Skills, Inventory, Party, Settings, Log, Accounts, Chat, Statistics, Quests, Skills (plugin), Inventory (plugin), Party (plugin), Servers, Command Center, Map, Python.
+
+## What is not done yet
+
+- No run against a real game client on Windows yet.
+- The `+` button opens the accounts page but does not create a new session tab.
+- Game data files (Languages, Scripts) and the app icon are not in the repo.
+- No Python runtime download script yet; the Python GUI host is a null host.
+- No release workflow — CI only builds and tests.
 
 ## License
 
