@@ -46,7 +46,7 @@ public partial class ChatPageViewModel : ObservableObject, IChatView
 {
     private const int MaxLines = 300;
 
-    private readonly Action<Action> _post;
+    private readonly System.Action<System.Action> _post;
 
     [ObservableProperty]
     private string _message = string.Empty;
@@ -68,7 +68,7 @@ public partial class ChatPageViewModel : ObservableObject, IChatView
     /// <summary>
     ///     <paramref name="post" /> runs an update on the UI thread (tests pass a synchronous one).
     /// </summary>
-    public ChatPageViewModel(Action<Action> post)
+    public ChatPageViewModel(System.Action<System.Action> post)
     {
         _post = post;
         ChatViewSink.View = this;
