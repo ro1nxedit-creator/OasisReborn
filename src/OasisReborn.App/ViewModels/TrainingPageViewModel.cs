@@ -4,6 +4,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OasisReborn.Core;
+using OasisReborn.Core.Sessions;
 using OasisReborn.Engine.Training;
 
 namespace OasisReborn.App.ViewModels;
@@ -13,6 +14,8 @@ namespace OasisReborn.App.ViewModels;
 /// </summary>
 public partial class TrainingPageViewModel : ObservableObject
 {
+    private static BotSession Session => SessionManager.Current;
+
     public bool IsRunning => Kernel.Bot.Running;
 
     public string ActionText => IsRunning ? "Stop" : "Start";
@@ -43,7 +46,7 @@ public partial class TrainingPageViewModel : ObservableObject
     [RelayCommand]
     private void SetAreaHere()
     {
-        var position = Game.Player?.Position;
+        var position = Session.Player?.Position;
         if (position == null)
             return;
 

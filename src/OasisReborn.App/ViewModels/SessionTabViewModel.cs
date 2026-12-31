@@ -65,7 +65,7 @@ public partial class SessionTabViewModel : ObservableObject
     public string Gold =>
         Session.Player != null ? Session.Player.Gold.ToString("N0", CultureInfo.InvariantCulture) : "—";
 
-    public string TargetText => Game.SelectedEntity != null ? $"Target #{Game.SelectedEntity.UniqueId}" : "—";
+    public string TargetText => Session.SelectedEntity != null ? $"Target #{Session.SelectedEntity.UniqueId}" : "—";
 
     /// <summary>
     ///     Re-reads every value from the session and notifies the bindings.

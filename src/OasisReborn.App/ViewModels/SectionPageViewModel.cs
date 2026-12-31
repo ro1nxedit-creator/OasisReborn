@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using OasisReborn.Core;
+using OasisReborn.Core.Sessions;
 
 namespace OasisReborn.App.ViewModels;
 
@@ -29,6 +30,8 @@ public enum SidebarSection
 /// </summary>
 public partial class SectionRowViewModel : ObservableObject
 {
+    private static BotSession Session => SessionManager.Current;
+
     private readonly Action<string>? _setText;
     private readonly Action<bool>? _setBool;
     private readonly Action<string>? _setChoice;
@@ -160,16 +163,16 @@ public partial class SectionPageViewModel : ObservableObject
             case SidebarSection.Skills:
                 var skills = PlayerConfig.Profile.Skills;
                 AddBool("Use skills in order", skills.UseSkillsInOrder, v => { skills.UseSkillsInOrder = v; PlayerConfig.Save(); });
-                AddReadOnly("المهارات المتعلمة", () => Game.Player?.Skills?.KnownSkills?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
-                AddReadOnly("الماستري", () => Game.Player?.Skills?.Masteries?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
+                AddReadOnly("المهارات المتعلمة", () => Session.Player?.Skills?.KnownSkills?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
+                AddReadOnly("الماستري", () => Session.Player?.Skills?.Masteries?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
                 break;
 
             case SidebarSection.Inventory:
                 var inventory = PlayerConfig.Profile.Inventory;
                 AddBool("Auto sort", inventory.AutoSort, v => { inventory.AutoSort = v; PlayerConfig.Save(); });
-                AddReadOnly("العناصر", () => Game.Player?.Inventory?.GetNormalPartItems().Count.ToString(CultureInfo.InvariantCulture) ?? "—");
-                AddReadOnly("الفاضي", () => Game.Player?.Inventory?.FreeSlots.ToString(CultureInfo.InvariantCulture) ?? "—");
-                AddReadOnly("Gold", () => Game.Player?.Gold.ToString("N0", CultureInfo.InvariantCulture) ?? "—");
+                AddReadOnly("العناصر", () => Session.Player?.Inventory?.GetNormalPartItems().Count.ToString(CultureInfo.InvariantCulture) ?? "—");
+                AddReadOnly("الفاضي", () => Session.Player?.Inventory?.FreeSlots.ToString(CultureInfo.InvariantCulture) ?? "—");
+                AddReadOnly("Gold", () => Session.Player?.Gold.ToString("N0", CultureInfo.InvariantCulture) ?? "—");
                 break;
 
             case SidebarSection.Party:
@@ -180,8 +183,8 @@ public partial class SectionPageViewModel : ObservableObject
                 AddBool("Invite all", party.InviteAll, v => { party.InviteAll = v; PlayerConfig.Save(); });
                 AddBool("EXP auto share", party.ExpAutoShare, v => { party.ExpAutoShare = v; PlayerConfig.Save(); });
                 AddBool("Item auto share", party.ItemAutoShare, v => { party.ItemAutoShare = v; PlayerConfig.Save(); });
-                AddReadOnly("في بارتي", () => YesNo(Game.Party?.IsInParty ?? false));
-                AddReadOnly("الأعضاء", () => Game.Party?.Members?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
+                AddReadOnly("في بارتي", () => YesNo(Session.Party?.IsInParty ?? false));
+                AddReadOnly("الأعضاء", () => Session.Party?.Members?.Count.ToString(CultureInfo.InvariantCulture) ?? "—");
                 break;
 
             case SidebarSection.Settings:
@@ -200,7 +203,7 @@ public partial class SectionPageViewModel : ObservableObject
                             return;
 
                         GlobalConfig.Profile.Bot.ClientType = clientType;
-                        Game.ClientType = clientType;
+                        Session.ClientType = clientType;
                         GlobalConfig.Save();
                     }
                 );
