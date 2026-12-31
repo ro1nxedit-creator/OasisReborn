@@ -4,6 +4,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OasisReborn.Core.Sessions;
+using OasisReborn.Engine;
 
 namespace OasisReborn.App.ViewModels;
 
@@ -90,7 +91,23 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenAccounts() => SelectedNavIndex = 9;
+    private void NewSession()
+    {
+        var session = SessionManager.Create($"حساب {SessionManager.Sessions.Count + 1}");
+        Startup.InitializeSession(session);
+
+        var tab = new SessionTabViewModel(session);
+        Sessions.Add(tab);
+
+        SelectedSession = tab;
+        SelectedNavIndex = 9;
+    }
+
+    partial void OnSelectedSessionChanged(SessionTabViewModel? value)
+    {
+        if (value != null)
+            SessionManager.Current = value.Session;
+    }
 
     partial void OnSelectedNavIndexChanged(int value)
     {

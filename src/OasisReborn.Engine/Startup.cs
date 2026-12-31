@@ -33,16 +33,9 @@ public static class Startup
         LanguageManager.LoadAll(Kernel.Language);
 
         var session = SessionManager.Current;
-        session.ClientType = GlobalConfig.Profile.Bot.ClientType;
-
-        BuiltInHandlers.Register(session.Packets);
-        BuiltInHandlers.RegisterHooks(session.Packets);
+        InitializeSession(session);
 
         ClientlessManager.Initialize();
-        session.SkillManager.Initialize();
-        session.ShoppingManager.Initialize();
-        session.ScriptManager.Initialize();
-        session.CommandManager.Initialize();
 
         Kernel.Bot.Session = session;
 
@@ -69,6 +62,29 @@ public static class Startup
         referenceManager.Load();
 
         return true;
+    }
+
+    /// <summary>
+    ///     Registers the packet handlers and initializes the managers of one session.
+    ///     Called for the first session at startup and for every new account tab.
+    /// </summary>
+    public static void InitializeSession(BotSession session)
+    {
+        session.ClientType = GlobalConfig.Profile.Bot.ClientType;
+
+        BuiltInHandlers.Register(session.Packets);
+        BuiltInHandlers.RegisterHooks(session.Packets);
+
+        session.SkillManager.Initialize();
+        session.ShoppingManager.Initialize();
+        session.ScriptManager.Initialize();
+        session.CommandManager.Initialize();
+
+        // the game data and the archives are the same for every session
+        var current = SessionManager.Current;
+        session.ReferenceManager ??= current?.ReferenceManager ?? ReferenceManager.Current;
+        session.MediaPk2 ??= current?.MediaPk2;
+        session.DataPk2 ??= current?.DataPk2;
     }
 
     /// <summary>

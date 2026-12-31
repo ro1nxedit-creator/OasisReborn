@@ -37,7 +37,7 @@
         </ListBox>
 
         <Button Grid.Column="2" Content="+" Width="30" Height="30" Padding="0"
-                Command="{Binding OpenAccountsCommand}"
+                Command="{Binding NewSessionCommand}"
                 Background="Transparent" Foreground="#8b98a8"
                 BorderBrush="#242c39" BorderThickness="1" CornerRadius="8"
                 ToolTip.Tip="حساب جديد" />
