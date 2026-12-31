@@ -121,13 +121,13 @@ public class State
         if (LifeState == 0)
             LifeState = LifeState.Alive;
 
-        if (Game.ClientType > GameClientType.Thailand)
+        if (ClientVersion.ClientType > GameClientType.Thailand)
             packet.ReadByte(); //unkByte0
 
         MotionState = (MotionState)packet.ReadByte();
         BodyState = (BodyState)packet.ReadByte();
 
-        if (Game.ClientType > GameClientType.Vietnam193)
+        if (ClientVersion.ClientType > GameClientType.Vietnam193)
             packet.ReadByte(); // hasRedArrowEffect
 
         WalkSpeed = packet.ReadFloat();

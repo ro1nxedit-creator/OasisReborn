@@ -15,16 +15,28 @@ public class SessionTests
     {
         var first = SessionManager.Create("A");
         var second = SessionManager.Create("B");
-        first.ClientType = GameClientType.Korean;
-        second.ClientType = GameClientType.Global;
+        first.JoinedServer = "Aurora";
+        second.JoinedServer = "Xian";
 
         SessionManager.Current = first;
-        Assert.Equal(GameClientType.Korean, Game.ClientType);
+        Assert.Equal("Aurora", Game.JoinedServer);
         Assert.Contains(first, SessionManager.Sessions);
 
         SessionManager.Current = second;
-        Assert.Equal(GameClientType.Global, Game.ClientType);
+        Assert.Equal("Xian", Game.JoinedServer);
         Assert.Contains(second, SessionManager.Sessions);
+    }
+
+    [Fact]
+    public void The_client_version_is_shared_by_every_session()
+    {
+        var first = SessionManager.Create("A");
+        var second = SessionManager.Create("B");
+
+        first.ClientType = GameClientType.Korean;
+
+        Assert.Equal(GameClientType.Korean, second.ClientType);
+        Assert.Equal(GameClientType.Korean, ClientVersion.ClientType);
     }
 
     [Fact]

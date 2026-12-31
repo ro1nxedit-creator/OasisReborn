@@ -580,22 +580,22 @@ namespace OasisReborn.Core.Network
                 var length = _reader.ReadUInt16();
                 var bytes = _reader.ReadBytes(length);
 
-                if (Game.ClientType == GameClientType.RuSro)
+                if (ClientVersion.ClientType == GameClientType.RuSro)
                     codepage = 1251;
 
-                if (Game.ClientType == GameClientType.Chinese || Game.ClientType == GameClientType.Taiwan)
+                if (ClientVersion.ClientType == GameClientType.Chinese || ClientVersion.ClientType == GameClientType.Taiwan)
                     codepage = 950;
 
-                if (Game.ClientType == GameClientType.Korean)
+                if (ClientVersion.ClientType == GameClientType.Korean)
                     codepage = 949;
 
-                if (Game.ClientType == GameClientType.Japanese)
+                if (ClientVersion.ClientType == GameClientType.Japanese)
                     codepage = 932;
 
                 if (
-                    Game.ClientType == GameClientType.Global
-                    || Game.ClientType == GameClientType.VTC_Game
-                    || Game.ClientType == GameClientType.Turkey
+                    ClientVersion.ClientType == GameClientType.Global
+                    || ClientVersion.ClientType == GameClientType.VTC_Game
+                    || ClientVersion.ClientType == GameClientType.Turkey
                 )
                     codepage = 65001;
 
@@ -1132,22 +1132,22 @@ namespace OasisReborn.Core.Network
                 if (value == null)
                     value = string.Empty;
 
-                if (Game.ClientType == GameClientType.RuSro)
+                if (ClientVersion.ClientType == GameClientType.RuSro)
                     codePage = 1251;
 
-                if (Game.ClientType == GameClientType.Chinese || Game.ClientType == GameClientType.Taiwan)
+                if (ClientVersion.ClientType == GameClientType.Chinese || ClientVersion.ClientType == GameClientType.Taiwan)
                     codePage = 950;
 
-                if (Game.ClientType == GameClientType.Korean)
+                if (ClientVersion.ClientType == GameClientType.Korean)
                     codePage = 949;
 
-                if (Game.ClientType == GameClientType.Japanese)
+                if (ClientVersion.ClientType == GameClientType.Japanese)
                     codePage = 932;
 
                 if (
-                    Game.ClientType == GameClientType.Global
-                    || Game.ClientType == GameClientType.VTC_Game
-                    || Game.ClientType == GameClientType.Turkey
+                    ClientVersion.ClientType == GameClientType.Global
+                    || ClientVersion.ClientType == GameClientType.VTC_Game
+                    || ClientVersion.ClientType == GameClientType.Turkey
                 )
                     codePage = 65001;
 

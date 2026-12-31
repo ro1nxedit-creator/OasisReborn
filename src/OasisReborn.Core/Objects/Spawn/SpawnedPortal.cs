@@ -54,7 +54,7 @@ public sealed class SpawnedPortal : SpawnedBionic
                 .ReferenceManager.TeleportData.FirstOrDefault(t => t.AssocRefObjId == teleportObj.ID)
                 ?.GetLinks();
 
-        if (Game.ClientType < GameClientType.Vietnam)
+        if (ClientVersion.ClientType < GameClientType.Vietnam)
             return result;
 
         packet.ReadByte(); //unkByte0

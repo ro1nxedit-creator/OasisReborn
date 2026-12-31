@@ -18,7 +18,11 @@ public sealed class BotSession
 {
     public string Name { get; set; } = "Default";
 
-    public GameClientType ClientType { get; set; } = GameClientType.Global;
+    public GameClientType ClientType
+    {
+        get => ClientVersion.ClientType;
+        set => ClientVersion.ClientType = value;
+    }
 
     public SessionState State { get; set; } = SessionState.Stopped;
 

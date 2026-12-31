@@ -76,7 +76,7 @@ public class JobInfo
     /// <returns></returns>
     internal static JobInfo FromPacket(Packet packet)
     {
-        if (Game.ClientType <= GameClientType.Vietnam)
+        if (ClientVersion.ClientType <= GameClientType.Vietnam)
             return new JobInfo
             {
                 Name = packet.ReadString(),

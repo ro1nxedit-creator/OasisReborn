@@ -26,10 +26,10 @@ public class Chat
         chatPacket.WriteByte(type);
         chatPacket.WriteByte(1); //chatIndex
 
-        if (Game.ClientType > GameClientType.Vietnam)
+        if (ClientVersion.ClientType > GameClientType.Vietnam)
             chatPacket.WriteByte(0); // has linking
 
-        if (Game.ClientType >= GameClientType.Chinese_Old)
+        if (ClientVersion.ClientType >= GameClientType.Chinese_Old)
             chatPacket.WriteByte(0);
 
         if (type == ChatType.Private)
@@ -54,7 +54,7 @@ public class Chat
 
             globalChatPacket.WriteByte(inventoryItem.Slot);
 
-            if (Game.ClientType > GameClientType.Vietnam)
+            if (ClientVersion.ClientType > GameClientType.Vietnam)
             {
                 globalChatPacket.WriteInt(inventoryItem.Record.Tid);
                 globalChatPacket.WriteByte(0); //0-3 linked items. max 500 chars when 1-3

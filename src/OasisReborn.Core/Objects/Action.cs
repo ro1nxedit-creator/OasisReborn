@@ -92,7 +92,7 @@ public class Action
     {
         var actionCode = packet.ReadByte();
 
-        if (Game.ClientType > GameClientType.Thailand)
+        if (ClientVersion.ClientType > GameClientType.Thailand)
             packet.ReadByte(); // always 0x30
 
         var action = new Action
@@ -103,24 +103,24 @@ public class Action
             Id = packet.ReadUInt(),
         };
 
-        if (Game.ClientType > GameClientType.Chinese && Game.ClientType != GameClientType.Japanese)
+        if (ClientVersion.ClientType > GameClientType.Chinese && ClientVersion.ClientType != GameClientType.Japanese)
             action.UnknownId = packet.ReadUInt();
 
         action.TargetId = packet.ReadUInt();
         if (
-            Game.ClientType == GameClientType.Turkey
-            || Game.ClientType == GameClientType.Global
-            || Game.ClientType == GameClientType.VTC_Game
-            || Game.ClientType == GameClientType.RuSro
-            || Game.ClientType == GameClientType.Korean
-            || Game.ClientType == GameClientType.Japanese
-            || Game.ClientType == GameClientType.Taiwan
+            ClientVersion.ClientType == GameClientType.Turkey
+            || ClientVersion.ClientType == GameClientType.Global
+            || ClientVersion.ClientType == GameClientType.VTC_Game
+            || ClientVersion.ClientType == GameClientType.RuSro
+            || ClientVersion.ClientType == GameClientType.Korean
+            || ClientVersion.ClientType == GameClientType.Japanese
+            || ClientVersion.ClientType == GameClientType.Taiwan
         )
         {
             packet.ReadByte();
             action.Flag = (ActionStateFlag)packet.ReadByte();
         }
-        else if (Game.ClientType == GameClientType.Rigid)
+        else if (ClientVersion.ClientType == GameClientType.Rigid)
         {
             action.Flag = (ActionStateFlag)packet.ReadByte();
             var flag = packet.ReadByte();
@@ -131,7 +131,7 @@ public class Action
             action.Flag = (ActionStateFlag)packet.ReadByte();
         }
 
-        /*if (Game.ClientType >= GameClientType.Chinese)
+        /*if (ClientVersion.ClientType >= GameClientType.Chinese)
             packet.ReadByte();
 
         action.Flag = (ActionStateFlag)packet.ReadByte();*/

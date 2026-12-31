@@ -68,7 +68,7 @@ public class SpawnedPlayerGuild
             Union = new SpawnedPlayerUnion { Id = packet.ReadUInt(), LastCrestRev = packet.ReadUInt() },
         };
 
-        if (Game.ClientType >= GameClientType.Thailand)
+        if (ClientVersion.ClientType >= GameClientType.Thailand)
         {
             result.IsFriendly = packet.ReadBool();
             result.Member.FortSiegeAuthority = (FortSiegeAuthority)packet.ReadByte();

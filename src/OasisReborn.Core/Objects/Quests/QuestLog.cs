@@ -59,7 +59,7 @@ public class QuestLog
     {
         var activeQuest = new ActiveQuest { Id = questId };
 
-        if (Game.ClientType == GameClientType.Vietnam274)
+        if (ClientVersion.ClientType == GameClientType.Vietnam274)
         {
             activeQuest.AchievementAmount = packet.ReadUShort();
             activeQuest.RequiredShareParty = packet.ReadUShort();
@@ -70,7 +70,7 @@ public class QuestLog
             activeQuest.RequiredShareParty = packet.ReadByte();
         }
 
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (ClientVersion.ClientType >= GameClientType.Chinese)
         {
             activeQuest.Unknown1 = packet.ReadByte();
             activeQuest.Unknown2 = packet.ReadByte();

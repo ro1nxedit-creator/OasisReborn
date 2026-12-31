@@ -163,7 +163,7 @@ public class InventoryItem
         var packet = new Packet(0x704C);
         packet.WriteByte(Slot);
 
-        if (Game.ClientType > GameClientType.Vietnam)
+        if (ClientVersion.ClientType > GameClientType.Vietnam)
             packet.WriteInt(Record.Tid);
         else
             packet.WriteUShort(Record.Tid);
@@ -188,7 +188,7 @@ public class InventoryItem
         var packet = new Packet(0x704C);
         packet.WriteByte(Slot);
 
-        if (Game.ClientType > GameClientType.Vietnam)
+        if (ClientVersion.ClientType > GameClientType.Vietnam)
             packet.WriteInt(Record.Tid);
         else
             packet.WriteUShort(Record.Tid);
@@ -218,7 +218,7 @@ public class InventoryItem
         var packet = new Packet(0x704C);
         packet.WriteByte(Slot);
 
-        if (Game.ClientType > GameClientType.Vietnam)
+        if (ClientVersion.ClientType > GameClientType.Vietnam)
             packet.WriteInt(Record.Tid);
         else
             packet.WriteUShort(Record.Tid);
@@ -295,7 +295,7 @@ public class InventoryItem
         if (destinationSlot == 0xFE)
             item.Slot = packet.ReadByte();
 
-        if (Game.ClientType > GameClientType.Thailand)
+        if (ClientVersion.ClientType > GameClientType.Thailand)
             item.Rental = RentInfo.FromPacket(packet);
 
         item.ItemId = packet.ReadUInt();
@@ -310,7 +310,7 @@ public class InventoryItem
 
         if (record.IsEquip || record.IsFellowEquip || record.IsJobEquip)
         {
-            if (Game.ClientType == GameClientType.Global || Game.ClientType == GameClientType.Korean)
+            if (ClientVersion.ClientType == GameClientType.Global || ClientVersion.ClientType == GameClientType.Korean)
                 packet.ReadULong(); // Additional item attribute mask
 
             item.OptLevel = packet.ReadByte();
@@ -322,12 +322,12 @@ public class InventoryItem
             for (var iMagicOption = 0; iMagicOption < magicOptionsAmount; iMagicOption++)
                 item.MagicOptions.Add(MagicOptionInfo.FromPacket(packet));
 
-            if (Game.ClientType > GameClientType.Thailand)
+            if (ClientVersion.ClientType > GameClientType.Thailand)
             {
                 //Read sockets & advanced elixirs
 
                 var bindingCount = 2;
-                switch (Game.ClientType)
+                switch (ClientVersion.ClientType)
                 {
                     case GameClientType.Chinese_Old:
                     case GameClientType.Chinese:
@@ -366,7 +366,7 @@ public class InventoryItem
 
                 if (record.TypeID4 == 2)
                     item.Cos.Rental = RentInfo.FromPacket(packet);
-                else if (Game.ClientType >= GameClientType.Chinese_Old)
+                else if (ClientVersion.ClientType >= GameClientType.Chinese_Old)
                     item.Cos.Level = packet.ReadByte(); // cos level
 
                 var buffCount = packet.ReadByte();

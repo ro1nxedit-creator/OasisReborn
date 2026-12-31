@@ -49,7 +49,7 @@ public class NpcTalk
     {
         Flag = packet.ReadByte();
 
-        if (Game.ClientType <= GameClientType.Thailand)
+        if (ClientVersion.ClientType <= GameClientType.Thailand)
         {
             if ((Flag & 1) != 0)
                 CustomName = packet.ReadString();
@@ -61,8 +61,8 @@ public class NpcTalk
         }
 
         if (
-            (Game.ClientType >= GameClientType.Vietnam && Game.ClientType <= GameClientType.Chinese)
-            || Game.ClientType == GameClientType.Rigid
+            (ClientVersion.ClientType >= GameClientType.Vietnam && ClientVersion.ClientType <= GameClientType.Chinese)
+            || ClientVersion.ClientType == GameClientType.Rigid
         )
         {
             if ((Flag & 1) != 0)
@@ -84,10 +84,10 @@ public class NpcTalk
         }
 
         if (
-            Game.ClientType == GameClientType.Turkey
-            || Game.ClientType == GameClientType.VTC_Game
-            || Game.ClientType == GameClientType.Taiwan
-            || Game.ClientType == GameClientType.Japanese
+            ClientVersion.ClientType == GameClientType.Turkey
+            || ClientVersion.ClientType == GameClientType.VTC_Game
+            || ClientVersion.ClientType == GameClientType.Taiwan
+            || ClientVersion.ClientType == GameClientType.Japanese
         )
         {
             if ((Flag & 1) != 0)
@@ -106,9 +106,9 @@ public class NpcTalk
         }
 
         if (
-            Game.ClientType == GameClientType.Global
-            || Game.ClientType == GameClientType.Korean
-            || Game.ClientType == GameClientType.RuSro
+            ClientVersion.ClientType == GameClientType.Global
+            || ClientVersion.ClientType == GameClientType.Korean
+            || ClientVersion.ClientType == GameClientType.RuSro
         )
         {
             if ((Flag & 1) != 0)

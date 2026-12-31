@@ -19,13 +19,13 @@ public class CharacterInventory : InventoryItemCollection
         get
         {
             return (
-                Game.ClientType == GameClientType.Global
-                || Game.ClientType == GameClientType.Korean
-                || Game.ClientType == GameClientType.VTC_Game
-                || Game.ClientType == GameClientType.RuSro
-                || Game.ClientType == GameClientType.Turkey
-                || Game.ClientType == GameClientType.Taiwan
-                || Game.ClientType == GameClientType.Japanese
+                ClientVersion.ClientType == GameClientType.Global
+                || ClientVersion.ClientType == GameClientType.Korean
+                || ClientVersion.ClientType == GameClientType.VTC_Game
+                || ClientVersion.ClientType == GameClientType.RuSro
+                || ClientVersion.ClientType == GameClientType.Turkey
+                || ClientVersion.ClientType == GameClientType.Taiwan
+                || ClientVersion.ClientType == GameClientType.Japanese
             )
                 ? (byte)17 //4 slots for relics
                 : (byte)13;
@@ -181,13 +181,13 @@ public class CharacterInventory : InventoryItemCollection
 
         int firstSlot = 13;
         if (
-            Game.ClientType == GameClientType.Global
-            || Game.ClientType == GameClientType.Korean
-            || Game.ClientType == GameClientType.VTC_Game
-            || Game.ClientType == GameClientType.RuSro
-            || Game.ClientType == GameClientType.Turkey
-            || Game.ClientType == GameClientType.Taiwan
-            || Game.ClientType == GameClientType.Japanese
+            ClientVersion.ClientType == GameClientType.Global
+            || ClientVersion.ClientType == GameClientType.Korean
+            || ClientVersion.ClientType == GameClientType.VTC_Game
+            || ClientVersion.ClientType == GameClientType.RuSro
+            || ClientVersion.ClientType == GameClientType.Turkey
+            || ClientVersion.ClientType == GameClientType.Taiwan
+            || ClientVersion.ClientType == GameClientType.Japanese
         )
             firstSlot = 17; //4 slots for relics
 

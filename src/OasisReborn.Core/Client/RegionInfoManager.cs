@@ -27,7 +27,7 @@ public class RegionInfoManager
         using var reader = new StreamReader(stream);
 
         //Older sro -> Uses groups
-        if (Game.ClientType < GameClientType.Chinese_Old)
+        if (ClientVersion.ClientType < GameClientType.Chinese_Old)
         {
             while (!reader.EndOfStream)
             {
