@@ -51,6 +51,22 @@ The Python plugin needs a Python runtime; the script downloads the embeddable 64
 powershell -ExecutionPolicy Bypass -File scripts\download_python.ps1
 ```
 
+## Update
+
+A build is published as the `latest` GitHub release (prerelease): `manifest.json`, the full
+`OasisReborn-win-x64.zip` and `OasisReborn-update.zip` (only the files that changed since the
+previous build).
+
+Next to `OasisReborn.App.exe` there is `update.ps1`; run it from the install folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File update.ps1
+```
+
+It compares the local `manifest.json` with the latest one and downloads only `OasisReborn-update.zip`
+when the installed build is the previous one; otherwise it downloads the full zip. The `User` folder
+(settings, accounts) is never touched.
+
 ## Pages
 
 Sidebar, in order: Training, Lure, Trade, Alchemy, Skills, Inventory, Party, Settings, Log, Accounts, Chat, Statistics, Quests, Skills (plugin), Inventory (plugin), Party (plugin), Servers, Command Center, Map, Python.
