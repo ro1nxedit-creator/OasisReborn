@@ -59,6 +59,19 @@ public class LanguageManager
     }
 
     /// <summary>
+    ///     Loads every language file of the given language:
+    ///     Data/Languages/&lt;assembly&gt;/&lt;language&gt;.rsl for each folder.
+    /// </summary>
+    public static void LoadAll(string language = "en_US")
+    {
+        if (!Directory.Exists(_path))
+            return;
+
+        foreach (var directory in Directory.GetDirectories(_path))
+            Load(Path.GetFileName(directory), language);
+    }
+
+    /// <summary>
     ///     Get language value for the calling assembly.
     /// </summary>
     public static string GetLang(string key)

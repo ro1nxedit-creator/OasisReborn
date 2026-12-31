@@ -30,6 +30,7 @@ public static class Startup
     public static bool Initialize()
     {
         GlobalConfig.Load();
+        LanguageManager.LoadAll(Kernel.Language);
 
         var session = SessionManager.Current;
         session.ClientType = GlobalConfig.Profile.Bot.ClientType;

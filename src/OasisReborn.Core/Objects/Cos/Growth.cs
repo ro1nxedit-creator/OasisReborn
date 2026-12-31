@@ -54,7 +54,7 @@ public class Growth : Cos
         packet.ReadByte(); // inventorySlot
 
         if (string.IsNullOrWhiteSpace(Name))
-            Name = LanguageManager.GetLangBySpecificKey("RSBot", "LabelPetName");
+            Name = LanguageManager.GetLangBySpecificKey("OasisReborn.App", "LabelPetName");
     }
 
     /// <summary>

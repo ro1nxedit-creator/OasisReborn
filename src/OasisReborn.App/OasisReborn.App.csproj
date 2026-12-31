@@ -11,6 +11,11 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="..\..\Data\**\*.*" Link="Data\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\OasisReborn.Core\OasisReborn.Core.csproj" />
     <ProjectReference Include="..\OasisReborn.Engine\OasisReborn.Engine.csproj" />
     <ProjectReference Include="..\..\plugins\OasisReborn.Plugins.Python\OasisReborn.Plugins.Python.csproj" />
