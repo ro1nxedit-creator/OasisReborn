@@ -6,6 +6,8 @@ namespace OasisReborn.Engine.Plugins.CommandCenter.Components.Command;
 
 internal class StartCommandExecutor : ICommandExecutor
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public string CommandName => "start";
 
     public string CommandDescription => "Start the bot";
@@ -13,7 +15,7 @@ internal class StartCommandExecutor : ICommandExecutor
     public bool Execute(bool silent)
     {
         if (!silent)
-            Game.ShowNotification($"[RSBot] Starting bot [{Kernel.Bot?.Botbase?.Name}]");
+            Session.ShowNotification($"[RSBot] Starting bot [{Kernel.Bot?.Botbase?.Name}]");
 
         Kernel.Bot?.Start();
 

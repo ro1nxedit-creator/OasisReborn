@@ -6,6 +6,8 @@ namespace OasisReborn.Engine.Plugins.CommandCenter.Components.Command;
 
 internal class StopCommandExecutor : ICommandExecutor
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public string CommandName => "stop";
 
     public string CommandDescription => "Stop the bot";
@@ -13,7 +15,7 @@ internal class StopCommandExecutor : ICommandExecutor
     public bool Execute(bool silent)
     {
         if (!silent)
-            Game.ShowNotification($"[RSBot] Stopping bot [{Kernel.Bot?.Botbase?.Name}]");
+            Session.ShowNotification($"[RSBot] Stopping bot [{Kernel.Bot?.Botbase?.Name}]");
 
         Kernel.Bot?.Stop();
 

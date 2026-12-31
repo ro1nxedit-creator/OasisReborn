@@ -7,6 +7,8 @@ namespace OasisReborn.Engine.Plugins.CommandCenter.Components.Command;
 
 internal class ShowBotCommandExecutor : ICommandExecutor
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public string CommandName => "show";
 
     public string CommandDescription => "Show the bot window";
@@ -14,7 +16,7 @@ internal class ShowBotCommandExecutor : ICommandExecutor
     public bool Execute(bool silent)
     {
         if (!silent)
-            Game.ShowNotification("[RSBot] Showing bot window");
+            Session.ShowNotification("[RSBot] Showing bot window");
 
         EventManager.FireEvent("OnShowBotWindow");
 

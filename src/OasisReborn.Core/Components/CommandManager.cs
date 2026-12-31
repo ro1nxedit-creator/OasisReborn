@@ -30,6 +30,7 @@ public class CommandManager
         foreach (var handler in types)
         {
             var instance = (ICommandExecutor)Activator.CreateInstance(handler);
+            instance.Session = Session;
 
             _commands.Add(instance);
         }

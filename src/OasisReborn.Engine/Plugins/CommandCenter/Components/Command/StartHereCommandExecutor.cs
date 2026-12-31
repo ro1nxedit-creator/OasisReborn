@@ -7,6 +7,8 @@ namespace OasisReborn.Engine.Plugins.CommandCenter.Components.Command;
 
 internal class StartHereCommandExecutor : ICommandExecutor
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public string CommandName => "here";
 
     public string CommandDescription => "Set training area and start bot";
@@ -14,8 +16,8 @@ internal class StartHereCommandExecutor : ICommandExecutor
     public bool Execute(bool silent)
     {
         if (!silent)
-            Game.ShowNotification("[RSBot] Starting bot at the current location");
+            Session.ShowNotification("[RSBot] Starting bot at the current location");
 
-        return Game.CommandManager.Execute("area", true) && Game.CommandManager.Execute("start", true);
+        return Session.CommandManager.Execute("area", true) && Session.CommandManager.Execute("start", true);
     }
 }

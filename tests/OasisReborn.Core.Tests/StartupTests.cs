@@ -94,4 +94,15 @@ public class StartupTests
 
         Assert.Same(SessionManager.Current, GeneralPlugin.Instance.Manager.Session);
     }
+
+    [Fact]
+    public void Startup_gives_the_command_executors_their_session()
+    {
+        Startup.Initialize();
+
+        var executor = Game.CommandManager.GetExecutor("start");
+
+        Assert.NotNull(executor);
+        Assert.Same(SessionManager.Current, executor.Session);
+    }
 }

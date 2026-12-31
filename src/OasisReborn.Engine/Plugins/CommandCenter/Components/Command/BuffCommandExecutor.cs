@@ -8,6 +8,8 @@ namespace OasisReborn.Engine.Plugins.CommandCenter.Components.Command;
 
 internal class BuffCommandExecutor : ICommandExecutor
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public string CommandName => "buff";
 
     public string CommandDescription => "Cast all buffs";
@@ -15,9 +17,9 @@ internal class BuffCommandExecutor : ICommandExecutor
     public bool Execute(bool silent)
     {
         if (!silent)
-            Game.ShowNotification("[RSBot] Casting all buffs");
+            Session.ShowNotification("[RSBot] Casting all buffs");
 
-        var buffs = Game.SkillManager.Buffs.FindAll(p => !Game.Player.State.HasActiveBuff(p, out _) && p.CanBeCasted);
+        var buffs = Session.SkillManager.Buffs.FindAll(p => !Session.Player.State.HasActiveBuff(p, out _) && p.CanBeCasted);
         if (buffs.Count == 0)
             return true;
 
@@ -26,9 +28,9 @@ internal class BuffCommandExecutor : ICommandExecutor
         foreach (var buff in buffs)
         {
             if (
-                Game.Player.State.LifeState != LifeState.Alive
-                || Game.Player.HasActiveVehicle
-                || Game.Player.Untouchable
+                Session.Player.State.LifeState != LifeState.Alive
+                || Session.Player.HasActiveVehicle
+                || Session.Player.Untouchable
             )
                 break;
 
