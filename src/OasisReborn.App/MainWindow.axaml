@@ -132,6 +132,9 @@
             <DataTemplate DataType="vm:PythonPageViewModel">
               <views:PythonPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:UpdatePageViewModel">
+              <views:UpdatePage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 

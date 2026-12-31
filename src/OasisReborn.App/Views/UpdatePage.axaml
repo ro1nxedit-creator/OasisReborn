@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OasisReborn.App.ViewModels"
+             x:Class="OasisReborn.App.Views.UpdatePage"
+             x:DataType="vm:UpdatePageViewModel">
+
+  <Border Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
+    <StackPanel Spacing="10">
+      <TextBlock Text="التحديث" FontSize="16" FontWeight="SemiBold" Foreground="#e6edf3" />
+
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="النسخة عندك:" FontSize="12" Foreground="#8b98a8" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding CurrentVersion}" FontSize="12" Foreground="#e6edf3" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="بحث عن تحديث" Command="{Binding CheckCommand}"
+                Padding="14,6" Background="#16282a" Foreground="#e6edf3"
+                BorderBrush="#242c39" BorderThickness="1" CornerRadius="8" />
+        <Button Content="تحديث وإعادة تشغيل" Command="{Binding UpdateCommand}"
+                IsEnabled="{Binding HasUpdate}"
+                Padding="14,6" Background="#16282a" Foreground="#e6edf3"
+                BorderBrush="#242c39" BorderThickness="1" CornerRadius="8" />
+      </StackPanel>
+
+      <TextBlock Text="{Binding Status}" FontSize="12" Foreground="#3fb6a8" TextWrapping="Wrap" />
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -67,6 +67,10 @@ It compares the local `manifest.json` with the latest one and downloads only `Oa
 when the installed build is the previous one; otherwise it downloads the full zip. The `User` folder
 (settings, accounts) is never touched.
 
+The app does the same itself: the **التحديث** (Update) page has **بحث عن تحديث** (check) and
+**تحديث وإعادة تشغيل** (update and restart). It downloads the package next to the exe, then a helper
+script waits for the app to exit, applies it and starts the app again.
+
 ## Pages
 
 Sidebar, in order: Training, Lure, Trade, Alchemy, Skills, Inventory, Party, Settings, Log, Accounts, Chat, Statistics, Quests, Skills (plugin), Inventory (plugin), Party (plugin), Servers, Command Center, Map, Python.
