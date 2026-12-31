@@ -44,6 +44,13 @@ cmake --build agent/build --config Release
 
 Copy `OasisRebornAgent.dll` next to the app executable.
 
+The Python plugin needs a Python runtime; the script downloads the embeddable 64-bit one into
+`Data\Python\PyRuntime`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\download_python.ps1
+```
+
 ## Pages
 
 Sidebar, in order: Training, Lure, Trade, Alchemy, Skills, Inventory, Party, Settings, Log, Accounts, Chat, Statistics, Quests, Skills (plugin), Inventory (plugin), Party (plugin), Servers, Command Center, Map, Python.
@@ -53,7 +60,7 @@ Sidebar, in order: Training, Lure, Trade, Alchemy, Skills, Inventory, Party, Set
 - No run against a real game client on Windows yet.
 - The `+` button opens the accounts page but does not create a new session tab.
 - Game data files (Languages, Scripts) and the app icon are not in the repo.
-- No Python runtime download script yet; the Python GUI host is a null host.
+- The Python GUI host is a null host (no Python GUI API yet).
 - No release workflow — CI only builds and tests.
 
 ## License
