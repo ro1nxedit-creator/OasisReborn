@@ -40,6 +40,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public SkillsPageViewModel SkillsPage { get; } = new();
 
+    public InventoryPageViewModel InventoryPage { get; } = new();
+
     public ObservableCollection<string> NavItems { get; } = new()
     {
         "التدريب",
@@ -56,6 +58,7 @@ public partial class MainWindowViewModel : ObservableObject
         "الإحصائيات",
         "المهام",
         "المهارات (plugin)",
+        "الحقيبة (plugin)",
     };
 
     public MainWindowViewModel()
@@ -85,6 +88,7 @@ public partial class MainWindowViewModel : ObservableObject
             11 => StatisticsPage,
             12 => QuestPage,
             13 => SkillsPage,
+            14 => InventoryPage,
             _ => _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training,
         };
     }
@@ -121,5 +125,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (SelectedNavIndex == 13)
             SkillsPage.Refresh();
+
+        if (SelectedNavIndex == 14)
+            InventoryPage.Refresh();
     }
 }

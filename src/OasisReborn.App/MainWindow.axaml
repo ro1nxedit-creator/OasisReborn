@@ -114,6 +114,9 @@
             <DataTemplate DataType="vm:SkillsPageViewModel">
               <views:SkillsPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:InventoryPageViewModel">
+              <views:InventoryPage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 
