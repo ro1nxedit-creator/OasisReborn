@@ -11,6 +11,8 @@ namespace OasisReborn.Engine.Alchemy.Subscriber;
 
 internal class AlchemyEventsSubscriber
 {
+    public static OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public static void Subscribe()
     {
         EventManager.SubscribeEvent("OnAlchemyError", new Action<ushort, AlchemyType>(OnAlchemyError));
@@ -29,7 +31,7 @@ internal class AlchemyEventsSubscriber
         Globals.View.SelectedItem = null;
         Globals.View.AddLog(
             oldItem.Record.GetRealName(),
-            Game.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_BREAKDOWN")
+            Session.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_BREAKDOWN")
         );
         Log.Warn("[Alchemy] The item has been destroyed, stopping now...");
 
@@ -56,11 +58,11 @@ internal class AlchemyEventsSubscriber
     /// <param name="type">The type of alchemy</param>
     private static void OnFuseRequest(AlchemyAction action, AlchemyType type)
     {
-        if (Game.AlchemyManager.ActiveAlchemyItems == null)
+        if (Session.AlchemyManager.ActiveAlchemyItems == null)
             return;
 
-        var ingredient = Game.AlchemyManager.ActiveAlchemyItems.ElementAtOrDefault(1);
-        var item = Game.AlchemyManager.ActiveAlchemyItems.ElementAtOrDefault(0);
+        var ingredient = Session.AlchemyManager.ActiveAlchemyItems.ElementAtOrDefault(1);
+        var item = Session.AlchemyManager.ActiveAlchemyItems.ElementAtOrDefault(0);
 
         switch (type)
         {

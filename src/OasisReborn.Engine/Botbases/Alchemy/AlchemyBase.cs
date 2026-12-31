@@ -48,6 +48,7 @@ public class AlchemyBase : IBotbase
 
     public void Initialize()
     {
+        AlchemyEventsSubscriber.Session = Session;
         AlchemyEventsSubscriber.Subscribe();
         Globals.Botbase = new Botbase();
         Globals.Botbase.Attach(Session);

@@ -122,6 +122,10 @@ internal static class Bundles
         Loop.Session = session;
         Resurrect.Session = session;
         Protection.Session = session;
+
+        OasisReborn.Engine.Training.Bundle.Protection.BadStateRecovery.Session = session;
+        OasisReborn.Engine.Training.Bundle.Protection.HealthRecovery.Session = session;
+        OasisReborn.Engine.Training.Bundle.Protection.ManaRecovery.Session = session;
     }
 
     public static void Reload()

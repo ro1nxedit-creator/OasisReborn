@@ -14,6 +14,7 @@ namespace OasisReborn.Engine.Plugins.Skills
         {
             Instance = this;
             Manager = new SkillsManager { Session = OasisReborn.Core.Sessions.SessionManager.Current };
+            Components.LearnMasteryHandler.Session = Manager.Session;
             LoadCharacterSubscriber.SubscribeEvents();
         }
 
