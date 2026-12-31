@@ -50,6 +50,7 @@ public class AlchemyBase : IBotbase
     {
         AlchemyEventsSubscriber.Subscribe();
         Globals.Botbase = new Botbase();
+        Globals.Botbase.Attach(Session);
 
         Log.AppendFormat(LogLevel.Notify, "[Alchemy] Initialized botbase");
     }

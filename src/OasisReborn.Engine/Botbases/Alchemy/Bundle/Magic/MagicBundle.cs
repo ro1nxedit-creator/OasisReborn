@@ -14,6 +14,8 @@ namespace OasisReborn.Engine.Alchemy.Bundle.Magic;
 
 internal class MagicBundle : IAlchemyBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     #region Member
 
     private bool _shouldRun = true;
@@ -56,7 +58,7 @@ internal class MagicBundle : IAlchemyBundle
     {
         _shouldRun = false;
 
-        Game.AlchemyManager.CancelPending();
+        Session.AlchemyManager.CancelPending();
     }
 
     /// <summary>
@@ -136,7 +138,7 @@ internal class MagicBundle : IAlchemyBundle
                 break;
 
             //Check if the stone to be fused is in the correct slot, otherwise get the same item type again from the inventory
-            var magicStone = Game.Player.Inventory.GetItem(stone.Key.ItemId);
+            var magicStone = Session.Player.Inventory.GetItem(stone.Key.ItemId);
             if (magicStone == null)
                 continue;
 
@@ -147,7 +149,7 @@ internal class MagicBundle : IAlchemyBundle
             if (stone.Value.Group == RefMagicOpt.MaterialAstral)
             {
                 var immortalInfo = config.Item.MagicOptions.FirstOrDefault(m =>
-                    Game.ReferenceManager.GetMagicOption(m.Id).Group == RefMagicOpt.MaterialImmortal
+                    Session.ReferenceManager.GetMagicOption(m.Id).Group == RefMagicOpt.MaterialImmortal
                 );
 
                 //Not enough immortal attribute -> Need to skip astral
@@ -159,7 +161,7 @@ internal class MagicBundle : IAlchemyBundle
             if (current != null && current.Record.Level != config.Item.Record.Degree)
             {
                 //Fix in case the server sends a lower magic option id than expected (dunno why this happens)
-                var actualMagicOption = Game.ReferenceManager.GetMagicOption(
+                var actualMagicOption = Session.ReferenceManager.GetMagicOption(
                     current.Record.Group,
                     (byte)config.Item.Record.Degree
                 );
@@ -171,7 +173,7 @@ internal class MagicBundle : IAlchemyBundle
 
             if (current == null || current.Value < current.Record.GetMaxValue())
             {
-                if (!Game.AlchemyManager.TryFuseMagicStone(config.Item, magicStone))
+                if (!Session.AlchemyManager.TryFuseMagicStone(config.Item, magicStone))
                     continue;
 
                 _shouldRun = false;
@@ -260,7 +262,7 @@ internal class MagicBundle : IAlchemyBundle
             return;
 
         //Print the messages
-        var record = Game.ReferenceManager.GetMagicOption(changedOption.Id);
+        var record = Session.ReferenceManager.GetMagicOption(changedOption.Id);
 
         var message = !isNew
             ? Game
@@ -290,7 +292,7 @@ internal class MagicBundle : IAlchemyBundle
 
         Globals.View.AddLog(
             newItem.Record.GetRealName(),
-            Game.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL")
+            Session.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL")
         );
 
         _shouldRun = true;
@@ -308,10 +310,10 @@ internal class MagicBundle : IAlchemyBundle
         var translationName = GetErrorTranslationName(errorCode);
 
         Globals.View.AddLog(
-            Game.AlchemyManager.ActiveAlchemyItems?.Count > 0
-                ? Game.AlchemyManager.ActiveAlchemyItems.First().Record.GetRealName()
+            Session.AlchemyManager.ActiveAlchemyItems?.Count > 0
+                ? Session.AlchemyManager.ActiveAlchemyItems.First().Record.GetRealName()
                 : "",
-            Game.ReferenceManager.GetTranslation(translationName)
+            Session.ReferenceManager.GetTranslation(translationName)
         );
 
         _shouldRun = true;

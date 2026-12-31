@@ -12,6 +12,8 @@ namespace OasisReborn.Engine.Alchemy.Bundle.Attribute;
 
 internal class AttributeBundle : IAlchemyBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     #region Members
 
     private bool _shouldRun;
@@ -77,7 +79,7 @@ internal class AttributeBundle : IAlchemyBundle
             if (currentValue >= attribute.MaxValue && attribute.MaxValue > 0)
                 continue;
 
-            if (!Game.AlchemyManager.TryFuseAttributeStone(config.Item, attribute.Stone))
+            if (!Session.AlchemyManager.TryFuseAttributeStone(config.Item, attribute.Stone))
                 continue;
 
             _shouldRun = false;
@@ -175,7 +177,7 @@ internal class AttributeBundle : IAlchemyBundle
 
         Globals.View.AddLog(
             newItem.Record.GetRealName(),
-            Game.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL")
+            Session.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL")
         );
 
         _shouldRun = true;
@@ -195,7 +197,7 @@ internal class AttributeBundle : IAlchemyBundle
 
         Globals.View.AddLog(
             Globals.Botbase.AttributeBundleConfig?.Item?.Record?.GetRealName(),
-            Game.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL")
+            Session.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL")
         );
     }
 

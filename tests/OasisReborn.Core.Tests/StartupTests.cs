@@ -1,6 +1,7 @@
 using OasisReborn.Core;
 using OasisReborn.Core.Sessions;
 using OasisReborn.Engine;
+using OasisReborn.Engine.Alchemy;
 using OasisReborn.Engine.Plugins.General;
 using OasisReborn.Engine.Plugins.Skills;
 using OasisReborn.Engine.Plugins.Statistics.Stats;
@@ -104,5 +105,18 @@ public class StartupTests
 
         Assert.NotNull(executor);
         Assert.Same(SessionManager.Current, executor.Session);
+    }
+
+    [Fact]
+    public void Alchemy_botbase_attaches_its_bundles_to_the_session()
+    {
+        var session = SessionManager.Current;
+        var alchemy = new AlchemyBase { Session = session };
+
+        alchemy.Register();
+
+        Assert.Same(session, OasisReborn.Engine.Alchemy.Globals.Botbase.EnhanceBundle.Session);
+        Assert.Same(session, OasisReborn.Engine.Alchemy.Globals.Botbase.MagicBundle.Session);
+        Assert.Same(session, OasisReborn.Engine.Alchemy.Globals.Botbase.AttributeBundle.Session);
     }
 }

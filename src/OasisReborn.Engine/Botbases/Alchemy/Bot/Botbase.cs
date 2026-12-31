@@ -20,6 +20,16 @@ internal class Botbase
 
     #endregion Constructor
 
+    /// <summary>
+    ///     Gives every bundle the session it runs in.
+    /// </summary>
+    public void Attach(OasisReborn.Core.Sessions.BotSession session)
+    {
+        EnhanceBundle.Session = session;
+        MagicBundle.Session = session;
+        AttributeBundle.Session = session;
+    }
+
     #region Properties
 
     /// <summary>

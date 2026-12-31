@@ -15,6 +15,8 @@ namespace OasisReborn.Engine.Alchemy.Bundle.Enhance;
 
 internal class EnhanceBundle : IAlchemyBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     private EnhanceBundleConfig _config;
 
     private bool _isStoneFusing;
@@ -48,7 +50,7 @@ internal class EnhanceBundle : IAlchemyBundle
         _shouldRun = false;
         _config = null;
 
-        Game.AlchemyManager.CancelPending();
+        Session.AlchemyManager.CancelPending();
     }
 
     /// <summary>
@@ -98,7 +100,7 @@ internal class EnhanceBundle : IAlchemyBundle
         }
 
         //Item still there and available?
-        var item = Game.Player.Inventory.GetItemAt(config.Item.Slot);
+        var item = Session.Player.Inventory.GetItemAt(config.Item.Slot);
         if (item == null || item.Amount == 0)
         {
             Log.Warn("[Alchemy] Item to enhance is unavailable");
@@ -157,7 +159,7 @@ internal class EnhanceBundle : IAlchemyBundle
                 && !AlchemyItemHelper.HasMagicOption(config.Item, RefMagicOpt.MaterialSteady)
             )
             {
-                if (!Game.AlchemyManager.TryFuseMagicStone(_config.Item, steadyStone))
+                if (!Session.AlchemyManager.TryFuseMagicStone(_config.Item, steadyStone))
                     return;
 
                 _shouldRun = false;
@@ -178,7 +180,7 @@ internal class EnhanceBundle : IAlchemyBundle
                 && !AlchemyItemHelper.HasMagicOption(config.Item, RefMagicOpt.MaterialLuck)
             )
             {
-                if (!Game.AlchemyManager.TryFuseMagicStone(_config.Item, luckyStone))
+                if (!Session.AlchemyManager.TryFuseMagicStone(_config.Item, luckyStone))
                     return;
 
                 _shouldRun = false;
@@ -198,7 +200,7 @@ internal class EnhanceBundle : IAlchemyBundle
                 && !AlchemyItemHelper.HasMagicOption(config.Item, RefMagicOpt.MaterialImmortal)
             )
             {
-                if (!Game.AlchemyManager.TryFuseMagicStone(_config.Item, immortalStone))
+                if (!Session.AlchemyManager.TryFuseMagicStone(_config.Item, immortalStone))
                     return;
 
                 _shouldRun = false;
@@ -220,7 +222,7 @@ internal class EnhanceBundle : IAlchemyBundle
             )
             {
                 //Is immortal high enough?
-                var magicOption = Game.ReferenceManager.GetMagicOption(
+                var magicOption = Session.ReferenceManager.GetMagicOption(
                     RefMagicOpt.MaterialImmortal,
                     (byte)config.Item.Record.Degree
                 );
@@ -237,7 +239,7 @@ internal class EnhanceBundle : IAlchemyBundle
                     return;
                 }
 
-                if (!Game.AlchemyManager.TryFuseMagicStone(_config.Item, astralStone))
+                if (!Session.AlchemyManager.TryFuseMagicStone(_config.Item, astralStone))
                     return;
 
                 _shouldRun = false;
@@ -265,9 +267,9 @@ internal class EnhanceBundle : IAlchemyBundle
             return;
 
         var powder = _luckyPowders.FirstOrDefault();
-        var elixir = Game.Player.Inventory.GetItem(_config.Elixirs.First().ItemId);
+        var elixir = Session.Player.Inventory.GetItem(_config.Elixirs.First().ItemId);
 
-        Game.AlchemyManager.TryFuseElixir(_config.Item, elixir, powder);
+        Session.AlchemyManager.TryFuseElixir(_config.Item, elixir, powder);
     }
 
     #endregion Methods
@@ -335,7 +337,7 @@ internal class EnhanceBundle : IAlchemyBundle
             return;
 
         _shouldRun = true;
-        var message = Game.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL");
+        var message = Session.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL");
         Log.Warn(message);
         Globals.View.AddLog(newItem.Record.GetRealName(), message);
 
@@ -349,7 +351,7 @@ internal class EnhanceBundle : IAlchemyBundle
                 .JoymaxFormat(newItem.Durability);
 
         if (oldItem.OptLevel > 0 && newItem.OptLevel == 0)
-            message = Game.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL_RESULT_OPTLV_ZERO");
+            message = Session.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL_RESULT_OPTLV_ZERO");
 
         if (oldItem.OptLevel > 0 && oldItem.OptLevel < newItem.OptLevel)
             message = Game

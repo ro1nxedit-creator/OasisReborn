@@ -3,6 +3,9 @@
 
 internal interface IAlchemyBundle
 {
+    /// <summary>The session the bundle runs in.</summary>
+    OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     void Start();
 
     void Stop();
