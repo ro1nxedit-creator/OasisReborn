@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OasisReborn.App.ViewModels"
+             x:Class="OasisReborn.App.Views.ServerInfoPage"
+             x:DataType="vm:ServerInfoPageViewModel">
+
+  <Border Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+        <TextBlock Grid.Column="0" Text="السيرفرات" FontSize="16" FontWeight="SemiBold" Foreground="#e6edf3" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding Summary}" FontSize="12" Foreground="#8b98a8" VerticalAlignment="Center" />
+      </Grid>
+
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+        <TextBlock Grid.Column="0" Text="السيرفر الحالي:" FontSize="12" Foreground="#8b98a8" />
+        <TextBlock Grid.Column="1" Text="{Binding JoinedServer}" FontSize="12" Foreground="#e6edf3" />
+      </Grid>
+
+      <ListBox ItemsSource="{Binding Servers}" Background="Transparent" BorderThickness="0" Padding="0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ServerRowViewModel">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12" Foreground="#e6edf3"
+                         VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Capacity}" FontSize="11" Foreground="#8b98a8"
+                         Margin="8,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding State}" FontSize="11" Foreground="#5f6b7a"
+                         Margin="0,0,8,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Text="{Binding Status}" FontSize="11" Foreground="#3fb6a8"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Border>
+</UserControl>

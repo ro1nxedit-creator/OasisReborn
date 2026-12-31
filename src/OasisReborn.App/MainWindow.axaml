@@ -120,6 +120,9 @@
             <DataTemplate DataType="vm:PartyPageViewModel">
               <views:PartyPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:ServerInfoPageViewModel">
+              <views:ServerInfoPage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 
