@@ -32,6 +32,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public AccountsPageViewModel AccountsPage { get; } = new();
 
+    public ChatPageViewModel ChatPage { get; } = new();
+
     public ObservableCollection<string> NavItems { get; } = new()
     {
         "التدريب",
@@ -44,6 +46,7 @@ public partial class MainWindowViewModel : ObservableObject
         "الإعدادات",
         "اللوج",
         "الحسابات",
+        "الشات",
     };
 
     public MainWindowViewModel()
@@ -69,6 +72,7 @@ public partial class MainWindowViewModel : ObservableObject
             0 => Training,
             8 => LogPage,
             9 => AccountsPage,
+            10 => ChatPage,
             _ => _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training,
         };
     }
