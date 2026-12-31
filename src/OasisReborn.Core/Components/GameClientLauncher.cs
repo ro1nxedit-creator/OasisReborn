@@ -14,6 +14,9 @@ public sealed class GameClientLauncher : IGameClientLauncher
 {
     private const string AgentDllName = "OasisRebornAgent.dll";
 
+    /// <summary>The client executable used when no name is configured.</summary>
+    private const string DefaultClientExecutable = "sro_client.exe";
+
     private const uint PROCESS_ALL_ACCESS = 0x1F0FFF;
     private const uint MEM_COMMIT = 0x1000;
     private const uint MEM_RESERVE = 0x2000;
@@ -24,21 +27,29 @@ public sealed class GameClientLauncher : IGameClientLauncher
 
     public bool IsRunning => _process != null && !_process.HasExited;
 
+    /// <summary>
+    ///     Finds the client executable: the configured name, or <c>sro_client.exe</c> when none is set.
+    ///     Returns <c>null</c> when the file is not there.
+    /// </summary>
+    public static string ResolveClientPath(string directory, string executable)
+    {
+        if (string.IsNullOrWhiteSpace(directory))
+            return null;
+
+        var name = string.IsNullOrWhiteSpace(executable) ? DefaultClientExecutable : executable;
+        var path = Path.Combine(directory, name);
+
+        return File.Exists(path) ? path : null;
+    }
+
     public Task<bool> Start()
     {
         var directory = GlobalConfig.Profile.SilkroadDirectory;
-        var executable = GlobalConfig.Profile.SilkroadExecutable;
 
-        if (string.IsNullOrWhiteSpace(directory) || string.IsNullOrWhiteSpace(executable))
+        var clientPath = ResolveClientPath(directory, GlobalConfig.Profile.SilkroadExecutable);
+        if (clientPath == null)
         {
-            Log.Warn("[Launcher] Set the Silkroad directory and executable in the Settings page first.");
-            return Task.FromResult(false);
-        }
-
-        var clientPath = Path.Combine(directory, executable);
-        if (!File.Exists(clientPath))
-        {
-            Log.Error($"[Launcher] Client not found: {clientPath}");
+            Log.Warn("[Launcher] Set the Silkroad directory (and the client exe name) in the Settings page first.");
             return Task.FromResult(false);
         }
 

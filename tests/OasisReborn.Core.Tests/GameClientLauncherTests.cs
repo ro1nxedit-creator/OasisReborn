@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Threading.Tasks;
 using OasisReborn.Core;
 using OasisReborn.Core.Components;
@@ -26,5 +28,27 @@ public class GameClientLauncherTests
         Startup.Initialize();
 
         Assert.IsType<GameClientLauncher>(ClientManager.Launcher);
+    }
+
+    [Fact]
+    public void The_client_path_falls_back_to_sro_client_exe()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "oasis-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+
+        try
+        {
+            File.WriteAllText(Path.Combine(directory, "sro_client.exe"), string.Empty);
+
+            Assert.Equal(
+                Path.Combine(directory, "sro_client.exe"),
+                GameClientLauncher.ResolveClientPath(directory, string.Empty)
+            );
+            Assert.Null(GameClientLauncher.ResolveClientPath(directory, "missing.exe"));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 }

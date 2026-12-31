@@ -193,6 +193,11 @@ public partial class SectionPageViewModel : ObservableObject
                     GlobalConfig.Profile.SilkroadDirectory,
                     v => { GlobalConfig.Profile.SilkroadDirectory = v; GlobalConfig.Save(); }
                 );
+                AddText(
+                    "Silkroad executable",
+                    GlobalConfig.Profile.SilkroadExecutable,
+                    v => { GlobalConfig.Profile.SilkroadExecutable = v; GlobalConfig.Save(); }
+                );
                 AddChoice(
                     "Client type",
                     GlobalConfig.Profile.Bot.ClientType.ToString(),
