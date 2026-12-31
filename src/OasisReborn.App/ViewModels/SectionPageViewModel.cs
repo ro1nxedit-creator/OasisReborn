@@ -30,8 +30,6 @@ public enum SidebarSection
 /// </summary>
 public partial class SectionRowViewModel : ObservableObject
 {
-    private static BotSession Session => SessionManager.Current;
-
     private readonly Action<string>? _setText;
     private readonly Action<bool>? _setBool;
     private readonly Action<string>? _setChoice;
@@ -97,6 +95,8 @@ public partial class SectionRowViewModel : ObservableObject
 /// </summary>
 public partial class SectionPageViewModel : ObservableObject
 {
+    private static BotSession Session => SessionManager.Current;
+
     private readonly SidebarSection _section;
     private readonly List<(SectionRowViewModel Row, Func<string> Get)> _readOnly = new();
 
