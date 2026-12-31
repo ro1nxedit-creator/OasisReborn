@@ -63,6 +63,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist/prev | Out-Null
           gh release download latest --pattern manifest.json --dir dist/prev --clobber 2>$null
           if (Test-Path dist/prev/manifest.json) { Write-Host "Previous manifest found" } else { Write-Host "No previous manifest" }
+          exit 0
 
       - name: Build the incremental update package
         shell: pwsh
