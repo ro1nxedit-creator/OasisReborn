@@ -30,16 +30,103 @@ jobs:
       - name: Copy the agent next to the app
         run: Copy-Item agent\build\Release\OasisRebornAgent.dll dist\app\OasisRebornAgent.dll
 
-      - name: Zip the build
+      - name: Build the manifest
+        shell: pwsh
+        run: |
+          $root = "dist/app"
+          $files = [ordered]@{}
+
+          Get-ChildItem -LiteralPath $root -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $relative = [System.IO.Path]::GetRelativePath($root, $_.FullName) -replace '\\', '/'
+            $files[$relative] = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+          }
+
+          $manifest = [ordered]@{
+            version = $env:GITHUB_SHA.Substring(0, 7)
+            builtAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            files   = $files
+          }
+
+          $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "dist/manifest.json" -Encoding utf8
+          Copy-Item dist/manifest.json dist/app/manifest.json
+          Write-Host "Manifest: $($files.Count) files, version $($manifest.version)"
+
+      - name: Zip the full build
         run: Compress-Archive -Path dist\app\* -DestinationPath dist\OasisReborn-win-x64.zip
+
+      - name: Download the previous manifest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Continue"
+          New-Item -ItemType Directory -Force -Path dist/prev | Out-Null
+          gh release download latest --pattern manifest.json --dir dist/prev --clobber 2>$null
+          if (Test-Path dist/prev/manifest.json) { Write-Host "Previous manifest found" } else { Write-Host "No previous manifest" }
+
+      - name: Build the incremental update package
+        shell: pwsh
+        run: |
+          if (-not (Test-Path dist/prev/manifest.json)) {
+            Write-Host "No previous manifest; skipping the update package"
+            exit 0
+          }
+
+          $previous = Get-Content dist/prev/manifest.json -Raw | ConvertFrom-Json
+          $current = Get-Content dist/manifest.json -Raw | ConvertFrom-Json
+
+          if ($previous.version -eq $current.version) {
+            Write-Host "Same version; skipping the update package"
+            exit 0
+          }
+
+          $changed = @()
+          foreach ($property in $current.files.PSObject.Properties) {
+            $old = $previous.files.PSObject.Properties[$property.Name]
+            if (-not $old -or $old.Value -ne $property.Value) { $changed += $property.Name }
+          }
+
+          New-Item -ItemType Directory -Force -Path dist/update | Out-Null
+          foreach ($name in $changed) {
+            $target = Join-Path "dist/update" $name
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+            Copy-Item -LiteralPath (Join-Path "dist/app" $name) -Destination $target -Force
+          }
+
+          $info = [ordered]@{ from = $previous.version; to = $current.version; files = $changed }
+          $info | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath "dist/update/update.json" -Encoding utf8
+
+          Compress-Archive -Path dist/update/* -DestinationPath dist/OasisReborn-update.zip
+          Write-Host "Update package: $($changed.Count) changed file(s), $($previous.version) -> $($current.version)"
 
       - uses: actions/upload-artifact@v4
         with:
           name: OasisReborn-win-x64
-          path: dist/OasisReborn-win-x64.zip
+          path: |
+            dist/OasisReborn-win-x64.zip
+            dist/OasisReborn-update.zip
+            dist/manifest.json
 
-      - name: Create the GitHub release
+      - name: Publish the latest release
+        if: startsWith(github.ref, 'refs/heads/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Continue"
+          gh release view latest 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create latest --target $env:GITHUB_SHA --title "Latest build" --prerelease `
+              --notes "Rolling build of the main branch. Run update.ps1 next to OasisReborn.App.exe to download only the changed files."
+          }
+
+          $assets = @("dist/manifest.json", "dist/OasisReborn-win-x64.zip")
+          if (Test-Path dist/OasisReborn-update.zip) { $assets += "dist/OasisReborn-update.zip" }
+
+          gh release upload latest @assets --clobber
+
+      - name: Create the versioned release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create ${{ github.ref_name }} dist/OasisReborn-win-x64.zip --title "${{ github.ref_name }}" --notes "OasisReborn ${{ github.ref_name }}"
+        run: gh release create ${{ github.ref_name }} dist/OasisReborn-win-x64.zip dist/manifest.json --title "${{ github.ref_name }}" --notes "OasisReborn ${{ github.ref_name }}"

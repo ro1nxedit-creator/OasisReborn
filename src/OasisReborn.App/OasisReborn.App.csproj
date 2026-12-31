@@ -14,6 +14,9 @@
     <Content Include="..\..\Data\**\*.*" Link="Data\%(RecursiveDir)%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\..\scripts\update.ps1" Link="update.ps1">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\OasisReborn.Core\OasisReborn.Core.csproj" />
