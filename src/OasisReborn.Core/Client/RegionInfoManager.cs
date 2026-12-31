@@ -12,12 +12,12 @@ public class RegionInfoManager
     private static List<LegacyRegionInfoGroup> LegacyRegionInfo { get; set; } = new(1024);
     private static Dictionary<Region, ModernRegionInfo> ModernRegionInfo { get; set; } = new(1024);
 
-    public static void Load()
+    public static void Load(FileSystem.IFileSystem dataPk2)
     {
-        if (Game.DataPk2 == null)
+        if (dataPk2 == null)
             return;
 
-        if (!Game.DataPk2.TryGetFile("regioninfo.txt", out var file))
+        if (!dataPk2.TryGetFile("regioninfo.txt", out var file))
         {
             Log.Error("Could not load regioninfo.txt!");
             return;

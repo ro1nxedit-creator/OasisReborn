@@ -19,7 +19,7 @@ internal class ExchangeStartResponse : IPacketHandler
             return;
 
         var playerUniqueId = packet.ReadUInt();
-        session.Player.Exchange = new ExchangeInstance(playerUniqueId);
+        session.Player.Exchange = new ExchangeInstance(playerUniqueId) { Session = session };
 
         Log.Notify($"Started exchanging with the player {session.Player.Exchange.ExchangePlayer.Name}");
 

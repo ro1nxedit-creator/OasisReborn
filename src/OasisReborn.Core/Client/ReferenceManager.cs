@@ -148,7 +148,7 @@ public class ReferenceManager
 
     private void LoadMapInfo()
     {
-        RegionInfoManager.Load();
+        RegionInfoManager.Load(Session.DataPk2);
         LoadRegionCodes();
         NavMeshManager.Initialize(Session.DataPk2);
     }

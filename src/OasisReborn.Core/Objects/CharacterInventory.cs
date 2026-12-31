@@ -11,6 +11,9 @@ namespace OasisReborn.Core.Objects;
 /// </summary>
 public class CharacterInventory : InventoryItemCollection
 {
+    /// <summary>The session this object belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Minimum slot of NormalPart.
     /// </summary>
@@ -158,7 +161,7 @@ public class CharacterInventory : InventoryItemCollection
             0xB034
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, asyncResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, asyncResult);
         asyncResult.AwaitResponse(500);
 
         return asyncResult.IsCompleted;
@@ -166,7 +169,7 @@ public class CharacterInventory : InventoryItemCollection
 
     public void Sort()
     {
-        if (IsSorting || Game.Player.InAction)
+        if (IsSorting || Session.Player.InAction)
             return;
 
         IsSorting = true;

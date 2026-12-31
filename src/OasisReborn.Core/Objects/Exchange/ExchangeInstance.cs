@@ -8,6 +8,9 @@ namespace OasisReborn.Core.Objects.Exchange;
 
 public class ExchangeInstance
 {
+    /// <summary>The session this object belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     #region Fields
 
     private readonly uint _exchangePlayerUniqueId;
@@ -45,7 +48,7 @@ public class ExchangeInstance
     /// <value>
     ///     The exchange player.
     /// </value>
-    public SpawnedPlayer ExchangePlayer => Game.SpawnManager.GetEntity<SpawnedPlayer>(_exchangePlayerUniqueId);
+    public SpawnedPlayer ExchangePlayer => Session.SpawnManager.GetEntity<SpawnedPlayer>(_exchangePlayerUniqueId);
 
     /// <summary>
     ///     Updates the items.
@@ -54,7 +57,7 @@ public class ExchangeInstance
     public void UpdateItems(Packet packet)
     {
         var ownerUniqueId = packet.ReadUInt();
-        var playerIsSender = ownerUniqueId == Game.Player.UniqueId;
+        var playerIsSender = ownerUniqueId == Session.Player.UniqueId;
 
         if (playerIsSender)
             SendingItems = new List<ExchangeItem>(12);
@@ -89,12 +92,12 @@ public class ExchangeInstance
 
         foreach (var item in ReceivingItems)
         {
-            item.Item.Slot = Game.Player.Inventory.GetFreeSlot();
-            Game.Player.Inventory.Add(item.Item);
+            item.Item.Slot = Session.Player.Inventory.GetFreeSlot();
+            Session.Player.Inventory.Add(item.Item);
         }
 
         if (SendingItems != null)
             foreach (var item in SendingItems)
-                Game.Player.Inventory.RemoveAt(item.SourceSlot);
+                Session.Player.Inventory.RemoveAt(item.SourceSlot);
     }
 }

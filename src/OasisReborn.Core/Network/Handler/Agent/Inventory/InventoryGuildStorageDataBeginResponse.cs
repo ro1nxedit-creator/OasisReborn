@@ -28,7 +28,7 @@ internal class InventoryGuildStorageDataBeginResponse : IPacketHandler
     public void Invoke(Sessions.BotSession session, Packet packet)
     {
         session.ChunkedPacket = new Packet(0);
-        session.Player.GuildStorage = new Storage();
+        session.Player.GuildStorage = new Storage { Session = session };
         session.Player.GuildStorage.Gold = packet.ReadULong();
     }
 }

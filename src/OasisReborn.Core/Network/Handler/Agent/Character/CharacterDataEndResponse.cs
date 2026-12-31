@@ -106,7 +106,7 @@ internal class CharacterDataEndResponse : IPacketHandler
                 packet.ReadUShort();
         }
 
-        character.Inventory = new CharacterInventory(packet);
+        character.Inventory = new CharacterInventory(packet) { Session = session };
 
         if (session.ClientType >= GameClientType.Thailand)
             character.Avatars = new InventoryItemCollection(packet);

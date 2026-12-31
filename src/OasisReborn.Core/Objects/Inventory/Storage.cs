@@ -8,6 +8,9 @@ namespace OasisReborn.Core.Objects.Inventory;
 
 public class Storage : InventoryItemCollection
 {
+    /// <summary>The session this object belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets a value indicating whether this instance is sorting.
     /// </summary>
@@ -77,7 +80,7 @@ public class Storage : InventoryItemCollection
             0xB034
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, asyncResult);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, asyncResult);
         asyncResult.AwaitResponse(500);
 
         return asyncResult.IsCompleted;
@@ -85,7 +88,7 @@ public class Storage : InventoryItemCollection
 
     public void Sort(SpawnedBionic npc)
     {
-        if (IsSorting || Game.Player.InAction)
+        if (IsSorting || Session.Player.InAction)
             return;
 
         IsSorting = true;
