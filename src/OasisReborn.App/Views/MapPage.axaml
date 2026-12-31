@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OasisReborn.App.ViewModels"
+             x:Class="OasisReborn.App.Views.MapPage"
+             x:DataType="vm:MapPageViewModel">
+
+  <Border Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+        <TextBlock Grid.Column="0" Text="الخريطة" FontSize="16" FontWeight="SemiBold" Foreground="#e6edf3" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding Summary}" FontSize="12" Foreground="#8b98a8" VerticalAlignment="Center" />
+      </Grid>
+
+      <TextBlock DockPanel.Dock="Top" Text="{Binding PositionText}" FontSize="12" Foreground="#3fb6a8"
+                 Margin="0,0,0,8" />
+
+      <ListBox ItemsSource="{Binding Entities}" Background="Transparent" BorderThickness="0" Padding="0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:MapEntityRowViewModel">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12" Foreground="#e6edf3"
+                         VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="11" Foreground="#8b98a8"
+                         Margin="8,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding Distance}" FontSize="11" Foreground="#5f6b7a"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Border>
+</UserControl>

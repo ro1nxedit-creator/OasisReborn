@@ -48,6 +48,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public CommandCenterPageViewModel CommandCenterPage { get; } = new();
 
+    public MapPageViewModel MapPage { get; } = new();
+
     public ObservableCollection<string> NavItems { get; } = new()
     {
         "التدريب",
@@ -68,6 +70,7 @@ public partial class MainWindowViewModel : ObservableObject
         "البارتي (plugin)",
         "السيرفرات",
         "مركز الأوامر",
+        "الخريطة",
     };
 
     public MainWindowViewModel()
@@ -101,6 +104,7 @@ public partial class MainWindowViewModel : ObservableObject
             15 => PartyPage,
             16 => ServerInfoPage,
             17 => CommandCenterPage,
+            18 => MapPage,
             _ => _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training,
         };
     }
@@ -149,5 +153,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (SelectedNavIndex == 17)
             CommandCenterPage.Refresh();
+
+        if (SelectedNavIndex == 18)
+            MapPage.Refresh();
     }
 }

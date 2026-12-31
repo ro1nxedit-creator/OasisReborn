@@ -126,6 +126,9 @@
             <DataTemplate DataType="vm:CommandCenterPageViewModel">
               <views:CommandCenterPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:MapPageViewModel">
+              <views:MapPage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 
