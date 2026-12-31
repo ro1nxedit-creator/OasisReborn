@@ -10,6 +10,8 @@ namespace OasisReborn.Engine.Plugins.Party
 {
     public class PartyManager
     {
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
         public PartyManager()
         {
             SubscribeEvents();
@@ -31,53 +33,53 @@ namespace OasisReborn.Engine.Plugins.Party
             TryAutoReform();
         }
 
-        private static void HandlePartyMemberRemoved(PartyMember member)
+        private void HandlePartyMemberRemoved(PartyMember member)
         {
-            var party = Game.Party;
+            var party = Session.Party;
             var memberCount = party?.Members?.Count;
             if (memberCount > 0 && memberCount < party.Settings.MaxMember)
                 TryAutoReform();
         }
 
-        private static void HandlePartyDismissed()
+        private void HandlePartyDismissed()
         {
             Bundle.Container.PartyMatching?.ResetEntry(allowAutoReform: true);
         }
 
-        private static void HandleAgentDisconnected()
+        private void HandleAgentDisconnected()
         {
             Bundle.Container.PartyMatching?.ResetEntry(allowAutoReform: false);
         }
 
-        private static void HandleMatchingEntryDeleted(uint _, bool allowAutoReform)
+        private void HandleMatchingEntryDeleted(uint _, bool allowAutoReform)
         {
             if (allowAutoReform)
                 TryAutoReform();
         }
 
-        private static void TryAutoReform()
+        private void TryAutoReform()
         {
             Bundle.Container.PartyMatching?.TryAutoReform();
         }
 
-        public static string[] GetBuffingGroups()
+        public string[] GetBuffingGroups()
         {
             return PlayerConfig.Profile.Party.Buffing.Groups.ToArray();
         }
 
-        public static void SaveBuffingGroups(IEnumerable<string> buffs)
+        public void SaveBuffingGroups(IEnumerable<string> buffs)
         {
             PlayerConfig.Profile.Party.Buffing.Groups.Clear();
             PlayerConfig.Profile.Party.Buffing.Groups.AddRange(buffs);
             PlayerConfig.Save();
         }
 
-        public static string GetBuffingMembers()
+        public string GetBuffingMembers()
         {
             return PlayerConfig.Profile.Party.Buffing.Members;
         }
 
-        public static void SaveBuffingPartyMembers(string members)
+        public void SaveBuffingPartyMembers(string members)
         {
             PlayerConfig.Profile.Party.Buffing.Members = members;
             PlayerConfig.Save();
@@ -85,7 +87,7 @@ namespace OasisReborn.Engine.Plugins.Party
             EventManager.FireEvent("OnPartyBuffSettingsChanged");
         }
 
-        public static void SaveAutoPartyPlayerList(IEnumerable<string> players)
+        public void SaveAutoPartyPlayerList(IEnumerable<string> players)
         {
             PlayerConfig.Profile.Party.AutoPartyList.Clear();
             PlayerConfig.Profile.Party.AutoPartyList.AddRange(players);
@@ -94,7 +96,7 @@ namespace OasisReborn.Engine.Plugins.Party
             Bundle.Container.Refresh();
         }
 
-        public static void SaveCommandPlayersList(IEnumerable<string> players)
+        public void SaveCommandPlayersList(IEnumerable<string> players)
         {
             PlayerConfig.Profile.Party.CommandAllowedPlayers.Clear();
             PlayerConfig.Profile.Party.CommandAllowedPlayers.AddRange(players);
@@ -103,108 +105,108 @@ namespace OasisReborn.Engine.Plugins.Party
             Bundle.Container.Refresh();
         }
 
-        public static string GetSelectedGroup()
+        public string GetSelectedGroup()
         {
             return PlayerConfig.Profile.Party.Buffing.SelectedGroup;
         }
 
-        public static void LeaveParty()
+        public void LeaveParty()
         {
-            Game.Party?.Leave();
+            Session.Party?.Leave();
         }
 
-        public static void SetPartyExpAutoShare(bool enabled)
+        public void SetPartyExpAutoShare(bool enabled)
         {
             PlayerConfig.Profile.Party.ExpAutoShare = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyItemAutoShare(bool enabled)
+        public void SetPartyItemAutoShare(bool enabled)
         {
             PlayerConfig.Profile.Party.ItemAutoShare = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAllowInvites(bool enabled)
+        public void SetPartyAllowInvites(bool enabled)
         {
             PlayerConfig.Profile.Party.AllowInvitations = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoAcceptInvitesAll(bool enabled)
+        public void SetPartyAutoAcceptInvitesAll(bool enabled)
         {
             PlayerConfig.Profile.Party.AcceptAll = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoAcceptInvitesFromList(bool enabled)
+        public void SetPartyAutoAcceptInvitesFromList(bool enabled)
         {
             PlayerConfig.Profile.Party.AcceptFromListOnly = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoInviteAll(bool enabled)
+        public void SetPartyAutoInviteAll(bool enabled)
         {
             PlayerConfig.Profile.Party.InviteAll = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoInviteList(bool enabled)
+        public void SetPartyAutoInviteList(bool enabled)
         {
             PlayerConfig.Profile.Party.InviteFromListOnly = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoAcceptAtTrainingPlace(bool enabled)
+        public void SetPartyAutoAcceptAtTrainingPlace(bool enabled)
         {
             PlayerConfig.Profile.Party.AcceptOnlyAtTrainingPlace = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoAcceptIfBotStopped(bool enabled)
+        public void SetPartyAutoAcceptIfBotStopped(bool enabled)
         {
             PlayerConfig.Profile.Party.AcceptIfBotStopped = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoLeaveIfMasterNot(bool enabled)
+        public void SetPartyAutoLeaveIfMasterNot(bool enabled)
         {
             PlayerConfig.Profile.Party.LeaveIfMasterNotPresent = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoLeaveMaster(string masterName)
+        public void SetPartyAutoLeaveMaster(string masterName)
         {
             PlayerConfig.Profile.Party.MasterCharacterName = masterName;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyCommandListenFromMaster(bool enabled)
+        public void SetPartyCommandListenFromMaster(bool enabled)
         {
             PlayerConfig.Profile.Party.ListenCommandsFromMaster = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyCommandListenFromList(bool enabled)
+        public void SetPartyCommandListenFromList(bool enabled)
         {
             PlayerConfig.Profile.Party.ListenCommandsOnlyFromList = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetFollowMaster(bool enabled)
+        public void SetFollowMaster(bool enabled)
         {
             PlayerConfig.Profile.Party.AlwaysFollowPartyMaster = enabled;
             PlayerConfig.Save();
@@ -212,43 +214,43 @@ namespace OasisReborn.Engine.Plugins.Party
             Bundle.Container.Refresh();
         }
 
-        public static void SetPartyAutoJoinByName(bool enabled)
+        public void SetPartyAutoJoinByName(bool enabled)
         {
             PlayerConfig.Profile.Party.AutoJoinByName = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoJoinByTitle(bool enabled)
+        public void SetPartyAutoJoinByTitle(bool enabled)
         {
             PlayerConfig.Profile.Party.AutoJoinByTitle = enabled;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoJoinName(string name)
+        public void SetPartyAutoJoinName(string name)
         {
             PlayerConfig.Profile.Party.AutoJoinTargetName = name;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void SetPartyAutoJoinTitle(string title)
+        public void SetPartyAutoJoinTitle(string title)
         {
             PlayerConfig.Profile.Party.AutoJoinTargetTitle = title;
             PlayerConfig.Save();
             Bundle.Container.AutoParty.Refresh();
         }
 
-        public static void BanishMemberFromParty(string memberName)
+        public void BanishMemberFromParty(string memberName)
         {
-            if (Game.Party.IsLeader)
-                Game.Party.GetMemberByName(memberName)?.Banish();
+            if (Session.Party.IsLeader)
+                Session.Party.GetMemberByName(memberName)?.Banish();
         }
 
-        public static void DeletePartyMatchingEntry()
+        public void DeletePartyMatchingEntry()
         {
-            if (!Game.Ready)
+            if (!Session.Ready)
                 return;
             Bundle.Container.PartyMatching.Config.AutoReform = false;
             PlayerConfig.Save();

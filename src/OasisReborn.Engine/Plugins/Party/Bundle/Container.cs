@@ -32,6 +32,20 @@ internal static class Container
     public static CommandsBundle Commands { get; set; }
 
     /// <summary>
+    ///     Gives the bundles the session they run in.
+    /// </summary>
+    public static void Attach(OasisReborn.Core.Sessions.BotSession session)
+    {
+        AutoParty ??= new AutoPartyBundle();
+        PartyMatching ??= new PartyMatchingBundle();
+        Commands ??= new CommandsBundle();
+
+        AutoParty.Session = session;
+        PartyMatching.Session = session;
+        Commands.Session = session;
+    }
+
+    /// <summary>
     ///     Refreshes this instance.
     /// </summary>
     public static void Refresh()

@@ -3,6 +3,7 @@ using OasisReborn.Core.Sessions;
 using OasisReborn.Engine;
 using OasisReborn.Engine.Alchemy;
 using OasisReborn.Engine.Plugins.General;
+using OasisReborn.Engine.Plugins.Party;
 using OasisReborn.Engine.Plugins.Skills;
 using OasisReborn.Engine.Plugins.Statistics.Stats;
 using OasisReborn.Engine.Training.Bundle;
@@ -118,5 +119,14 @@ public class StartupTests
         Assert.Same(session, OasisReborn.Engine.Alchemy.Globals.Botbase.EnhanceBundle.Session);
         Assert.Same(session, OasisReborn.Engine.Alchemy.Globals.Botbase.MagicBundle.Session);
         Assert.Same(session, OasisReborn.Engine.Alchemy.Globals.Botbase.AttributeBundle.Session);
+    }
+
+    [Fact]
+    public void Startup_gives_the_party_plugin_its_session()
+    {
+        Startup.Initialize();
+
+        Assert.Same(SessionManager.Current, PartyPlugin.Instance.Manager.Session);
+        Assert.Same(SessionManager.Current, OasisReborn.Engine.Plugins.Party.Bundle.Container.AutoParty.Session);
     }
 }

@@ -14,7 +14,9 @@ namespace OasisReborn.Engine.Plugins.Party
         {
             PartySubscriber.SubscribeEvents();
             Instance = this;
-            Manager = new PartyManager();
+            Manager = new PartyManager { Session = OasisReborn.Core.Sessions.SessionManager.Current };
+            PartySubscriber.Session = Manager.Session;
+            Bundle.Container.Attach(Manager.Session);
         }
 
         public void OnLoadCharacter() { }

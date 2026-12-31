@@ -14,6 +14,8 @@ namespace OasisReborn.Engine.Plugins.Party.Bundle.AutoParty;
 
 internal class AutoPartyBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Last tick for checking party members
     /// </summary>
@@ -47,8 +49,8 @@ internal class AutoPartyBundle
 
     private void ApplyPartySettingsFromConfig()
     {
-        if (!Game.Party.IsInParty)
-            Game.Party.Settings = new PartySettings(
+        if (!Session.Party.IsInParty)
+            Session.Party.Settings = new PartySettings(
                 Config.ExperienceAutoShare,
                 Config.ItemAutoShare,
                 Config.AllowInvitations
@@ -77,7 +79,7 @@ internal class AutoPartyBundle
             CenterPosition =
                 (Kernel.Bot?.Botbase != null)
                     ? Kernel.Bot.Botbase.Area.Position
-                    : (Game.Player?.Position ?? new Position(0, 0, 0)),
+                    : (Session.Player?.Position ?? new Position(0, 0, 0)),
             AutoJoinByName = PlayerConfig.Profile.Party.AutoJoinByName,
             AutoJoinByTitle = PlayerConfig.Profile.Party.AutoJoinByTitle,
             AutoJoinByNameContent = PlayerConfig.Profile.Party.AutoJoinTargetName,
@@ -90,7 +92,7 @@ internal class AutoPartyBundle
 
     public void OnTick()
     {
-        if (!Game.Ready)
+        if (!Session.Ready)
             return;
 
         var elapsed = Kernel.TickCount - _lastTick;
@@ -108,7 +110,7 @@ internal class AutoPartyBundle
     /// </summary>
     private void CheckForAutoPartyJoin()
     {
-        if (Game.Party.IsInParty || Config == null)
+        if (Session.Party.IsInParty || Config == null)
             return;
 
         if (!Config.AutoJoinByName && !Config.AutoJoinByTitle)
@@ -171,45 +173,45 @@ internal class AutoPartyBundle
             return;
 
         if (
-            Game.Party.IsInParty
-            && !Game.Party.IsLeader
+            Session.Party.IsInParty
+            && !Session.Party.IsLeader
             && Config.LeaveIfMasterNot
             && !string.IsNullOrWhiteSpace(Config.LeaveIfMasterNotName)
         )
-            if (Config.LeaveIfMasterNotName != Game.Party.Leader.Name)
-                Game.Party.Leave();
+            if (Config.LeaveIfMasterNotName != Session.Party.Leader.Name)
+                Session.Party.Leave();
 
         ApplyPartySettingsFromConfig();
 
-        if (!Game.Party.CanInvite || Game.Party.Settings == null)
+        if (!Session.Party.CanInvite || Session.Party.Settings == null)
             return;
 
         var limit = 8;
-        if (!Game.Party.Settings.ExperienceAutoShare && !Game.Party.Settings.ItemAutoShare)
+        if (!Session.Party.Settings.ExperienceAutoShare && !Session.Party.Settings.ItemAutoShare)
             limit = 4;
 
-        if (Game.Party.Members?.Count > limit)
+        if (Session.Party.Members?.Count > limit)
             return;
 
-        if (Config.OnlyAtTrainingPlace && Game.Player.Movement.Source.DistanceTo(Config.CenterPosition) > 50)
+        if (Config.OnlyAtTrainingPlace && Session.Player.Movement.Source.DistanceTo(Config.CenterPosition) > 50)
             return;
 
-        if (!Game.SpawnManager.TryGetEntities<SpawnedPlayer>(out var players))
+        if (!Session.SpawnManager.TryGetEntities<SpawnedPlayer>(out var players))
             return;
 
         foreach (var player in players)
         {
-            if (Game.Party.IsInParty && Game.Party.GetMemberByName(player.Name) != null)
+            if (Session.Party.IsInParty && Session.Party.GetMemberByName(player.Name) != null)
                 continue;
 
             if (Config.InviteAll)
             {
-                Game.Party.Invite(player.UniqueId);
+                Session.Party.Invite(player.UniqueId);
                 continue;
             }
 
             if (Config.PlayerList.Contains(player.Name) && Config.InviteFromList)
-                Game.Party.Invite(player.UniqueId);
+                Session.Party.Invite(player.UniqueId);
         }
     }
 }

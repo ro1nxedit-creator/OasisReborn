@@ -8,6 +8,8 @@ namespace OasisReborn.Engine.Plugins.Party.Bundle.Commands;
 
 internal class CommandsBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets or sets the configuration.
     /// </summary>
@@ -26,7 +28,7 @@ internal class CommandsBundle
             if (Config.ListenFromList && Config.PlayerList.Contains(player.Name))
                 SendTraceRequest(player.UniqueId);
 
-            if (Config.ListenOnlyMaster && Game.Party.IsInParty)
+            if (Config.ListenOnlyMaster && Session.Party.IsInParty)
                 SendTraceRequest(player.UniqueId);
         }
 
@@ -35,7 +37,7 @@ internal class CommandsBundle
             if (Config.ListenFromList && Config.PlayerList.Contains(player.Name))
                 SendSitdownRequest();
 
-            if (Config.ListenOnlyMaster && Game.Party.IsInParty)
+            if (Config.ListenOnlyMaster && Session.Party.IsInParty)
                 SendSitdownRequest();
         }
     }
@@ -52,7 +54,7 @@ internal class CommandsBundle
         packet.WriteByte(1);
         packet.WriteUInt(uniqueId);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -64,7 +66,7 @@ internal class CommandsBundle
         packet.WriteByte(4);
         //packet.WriteUInt();
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>

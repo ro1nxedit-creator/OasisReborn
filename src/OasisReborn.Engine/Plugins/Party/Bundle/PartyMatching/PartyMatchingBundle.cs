@@ -12,6 +12,8 @@ namespace OasisReborn.Engine.Plugins.Party.Bundle.PartyMatching;
 
 internal class PartyMatchingBundle
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets or sets the configuration.
     /// </summary>
@@ -46,10 +48,10 @@ internal class PartyMatchingBundle
         if (id == 0)
             return false;
 
-        if (Game.Party.HasPendingRequest)
-            Game.AcceptanceRequest?.Refuse();
+        if (Session.Party.HasPendingRequest)
+            Session.AcceptanceRequest?.Refuse();
 
-        var flag = GetEntrySettings(Game.Party).GetPartyType();
+        var flag = GetEntrySettings(Session.Party).GetPartyType();
 
         var packet = new Packet(0x706A);
         packet.WriteUInt(id);
@@ -66,7 +68,7 @@ internal class PartyMatchingBundle
             0xB06A
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
         callback.AwaitResponse(2000);
 
         return callback.IsCompleted;
@@ -80,7 +82,7 @@ internal class PartyMatchingBundle
     {
         lock (_entryLock)
         {
-            if (!Game.Ready || _id != 0 || (autoReform && !Config.AutoReform))
+            if (!Session.Ready || _id != 0 || (autoReform && !Config.AutoReform))
                 return false;
 
             if (_creatingEntry)
@@ -95,16 +97,16 @@ internal class PartyMatchingBundle
         var proxy = Kernel.Proxy;
         try
         {
-            var party = Game.Party;
+            var party = Session.Party;
             if (party.HasPendingRequest)
-                Game.AcceptanceRequest?.Refuse();
+                Session.AcceptanceRequest?.Refuse();
 
             var callback = new AwaitCallback(
                 response => response.ReadByte() == 1 ? AwaitCallbackResult.Success : AwaitCallbackResult.Fail,
                 0xB069
             );
 
-            Game.Packets.SendPacket(CreateEntryPacket(party), PacketDestination.Server, callback);
+            Session.Packets.SendPacket(CreateEntryPacket(party), PacketDestination.Server, callback);
             callback.AwaitResponse(2000);
 
             return callback.IsCompleted;
@@ -214,12 +216,12 @@ internal class PartyMatchingBundle
         if (id == 0)
             return;
 
-        if (Game.Party.HasPendingRequest)
-            Game.AcceptanceRequest?.Refuse();
+        if (Session.Party.HasPendingRequest)
+            Session.AcceptanceRequest?.Refuse();
 
         var packet = new Packet(0x706B);
         packet.WriteUInt(id);
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -250,7 +252,7 @@ internal class PartyMatchingBundle
             0xB06D
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
         callback.AwaitResponse(10000);
 
         return callback.IsCompleted && joiningResult == 1;
@@ -269,10 +271,10 @@ internal class PartyMatchingBundle
         {
             var requestedPage = page;
             var retryRequestedPage = true;
-            while (Game.Ready && ReferenceEquals(proxy, Kernel.Proxy))
+            while (Session.Ready && ReferenceEquals(proxy, Kernel.Proxy))
             {
                 var (result, rejected) = RequestPartyListPage(page, allowFallback);
-                if (!Game.Ready || !ReferenceEquals(proxy, Kernel.Proxy))
+                if (!Session.Ready || !ReferenceEquals(proxy, Kernel.Proxy))
                     return null;
 
                 if (result == null)
@@ -332,7 +334,7 @@ internal class PartyMatchingBundle
             0xB06C
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
         callback.AwaitResponse();
 
         return callback.IsCompleted ? (partyList, partyList == null) : (null, false);
