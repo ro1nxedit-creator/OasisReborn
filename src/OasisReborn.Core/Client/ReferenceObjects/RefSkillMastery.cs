@@ -3,7 +3,7 @@
 
 public class RefSkillMastery : IReference<uint>
 {
-    public string Name => Game.ReferenceManager.GetTranslation(NameCode);
+    public string Name => ReferenceManager.Current.GetTranslation(NameCode);
 
     #region Fields
 

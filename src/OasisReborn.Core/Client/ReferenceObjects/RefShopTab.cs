@@ -29,7 +29,7 @@ public class RefShopTab : IReference<string>
     /// <returns></returns>
     public List<RefShopGood> GetGoods()
     {
-        return Game.ReferenceManager.ShopGoods.Where(g => g.RefTabCodeName == CodeName).ToList();
+        return ReferenceManager.Current.ShopGoods.Where(g => g.RefTabCodeName == CodeName).ToList();
     }
 
     #region Fields

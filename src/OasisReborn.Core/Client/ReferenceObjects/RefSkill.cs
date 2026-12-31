@@ -18,7 +18,7 @@ public class RefSkill : IReference<uint>
     /// <returns></returns>
     public string GetRealName()
     {
-        return Game.ReferenceManager.GetTranslation(UI_SkillName);
+        return ReferenceManager.Current.GetTranslation(UI_SkillName);
     }
 
 

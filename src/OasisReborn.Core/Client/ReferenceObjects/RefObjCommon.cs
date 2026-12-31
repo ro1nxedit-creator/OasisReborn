@@ -102,7 +102,7 @@ public abstract class RefObjCommon : IReference<uint>
 
     public virtual string GetRealName(bool displayRarity = false)
     {
-        return Game.ReferenceManager.GetTranslation(NameStrID);
+        return ReferenceManager.Current.GetTranslation(NameStrID);
     }
 
 

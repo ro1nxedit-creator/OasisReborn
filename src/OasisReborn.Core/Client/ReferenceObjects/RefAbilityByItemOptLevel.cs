@@ -32,6 +32,6 @@ public class RefAbilityByItemOptLevel : IReference<int>
     /// <returns></returns>
     public IEnumerable<uint> GetLinks()
     {
-        return Game.ReferenceManager.SkillByItemOptLevels.Where(tl => tl.Link == Id).Select(p => p.SkillId);
+        return ReferenceManager.Current.SkillByItemOptLevels.Where(tl => tl.Link == Id).Select(p => p.SkillId);
     }
 }

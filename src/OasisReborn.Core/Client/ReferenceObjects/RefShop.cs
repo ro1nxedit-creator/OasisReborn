@@ -27,11 +27,11 @@ public class RefShop : IReference<string>
     /// <returns></returns>
     public List<RefShopTab> GetTabs()
     {
-        var mapping = Game.ReferenceManager.ShopTabMapping.Where(m => m.Shop == CodeName);
+        var mapping = ReferenceManager.Current.ShopTabMapping.Where(m => m.Shop == CodeName);
 
         return (
             from map in mapping
-            from tab in Game.ReferenceManager.ShopTabs.Where(s => s.Value.RefTabGroupCodeName == map.Tab)
+            from tab in ReferenceManager.Current.ShopTabs.Where(s => s.Value.RefTabGroupCodeName == map.Tab)
             select tab.Value
         ).ToList();
     }

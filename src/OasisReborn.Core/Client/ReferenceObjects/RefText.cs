@@ -63,8 +63,8 @@ public class RefText : IReference<string>
             languageTab = 9;
 
         // Override if custom translation index is set
-        if (Game.ReferenceManager.LanguageTab >= 0)
-            languageTab = Game.ReferenceManager.LanguageTab;
+        if (ReferenceManager.Current.LanguageTab >= 0)
+            languageTab = ReferenceManager.Current.LanguageTab;
 
         var maxTabs = parser.GetColumnCount();
 

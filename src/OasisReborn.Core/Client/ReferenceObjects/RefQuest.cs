@@ -35,13 +35,13 @@ public class RefQuest : IReference<uint>
 
     public string GetTranslatedName()
     {
-        return Game.ReferenceManager.GetTranslation(NameString);
+        return ReferenceManager.Current.GetTranslation(NameString);
     }
 
     #region Properties
 
-    public RefQuestReward Reward => Game.ReferenceManager.GetQuestReward(ID);
-    public IEnumerable<RefQuestRewardItem> RewardItems => Game.ReferenceManager.GetQuestRewardItems(ID);
+    public RefQuestReward Reward => ReferenceManager.Current.GetQuestReward(ID);
+    public IEnumerable<RefQuestRewardItem> RewardItems => ReferenceManager.Current.GetQuestRewardItems(ID);
 
     #endregion
 

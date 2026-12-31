@@ -40,7 +40,7 @@ public class RefTeleport : IReference<uint>
     /// <returns></returns>
     public List<RefTeleportLink> GetLinks()
     {
-        return Game.ReferenceManager.TeleportLinks.Where(tl => tl.OwnerTeleport == ID).ToList();
+        return ReferenceManager.Current.TeleportLinks.Where(tl => tl.OwnerTeleport == ID).ToList();
     }
 
     /// <summary>
@@ -67,8 +67,8 @@ public class RefTeleport : IReference<uint>
     public short GenAreaRadius;
     public byte CanBeResurrectPos;
     public byte CanGotoResurrectPos;
-    public string ZoneName => Game.ReferenceManager.GetTranslation(ZoneName128);
-    public RefObjChar Character => Game.ReferenceManager.GetRefObjChar(AssocRefObjId);
+    public string ZoneName => ReferenceManager.Current.GetTranslation(ZoneName128);
+    public RefObjChar Character => ReferenceManager.Current.GetRefObjChar(AssocRefObjId);
 
     public uint PrimaryKey => ID;
 

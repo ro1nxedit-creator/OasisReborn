@@ -54,8 +54,14 @@ public class ReferenceManager
     public List<RefMagicOpt> MagicOptions { get; } = new(1024);
     public List<RefMagicOptAssign> MagicOptionAssignments { get; } = new(128);
 
+    /// <summary>
+    ///     The loaded reference data (the same game data for every session).
+    /// </summary>
+    public static ReferenceManager Current { get; private set; }
+
     public void Load(int languageTab, BackgroundWorker worker)
     {
+        Current = this;
         LanguageTab = languageTab; //until language wizard is reworked?
 
         var sw = Stopwatch.StartNew();
@@ -106,6 +112,8 @@ public class ReferenceManager
 
     public void Load()
     {
+        Current = this;
+
         var sw = Stopwatch.StartNew();
 
         LoadClientInfo();

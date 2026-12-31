@@ -3,8 +3,8 @@
 
 public class RefTeleportLink : IReference
 {
-    public RefTeleport Owner => Game.ReferenceManager.TeleportData.Find(t => t.ID == OwnerTeleport);
-    public RefTeleport Target => Game.ReferenceManager.TeleportData.Find(t => t.ID == TargetTeleport);
+    public RefTeleport Owner => ReferenceManager.Current.TeleportData.Find(t => t.ID == OwnerTeleport);
+    public RefTeleport Target => ReferenceManager.Current.TeleportData.Find(t => t.ID == TargetTeleport);
 
     #region IReference
 

@@ -24,7 +24,7 @@ public class RefEventRewardItems : IReference
     public ushort MinRequiredLevel;
     public ushort MaxRequiredLevel;
 
-    public RefObjItem Item => ItemCodeName == "xxx" ? null : Game.ReferenceManager.GetRefItem(ItemCodeName);
+    public RefObjItem Item => ItemCodeName == "xxx" ? null : ReferenceManager.Current.GetRefItem(ItemCodeName);
 
     #endregion Fields
 }

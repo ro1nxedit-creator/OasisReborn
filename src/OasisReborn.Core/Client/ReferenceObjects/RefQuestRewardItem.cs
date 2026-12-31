@@ -28,12 +28,12 @@ public class RefQuestRewardItem : IReference
     public int AchieveQuantity;
     public string RentItemCodeName;
 
-    public RefObjItem Item => ItemCodeName == "xxx" ? null : Game.ReferenceManager.GetRefItem(ItemCodeName);
+    public RefObjItem Item => ItemCodeName == "xxx" ? null : ReferenceManager.Current.GetRefItem(ItemCodeName);
 
     public RefObjItem OptionalItem =>
-        OptionalItemCode == "xxx" ? null : Game.ReferenceManager.GetRefItem(OptionalItemCode);
+        OptionalItemCode == "xxx" ? null : ReferenceManager.Current.GetRefItem(OptionalItemCode);
 
-    public RefObjItem RentItem => OptionalItemCode == "xxx" ? null : Game.ReferenceManager.GetRefItem(RentItemCodeName);
+    public RefObjItem RentItem => OptionalItemCode == "xxx" ? null : ReferenceManager.Current.GetRefItem(RentItemCodeName);
 
     #endregion Fields
 }

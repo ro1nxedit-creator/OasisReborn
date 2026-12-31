@@ -68,10 +68,10 @@ public class RefShopGroup : IReference<string>
     /// <returns></returns>
     public List<RefShop> GetShops()
     {
-        var mappedShops = Game.ReferenceManager.ShopGroupMapping.Where(m => m.Group == CodeName);
+        var mappedShops = ReferenceManager.Current.ShopGroupMapping.Where(m => m.Group == CodeName);
 
         return mappedShops
-            .Select(mapping => Game.ReferenceManager.Shops.FirstOrDefault(s => s.Value.CodeName == mapping.Shop).Value)
+            .Select(mapping => ReferenceManager.Current.Shops.FirstOrDefault(s => s.Value.CodeName == mapping.Shop).Value)
             .ToList();
     }
 }

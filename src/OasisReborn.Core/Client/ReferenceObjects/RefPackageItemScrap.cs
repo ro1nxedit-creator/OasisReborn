@@ -3,7 +3,7 @@
 
 public class RefPackageItemScrap : IReference<string>
 {
-    public RefObjItem RefItem => Game.ReferenceManager.GetRefItem(RefItemCodeName);
+    public RefObjItem RefItem => ReferenceManager.Current.GetRefItem(RefItemCodeName);
 
     public string PrimaryKey => RefPackageItemCodeName;
 

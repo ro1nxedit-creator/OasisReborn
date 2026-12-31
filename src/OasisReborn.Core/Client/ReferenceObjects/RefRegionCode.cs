@@ -24,7 +24,7 @@ public class RefRegionCode : IReference<ushort>
 
     public string GetRealName()
     {
-        string name = Game.ReferenceManager.GetTranslation(NameStrID);
+        string name = ReferenceManager.Current.GetTranslation(NameStrID);
         return string.IsNullOrWhiteSpace(name) || name == "0" || name == NameStrID ? RegionID.ToString() : name;
     }
 

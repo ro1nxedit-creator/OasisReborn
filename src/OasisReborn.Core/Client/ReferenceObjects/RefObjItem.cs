@@ -400,20 +400,20 @@ public class RefObjItem : RefObjCommon
             switch (DegreeOffset)
             {
                 case 0:
-                    param = Game.ReferenceManager.GetTranslation("PARAM_RARE_FIRST");
+                    param = ReferenceManager.Current.GetTranslation("PARAM_RARE_FIRST");
                     break;
 
                 case 1:
-                    param = Game.ReferenceManager.GetTranslation("PARAM_RARE_SECOND");
+                    param = ReferenceManager.Current.GetTranslation("PARAM_RARE_SECOND");
                     break;
 
                 case 2:
-                    param = Game.ReferenceManager.GetTranslation("PARAM_RARE_THIRD");
+                    param = ReferenceManager.Current.GetTranslation("PARAM_RARE_THIRD");
                     break;
             }
         else
             //Seal of Nova
-            param = Game.ReferenceManager.GetTranslation("PARAM_RARE_FIRST2");
+            param = ReferenceManager.Current.GetTranslation("PARAM_RARE_FIRST2");
 
         return param;
     }
