@@ -105,6 +105,9 @@
             <DataTemplate DataType="vm:ChatPageViewModel">
               <views:ChatPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:StatisticsPageViewModel">
+              <views:StatisticsPage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 
