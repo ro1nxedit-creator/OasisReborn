@@ -42,6 +42,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public InventoryPageViewModel InventoryPage { get; } = new();
 
+    public PartyPageViewModel PartyPage { get; } = new();
+
     public ObservableCollection<string> NavItems { get; } = new()
     {
         "التدريب",
@@ -59,6 +61,7 @@ public partial class MainWindowViewModel : ObservableObject
         "المهام",
         "المهارات (plugin)",
         "الحقيبة (plugin)",
+        "البارتي (plugin)",
     };
 
     public MainWindowViewModel()
@@ -89,6 +92,7 @@ public partial class MainWindowViewModel : ObservableObject
             12 => QuestPage,
             13 => SkillsPage,
             14 => InventoryPage,
+            15 => PartyPage,
             _ => _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training,
         };
     }
@@ -128,5 +132,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (SelectedNavIndex == 14)
             InventoryPage.Refresh();
+
+        if (SelectedNavIndex == 15)
+            PartyPage.Refresh();
     }
 }

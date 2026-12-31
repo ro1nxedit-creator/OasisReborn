@@ -117,6 +117,9 @@
             <DataTemplate DataType="vm:InventoryPageViewModel">
               <views:InventoryPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:PartyPageViewModel">
+              <views:PartyPage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 
