@@ -13,5 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="..\OasisReborn.Core\OasisReborn.Core.csproj" />
     <ProjectReference Include="..\OasisReborn.Engine\OasisReborn.Engine.csproj" />
+    <ProjectReference Include="..\..\plugins\OasisReborn.Plugins.Python\OasisReborn.Plugins.Python.csproj" />
   </ItemGroup>
 </Project>

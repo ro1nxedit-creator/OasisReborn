@@ -50,6 +50,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public MapPageViewModel MapPage { get; } = new();
 
+    public PythonPageViewModel PythonPage { get; } = new();
+
     public ObservableCollection<string> NavItems { get; } = new()
     {
         "التدريب",
@@ -71,6 +73,7 @@ public partial class MainWindowViewModel : ObservableObject
         "السيرفرات",
         "مركز الأوامر",
         "الخريطة",
+        "Python",
     };
 
     public MainWindowViewModel()
@@ -105,6 +108,7 @@ public partial class MainWindowViewModel : ObservableObject
             16 => ServerInfoPage,
             17 => CommandCenterPage,
             18 => MapPage,
+            19 => PythonPage,
             _ => _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training,
         };
     }
@@ -156,5 +160,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (SelectedNavIndex == 18)
             MapPage.Refresh();
+
+        if (SelectedNavIndex == 19)
+            PythonPage.Refresh();
     }
 }

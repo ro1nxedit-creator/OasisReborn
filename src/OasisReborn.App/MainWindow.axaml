@@ -129,6 +129,9 @@
             <DataTemplate DataType="vm:MapPageViewModel">
               <views:MapPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:PythonPageViewModel">
+              <views:PythonPage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 
