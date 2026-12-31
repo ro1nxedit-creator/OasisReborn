@@ -15,6 +15,8 @@ namespace OasisReborn.Engine.Plugins.Inventory
             Instance = this;
             Manager = new InventoryManager { Session = OasisReborn.Core.Sessions.SessionManager.Current };
             BuyItemSubscriber.Session = OasisReborn.Core.Sessions.SessionManager.Current;
+            UseItemAtTrainplaceSubscriber.Session = BuyItemSubscriber.Session;
+            InventoryUpdateSubscriber.Session = BuyItemSubscriber.Session;
             BuyItemSubscriber.SubscribeEvents();
             InventoryUpdateSubscriber.SubscribeEvents();
             UseItemAtTrainplaceSubscriber.SubscribeEvents();

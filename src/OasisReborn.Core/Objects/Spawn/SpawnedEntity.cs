@@ -7,8 +7,18 @@ namespace OasisReborn.Core.Objects.Spawn;
 public class SpawnedEntity
 {
 
+    private Sessions.BotSession _session;
+
     /// <summary>The session this entity belongs to.</summary>
-    public Sessions.BotSession Session { get; internal set; }
+    public Sessions.BotSession Session
+    {
+        get => _session;
+        internal set
+        {
+            _session = value;
+            State.Session = value;
+        }
+    }
     private bool _lastCollisionResult;
 
     private long _lastCollisionTick;

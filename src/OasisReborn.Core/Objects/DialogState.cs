@@ -6,6 +6,9 @@ namespace OasisReborn.Core.Objects;
 
 public class DialogState
 {
+    /// <summary>The session this dialog belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     private uint _dialogNpcId;
     internal uint RequestedCloseNpcId = 0;
 
@@ -18,7 +21,7 @@ public class DialogState
 
     public SpawnedNpc Npc
     {
-        get => _dialogNpcId == 0 ? null : Game.SpawnManager.GetEntity<SpawnedNpc>(_dialogNpcId);
+        get => _dialogNpcId == 0 ? null : Session.SpawnManager.GetEntity<SpawnedNpc>(_dialogNpcId);
         set => _dialogNpcId = value?.UniqueId ?? 0;
     }
 }

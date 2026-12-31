@@ -219,7 +219,7 @@ public struct Position
     /// </summary>
     public double DistanceToPlayer()
     {
-        return DistanceTo(Game.Player.Position);
+        return DistanceTo(Sessions.SessionManager.Current.Player.Position);
     }
 
     /// <summary>

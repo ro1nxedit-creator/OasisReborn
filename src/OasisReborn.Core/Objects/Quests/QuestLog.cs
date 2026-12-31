@@ -6,6 +6,9 @@ namespace OasisReborn.Core.Objects.Quests;
 
 public class QuestLog
 {
+    /// <summary>The session this quest log belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     public Dictionary<uint, ActiveQuest> ActiveQuests;
     public uint[] CompletedQuests;
 
@@ -50,7 +53,7 @@ public class QuestLog
         packet.WriteUInt(questId);
 
         var callback = new AwaitCallback(null, 0xB0D9);
-        Game.Packets.SendPacket(packet, PacketDestination.Server, callback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, callback);
 
         callback.AwaitResponse();
     }

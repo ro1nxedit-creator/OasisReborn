@@ -8,6 +8,8 @@ namespace OasisReborn.Engine.Plugins.Inventory.Subscriber;
 
 internal class UseItemAtTrainplaceSubscriber
 {
+    public static OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     private static readonly List<string> _blacklistedItems = new();
     private static long _lastTick;
 
@@ -38,7 +40,7 @@ internal class UseItemAtTrainplaceSubscriber
             if (_blacklistedItems.Contains(item))
                 continue;
 
-            var invItem = Game.Player.Inventory.GetItem(item);
+            var invItem = Session.Player.Inventory.GetItem(item);
             if (invItem == null)
                 continue;
 

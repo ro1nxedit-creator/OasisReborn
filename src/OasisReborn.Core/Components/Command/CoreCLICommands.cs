@@ -35,7 +35,7 @@ public class StatusCLICommand : ICLICommand
 
     public void Execute(string[] args)
     {
-        Console.WriteLine($"Character: {Game.Player?.Name ?? "Not logged in"}");
+        Console.WriteLine($"Character: {Sessions.SessionManager.Current.Player?.Name ?? "Not logged in"}");
         Console.WriteLine($"Bot running: {Kernel.Bot?.Running ?? false}");
     }
 }

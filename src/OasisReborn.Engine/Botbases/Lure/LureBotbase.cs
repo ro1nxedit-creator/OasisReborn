@@ -103,6 +103,7 @@ public class LureBotbase : IBotbase
     public void Register()
     {
         LoopConditionValidator.Session = Session;
+        LureConfig.Session = Session;
 
         _attackBundle.Session = Session;
         _movementBundle.Session = Session;

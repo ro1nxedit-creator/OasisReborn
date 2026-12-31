@@ -40,7 +40,7 @@ internal class SkillWithdrawResponse : IPacketHandler
         if (oldSkill == null)
             return;
 
-        var newSkill = new SkillInfo(skillId, true);
+        var newSkill = new SkillInfo(skillId, true) { Session = session };
 
         session.Player.Skills.RemoveSkillById(oldSkill.Id);
 

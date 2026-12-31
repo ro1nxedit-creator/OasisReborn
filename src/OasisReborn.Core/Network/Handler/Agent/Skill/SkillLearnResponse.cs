@@ -38,7 +38,7 @@ internal class SkillLearnResponse : IPacketHandler
         var existingSkill = session.Player.Skills.GetSkillRecordByName(skill.GetRealName());
         if (existingSkill == null)
         {
-            var skillInfo = new SkillInfo(skillId, true);
+            var skillInfo = new SkillInfo(skillId, true) { Session = session };
 
             session.Player.Skills.KnownSkills.Add(skillInfo);
             EventManager.FireEvent("OnSkillLearned", skillInfo);

@@ -6,6 +6,8 @@ namespace OasisReborn.Engine.Plugins.Inventory.Subscriber;
 
 internal static class InventoryUpdateSubscriber
 {
+    public static OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     private static object _lock;
 
     /// <summary>
@@ -25,7 +27,7 @@ internal static class InventoryUpdateSubscriber
 
         lock (_lock)
         {
-            Game.Player.Inventory.Sort();
+            Session.Player.Inventory.Sort();
         }
     }
 }

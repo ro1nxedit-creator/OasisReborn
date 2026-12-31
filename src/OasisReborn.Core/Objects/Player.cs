@@ -1089,7 +1089,7 @@ public class Player : SpawnedBionic
         foreach (var item in player.Inventory.GetEquippedPartItems().Union(player.Avatars))
         {
             if (item.HasAbility(out var abilityItem))
-                abilitySkills.AddRange(abilityItem.GetLinks().Select(skillId => new SkillInfo(skillId, true)));
+                abilitySkills.AddRange(abilityItem.GetLinks().Select(skillId => new SkillInfo(skillId, true) { Session = Session }));
 
             if (Session.ClientType >= GameClientType.Chinese_Old)
             {
@@ -1100,7 +1100,7 @@ public class Player : SpawnedBionic
                     extraAbilityItems
                         .SelectMany(p => p.Skills)
                         .Where(p => p != 0)
-                        .Select(skillId => new SkillInfo(skillId, true))
+                        .Select(skillId => new SkillInfo(skillId, true) { Session = Session })
                 );
             }
         }

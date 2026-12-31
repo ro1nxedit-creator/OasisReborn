@@ -120,7 +120,7 @@ internal class AttackBundle
         //Priority 2: Fight back
         if (TradeConfig.CounterAttack)
         {
-            var attacker = Game
+            var attacker = Session
                 .Player.GetAttackers()
                 .FirstOrDefault(a => a.IsBehindObstacle == false && a.State.LifeState == LifeState.Alive);
 

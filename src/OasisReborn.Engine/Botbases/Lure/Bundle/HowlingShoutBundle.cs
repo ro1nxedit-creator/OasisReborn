@@ -19,7 +19,7 @@ internal class HowlingShoutBundle
         if (LureConfig.NoHowlingAtCenter && LureConfig.Area.Position.DistanceToPlayer() < 15)
             return;
 
-        var howlingShout = Game
+        var howlingShout = Session
             .Player.Skills.KnownSkills.Where(s =>
                 s.Record.Basic_Group == "SKILL_EU_WARRIOR_FRENZYA_TOUNT_AREA_B"
                 || s.Record.Basic_Group == "SKILL_EU_WARRIOR_FRENZYA_TOUNT_AREA_A"

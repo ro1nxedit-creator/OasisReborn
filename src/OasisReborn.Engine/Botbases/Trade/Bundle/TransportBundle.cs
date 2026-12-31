@@ -78,7 +78,7 @@ internal class TransportBundle
             if (Session.Player.State.BattleState == BattleState.InBattle || Session.Player.InAction)
                 return;
 
-            var jobTransportItem = Game
+            var jobTransportItem = Session
                 .Player.Inventory.GetNormalPartItems(i => i.Record.CodeName.Contains("COS_T_") && i.Record.Tid == 4588)
                 .FirstOrDefault();
 

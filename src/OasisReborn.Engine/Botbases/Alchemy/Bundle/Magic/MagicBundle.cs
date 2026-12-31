@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using System;
 using System.Linq;
 using OasisReborn.Engine.Alchemy.Client.ReferenceObjects;
@@ -265,15 +266,13 @@ internal class MagicBundle : IAlchemyBundle
         var record = Session.ReferenceManager.GetMagicOption(changedOption.Id);
 
         var message = !isNew
-            ? Game
-                .ReferenceManager.GetTranslation("UIIT_MSG_ALCHEMY_CHANGE_CATTR")
+            ? ReferenceManager.Current.GetTranslation("UIIT_MSG_ALCHEMY_CHANGE_CATTR")
                 .JoymaxFormat(
                     newItem.Record.GetRealName(),
                     record.GetGroupTranslation(),
                     $"{oldItem.MagicOptions.FirstOrDefault(m => m.Id == changedOption.Id).Value} -> {changedOption.Value}"
                 )
-            : Game
-                .ReferenceManager.GetTranslation("UIIT_MSG_ALCHEMY_APPEND_ATTR")
+            : ReferenceManager.Current.GetTranslation("UIIT_MSG_ALCHEMY_APPEND_ATTR")
                 .JoymaxFormat(record.GetGroupTranslation(), newItem.Record.GetRealName());
 
         Globals.View.AddLog(newItem.Record.GetRealName(), message);

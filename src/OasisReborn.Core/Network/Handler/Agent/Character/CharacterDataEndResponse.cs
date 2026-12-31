@@ -123,6 +123,7 @@ internal class CharacterDataEndResponse : IPacketHandler
 
         character.Skills = Skills.FromPacket(packet);
         character.QuestLog = QuestLog.FromPacket(packet);
+        character.QuestLog.Session = session;
 
         packet.ReadByte(); // Unknown
 

@@ -549,7 +549,7 @@ public class ShoppingManager
             List<InventoryItem> remaining = null;
             if (npc.Record.CodeName.Contains("WAREHOUSE"))
             {
-                remaining = Game
+                remaining = Session
                     .Player.Storage.GetItems(it => it.Slot >= i)
                     .OrderBy(it => it.ItemId)
                     .ThenBy(it => it.Slot)
@@ -557,7 +557,7 @@ public class ShoppingManager
             }
             else
             {
-                remaining = Game
+                remaining = Session
                     .Player.GuildStorage.GetItems(it => it.Slot >= i)
                     .OrderBy(it => it.ItemId)
                     .ThenBy(it => it.Slot)

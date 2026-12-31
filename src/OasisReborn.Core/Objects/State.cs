@@ -8,6 +8,9 @@ namespace OasisReborn.Core.Objects;
 
 public class State
 {
+    /// <summary>The session this state belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets or sets the state of the life.
     /// </summary>
@@ -140,7 +143,7 @@ public class State
             var id = packet.ReadUInt();
             var token = packet.ReadUInt();
 
-            var buff = new SkillInfo(id, token);
+            var buff = new SkillInfo(id, token) { Session = Session };
             if (buff.Record == null)
                 continue;
 

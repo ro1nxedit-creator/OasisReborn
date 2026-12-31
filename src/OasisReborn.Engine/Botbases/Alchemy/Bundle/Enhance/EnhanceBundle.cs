@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -303,8 +304,7 @@ internal class EnhanceBundle : IAlchemyBundle
         if (type != AlchemyType.Elixir)
             return;
 
-        var message = Game
-            .ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_SUCCESS")
+        var message = ReferenceManager.Current.GetTranslation("UIIT_MSG_REINFORCERR_SUCCESS")
             .JoymaxFormat(newItem.OptLevel);
 
         Log.Notify(message);
@@ -346,16 +346,14 @@ internal class EnhanceBundle : IAlchemyBundle
 
         message = string.Empty;
         if (newItem.Durability < oldItem.Durability)
-            message = Game
-                .ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAILDOWN_DURABILITY")
+            message = ReferenceManager.Current.GetTranslation("UIIT_MSG_REINFORCERR_FAILDOWN_DURABILITY")
                 .JoymaxFormat(newItem.Durability);
 
         if (oldItem.OptLevel > 0 && newItem.OptLevel == 0)
             message = Session.ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL_RESULT_OPTLV_ZERO");
 
         if (oldItem.OptLevel > 0 && oldItem.OptLevel < newItem.OptLevel)
-            message = Game
-                .ReferenceManager.GetTranslation("UIIT_MSG_REINFORCERR_FAIL_RESULT_OPTLV_DOWN")
+            message = ReferenceManager.Current.GetTranslation("UIIT_MSG_REINFORCERR_FAIL_RESULT_OPTLV_DOWN")
                 .JoymaxFormat(newItem.OptLevel, _config.Item.OptLevel - newItem.OptLevel);
 
         //Additional message

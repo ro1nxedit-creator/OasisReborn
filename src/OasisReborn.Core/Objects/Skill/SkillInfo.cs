@@ -9,6 +9,9 @@ namespace OasisReborn.Core.Objects.Skill;
 
 public class SkillInfo
 {
+    /// <summary>The session this skill belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Skill cool down environment tick
     /// </summary>
@@ -152,7 +155,7 @@ public class SkillInfo
             if (HasCooldown)
                 return false;
 
-            if (Game.Player.Mana < Record.Consume_MP)
+            if (Session.Player.Mana < Record.Consume_MP)
                 return false;
 
             if (CanNotBeCasted)
@@ -172,9 +175,9 @@ public class SkillInfo
     /// </summary>
     /// <param name="packet">The packet.</param>
     /// <returns></returns>
-    internal static SkillInfo FromPacket(Packet packet)
+    internal static SkillInfo FromPacket(Packet packet, Sessions.BotSession session = null)
     {
-        return new SkillInfo(packet.ReadUInt(), packet.ReadBool());
+        return new SkillInfo(packet.ReadUInt(), packet.ReadBool()) { Session = session };
     }
 
     /// <summary>
@@ -214,7 +217,7 @@ public class SkillInfo
     /// </returns>
     public bool IsLowLevel()
     {
-        var mastery = Game.Player.Skills.GetMasteryInfoById((uint)Record.ReqCommon_Mastery1);
+        var mastery = Session.Player.Skills.GetMasteryInfoById((uint)Record.ReqCommon_Mastery1);
         if (mastery == null)
             return true;
 
@@ -227,9 +230,9 @@ public class SkillInfo
     public void Cast(uint target = 0, bool buff = false)
     {
         if (buff)
-            Game.SkillManager.CastBuff(this, target);
+            Session.SkillManager.CastBuff(this, target);
         else
-            Game.SkillManager.CastSkill(this, target);
+            Session.SkillManager.CastSkill(this, target);
     }
 
     /// <summary>
@@ -238,7 +241,7 @@ public class SkillInfo
     /// <param name="target"></param>
     public void CastAt(Position target)
     {
-        Game.SkillManager.CastSkillAt(this, target);
+        Session.SkillManager.CastSkillAt(this, target);
     }
 
     /// <summary>

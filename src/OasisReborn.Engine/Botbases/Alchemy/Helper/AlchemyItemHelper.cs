@@ -43,13 +43,13 @@ internal class AlchemyItemHelper
     /// <returns></returns>
     public static IEnumerable<InventoryItem> GetLuckyPowders(InventoryItem targetItem)
     {
-        var items = Game
+        var items = Session
             .Player.Inventory.GetItems(new TypeIdFilter(3, 3, 10, 2))
             .Where(i => i.Record.ItemClass == targetItem.Record.Degree);
 
         if (Session.ClientType >= GameClientType.Chinese && targetItem.Record.Degree >= 12)
         {
-            var proofs = Game
+            var proofs = Session
                 .Player.Inventory.GetItems(new TypeIdFilter(3, 3, 10, 8))
                 .Where(x => x.Record.Param1 == targetItem.Record.ItemClass);
             items = items.Concat(proofs);
@@ -193,7 +193,7 @@ internal class AlchemyItemHelper
         var typeIdFilter = new TypeIdFilter(3, 3, 11, 2);
 
         var actualGroupName = ItemAttributesInfo.GetActualAttributeGroupNameForItem(targetItem.Record, group);
-        var attributeStones = Game
+        var attributeStones = Session
             .Player.Inventory.GetItems(typeIdFilter)
             .Where(i => i.Record.Desc1 == actualGroupName);
 

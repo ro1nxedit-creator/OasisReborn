@@ -17,7 +17,7 @@ internal class ActionTalkRequest : IPacketHandler
         var entityId = packet.ReadUInt();
         var option = (TalkOption)packet.ReadByte();
 
-        session.Player.State.DialogState = new DialogState { RequestedNpcId = entityId, TalkOption = option };
+        session.Player.State.DialogState = new DialogState { Session = session, RequestedNpcId = entityId, TalkOption = option };
 
         EventManager.FireEvent("OnTalkRequest", entityId, option);
     }

@@ -7,6 +7,8 @@ namespace OasisReborn.Engine.Lure.Components;
 
 internal static class LureConfig
 {
+    public static OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public static bool UseSpeedDrug
     {
         get => PlayerConfig.Profile.Lure.UseSpeedDrug;
@@ -15,7 +17,7 @@ internal static class LureConfig
 
     public static bool UseHowlingShout
     {
-        get => PlayerConfig.Profile.Lure.UseHowlingShout && Game.Player.Race == ObjectCountry.Europe;
+        get => PlayerConfig.Profile.Lure.UseHowlingShout && Session.Player.Race == ObjectCountry.Europe;
         set => PlayerConfig.Profile.Lure.UseHowlingShout = value;
     }
 

@@ -21,7 +21,7 @@ public static class PlayerConfig
     public static string GetConfigPath(string charName)
     {
         var directory = ProfileManager.GetProfileDirectory(ProfileManager.SelectedProfile);
-        return Path.Combine(directory, $"{Game.JoinedServer}_{charName}.json");
+        return Path.Combine(directory, $"{Sessions.SessionManager.Current.JoinedServer}_{charName}.json");
     }
 
     /// <summary>
