@@ -20,6 +20,8 @@ namespace OasisReborn.Plugins.Python
 {
     public class PythonManager
     {
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
         private readonly Timer _eventLoopTimer;
         private int _eventLoopRunning;
         private bool _initialized;
@@ -107,13 +109,13 @@ namespace OasisReborn.Plugins.Python
 
         private void RegisterScriptCommand()
         {
-            if (Game.ScriptManager.CommandHandlers == null)
+            if (Session?.ScriptManager?.CommandHandlers == null)
                 return;
 
-            if (Game.ScriptManager.CommandHandlers.Any(h => h is PythonScriptCommand))
+            if (Session.ScriptManager.CommandHandlers.Any(h => h is PythonScriptCommand))
                 return;
 
-            Game.ScriptManager.CommandHandlers.Add(new PythonScriptCommand());
+            Session.ScriptManager.AddCommand(new PythonScriptCommand());
         }
 
         public async Task RestoreSavedPluginsAsync()

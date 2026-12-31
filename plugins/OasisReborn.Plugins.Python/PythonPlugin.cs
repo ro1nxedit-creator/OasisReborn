@@ -11,7 +11,7 @@ namespace OasisReborn.Plugins.Python
         public void Initialize()
         {
             Instance = this;
-            Manager = new PythonManager();
+            Manager = new PythonManager { Session = OasisReborn.Core.Sessions.SessionManager.Current };
             Manager.Initialize();
         }
 

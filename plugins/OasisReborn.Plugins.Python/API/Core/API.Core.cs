@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using Python.Runtime;
 using OasisReborn.Engine.Plugins.Chat;
@@ -28,7 +28,7 @@ namespace OasisReborn.Plugins.Python.API.Core
                 Kernel.Proxy == null
                 || !Kernel.Proxy.IsConnectedToAgentserver
                 || Kernel.Bot == null
-                || Game.Player == null
+                || _context.Session.Player == null
                 || Kernel.Bot.Running
             )
                 return false;
@@ -51,7 +51,7 @@ namespace OasisReborn.Plugins.Python.API.Core
 
             Packet packet = new Packet(opcode, encrypted);
             packet.WriteBytes(data);
-            Game.Packets.SendPacket(packet, PacketDestination.Server);
+            _context.Session.Packets.SendPacket(packet, PacketDestination.Server);
             return true;
         }
 
@@ -62,13 +62,13 @@ namespace OasisReborn.Plugins.Python.API.Core
 
             Packet packet = new Packet(opcode, encrypted);
             packet.WriteBytes(data);
-            Game.Packets.SendPacket(packet, PacketDestination.Client);
+            _context.Session.Packets.SendPacket(packet, PacketDestination.Client);
             return true;
         }
 
         public bool send_chat(string type, string message, string receiver = null)
         {
-            if (Game.Player == null)
+            if (_context.Session.Player == null)
                 return false;
 
             if (!Enum.TryParse<ChatType>(type, true, out var chatType))
@@ -80,18 +80,18 @@ namespace OasisReborn.Plugins.Python.API.Core
 
         public bool return_char()
         {
-            if (Game.Player == null)
+            if (_context.Session.Player == null)
                 return false;
 
-            if (Game.Player.State.LifeState == LifeState.Dead)
+            if (_context.Session.Player.State.LifeState == LifeState.Dead)
             {
                 var packet = new Packet(0x3053);
                 packet.WriteByte(1);
-                Game.Packets.SendPacket(packet, PacketDestination.Server);
+                _context.Session.Packets.SendPacket(packet, PacketDestination.Server);
                 return true;
             }
 
-            var success = Game.Player.UseReturnScroll();
+            var success = _context.Session.Player.UseReturnScroll();
 
             return success;
         }
