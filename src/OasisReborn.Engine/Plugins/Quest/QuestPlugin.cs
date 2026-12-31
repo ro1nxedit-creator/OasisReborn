@@ -15,7 +15,7 @@ public class QuestPlugin : IPlugin
     public void Initialize()
     {
         Instance = this;
-        Manager = new QuestManager();
+        Manager = new QuestManager { Session = OasisReborn.Core.Sessions.SessionManager.Current };
     }
 
     public void OnLoadCharacter() { }

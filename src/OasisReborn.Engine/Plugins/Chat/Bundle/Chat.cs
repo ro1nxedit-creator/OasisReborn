@@ -9,6 +9,8 @@ namespace OasisReborn.Engine.Plugins.Chat.Bundle;
 
 public class Chat
 {
+    public static OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     internal static bool IgnoreChatResponsePacket;
 
     internal static Dictionary<ulong, (string itemName, ushort amount)> LinkedItems = [];
@@ -36,17 +38,17 @@ public class Chat
             chatPacket.WriteString(reciever);
 
         if (type == ChatType.Union)
-            message = $"-{Game.Player.GuildName}): " + message;
+            message = $"-{Session.Player.GuildName}): " + message;
 
         chatPacket.WriteConditonalString(message);
 
-        Game.Packets.SendPacket(chatPacket, PacketDestination.Server);
+        Session.Packets.SendPacket(chatPacket, PacketDestination.Server);
         IgnoreChatResponsePacket = true;
     }
 
     internal static void SendGlobalChatPacket(string message)
     {
-        var inventoryItem = Game.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 3, 5)); //3, 3, 3, 22 for VIP global
+        var inventoryItem = Session.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 3, 5)); //3, 3, 3, 22 for VIP global
 
         if (inventoryItem != null)
         {
@@ -66,7 +68,7 @@ public class Chat
 
             globalChatPacket.WriteConditonalString(message);
 
-            Game.Packets.SendPacket(globalChatPacket, PacketDestination.Server);
+            Session.Packets.SendPacket(globalChatPacket, PacketDestination.Server);
         }
     }
 }

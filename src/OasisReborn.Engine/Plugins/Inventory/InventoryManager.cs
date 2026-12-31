@@ -7,28 +7,30 @@ namespace OasisReborn.Engine.Plugins.Inventory
 {
     public class InventoryManager
     {
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
         /// <summary>
         /// Uses an item from a specific slot
         /// </summary>
-        public static void UseItemBySlot(byte slot)
+        public void UseItemBySlot(byte slot)
         {
-            var item = Game.Player.Inventory.GetItemAt(slot);
+            var item = Session.Player.Inventory.GetItemAt(slot);
             item?.Use();
         }
 
         /// <summary>
         /// Drops an item from a specific slot
         /// </summary>
-        public static void DropItemBySlot(byte slot)
+        public void DropItemBySlot(byte slot)
         {
-            var item = Game.Player.Inventory.GetItemAt(slot);
+            var item = Session.Player.Inventory.GetItemAt(slot);
             item?.Drop();
         }
 
         /// <summary>
         /// Toggeles the state of an item for the use at the Trainingplace
         /// </summary>
-        public static bool ToggleItemAtTrainplaceByCodeName(string codeName)
+        public bool ToggleItemAtTrainplaceByCodeName(string codeName)
         {
             var items = PlayerConfig.Profile.Inventory.ItemsAtTrainplace;
             bool isEnabled;
@@ -52,7 +54,7 @@ namespace OasisReborn.Engine.Plugins.Inventory
         /// <summary>
         /// Toggeles the state of an item for the automatic use
         /// </summary>
-        public static bool ToggleAutoUseByCodeName(string codeName)
+        public bool ToggleAutoUseByCodeName(string codeName)
         {
             var items = PlayerConfig.Profile.Inventory.AutoUseAccordingToPurpose;
             bool isNowEnabled;
@@ -73,8 +75,8 @@ namespace OasisReborn.Engine.Plugins.Inventory
             return isNowEnabled;
         }
 
-        public static List<string> GetItemsAtTrainplace() => PlayerConfig.Profile.Inventory.ItemsAtTrainplace;
+        public List<string> GetItemsAtTrainplace() => PlayerConfig.Profile.Inventory.ItemsAtTrainplace;
 
-        public static List<string> GetItemsByPurpose() => PlayerConfig.Profile.Inventory.AutoUseAccordingToPurpose;
+        public List<string> GetItemsByPurpose() => PlayerConfig.Profile.Inventory.AutoUseAccordingToPurpose;
     }
 }

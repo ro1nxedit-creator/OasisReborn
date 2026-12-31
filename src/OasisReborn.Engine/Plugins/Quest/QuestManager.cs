@@ -5,14 +5,16 @@ namespace OasisReborn.Engine.Plugins.Quest
 {
     public class QuestManager
     {
-        public static void AbandonQuest(uint questId)
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
+        public void AbandonQuest(uint questId)
         {
-            if (Game.Player == null || Game.Player.QuestLog == null)
+            if (Session.Player == null || Session.Player.QuestLog == null)
                 return;
 
-            if (Game.Player.QuestLog.ActiveQuests.TryGetValue(questId, out var activeQuest))
+            if (Session.Player.QuestLog.ActiveQuests.TryGetValue(questId, out var activeQuest))
             {
-                Game.Player.QuestLog.AbandonQuest(questId);
+                Session.Player.QuestLog.AbandonQuest(questId);
             }
         }
     }

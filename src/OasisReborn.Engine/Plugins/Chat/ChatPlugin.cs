@@ -14,6 +14,7 @@ namespace OasisReborn.Engine.Plugins.Chat
         {
             Instance = this;
             Manager = new ChatManager();
+            Bundle.Chat.Session = OasisReborn.Core.Sessions.SessionManager.Current;
 
             CLIManager.Register(new ChatCLICommand());
         }

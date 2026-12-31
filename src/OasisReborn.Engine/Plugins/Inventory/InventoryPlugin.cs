@@ -13,7 +13,7 @@ namespace OasisReborn.Engine.Plugins.Inventory
         public void Initialize()
         {
             Instance = this;
-            Manager = new InventoryManager();
+            Manager = new InventoryManager { Session = OasisReborn.Core.Sessions.SessionManager.Current };
             BuyItemSubscriber.SubscribeEvents();
             InventoryUpdateSubscriber.SubscribeEvents();
             UseItemAtTrainplaceSubscriber.SubscribeEvents();

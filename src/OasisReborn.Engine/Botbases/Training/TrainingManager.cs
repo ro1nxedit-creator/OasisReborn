@@ -11,6 +11,8 @@ namespace OasisReborn.Engine.Training
 {
     public class TrainingManager
     {
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
         private readonly System.Timers.Timer _pickPetTimer = new(200);
 
         public TrainingManager()
@@ -56,16 +58,16 @@ namespace OasisReborn.Engine.Training
 
         private void OnPickPetTimerElapsed(object sender, ElapsedEventArgs e)
         {
-            if (Kernel.Bot.Running || !Game.Ready)
+            if (Kernel.Bot.Running || !Session.Ready)
                 return;
-            if (Bundles.Loop.Config == null || Game.Player == null)
+            if (Bundles.Loop.Config == null || Session.Player == null)
                 return;
             if (
                 Bundles.Loot.Config.UseAbilityPet
-                && Game.Player.HasActiveAbilityPet
-                && !Game.PickupManager.RunningAbilityPetPickup
+                && Session.Player.HasActiveAbilityPet
+                && !Session.PickupManager.RunningAbilityPetPickup
             )
-                Game.PickupManager.RunAbilityPet(Game.Player.Position);
+                Session.PickupManager.RunAbilityPet(Session.Player.Position);
         }
     }
 }

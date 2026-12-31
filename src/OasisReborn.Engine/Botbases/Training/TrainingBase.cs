@@ -92,7 +92,7 @@ namespace OasisReborn.Engine.Training
         /// </summary>
         public void Register()
         {
-            Manager = new TrainingManager();
+            Manager = new TrainingManager { Session = Session };
             Container.Lock = new object();
             Container.Bot = new Botbase { Session = Session };
             NavigationManager.Session = Session;
