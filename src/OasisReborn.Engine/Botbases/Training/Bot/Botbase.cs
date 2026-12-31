@@ -11,6 +11,8 @@ namespace OasisReborn.Engine.Training.Bot;
 
 internal class Botbase
 {
+    public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     Initializes a new instance of the <see cref="Botbase" /> class.
     /// </summary>
@@ -56,22 +58,22 @@ internal class Botbase
         if (!Kernel.Bot.Running)
             return;
 
-        if (Game.Player.HasActiveVehicle)
+        if (Session.Player.HasActiveVehicle)
         {
-            Game.Player.Vehicle.Dismount();
+            Session.Player.Vehicle.Dismount();
             Thread.Sleep(1000);
         }
 
         //Wait for the pickup manager to finish
-        if (Game.PickupManager.RunningPlayerPickup)
+        if (Session.PickupManager.RunningPlayerPickup)
             return;
 
         if (
             Bundles.Loop.Config.UseSpeedDrug
-            && Game.Player.State.ActiveBuffs.FindIndex(p => p.Record.Params.Contains(1752396901)) < 0
+            && Session.Player.State.ActiveBuffs.FindIndex(p => p.Record.Params.Contains(1752396901)) < 0
         )
         {
-            var item = Game.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 1), p =>
+            var item = Session.Player.Inventory.GetItem(new TypeIdFilter(3, 3, 13, 1), p =>
                 p.Record.Desc1.Contains("_SPEED_")
             );
             item?.Use();

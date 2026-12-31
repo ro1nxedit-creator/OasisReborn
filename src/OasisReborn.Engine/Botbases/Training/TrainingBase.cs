@@ -94,7 +94,8 @@ namespace OasisReborn.Engine.Training
         {
             Manager = new TrainingManager();
             Container.Lock = new object();
-            Container.Bot = new Botbase();
+            Container.Bot = new Botbase { Session = Session };
+            NavigationManager.Session = Session;
 
             //Bundles.Reload();
 

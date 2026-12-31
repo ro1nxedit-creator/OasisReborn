@@ -9,9 +9,11 @@ namespace OasisReborn.Engine.Lure.Components;
 
 internal class LoopConditionValidator
 {
+    public static OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     public static string CheckLoopConditions()
     {
-        if (Game.Player.State.LifeState == LifeState.Dead)
+        if (Session.Player.State.LifeState == LifeState.Dead)
             return "[Lure] Pausing lure bot because the player is dead.";
 
         if (!CheckNumPartyMember())
@@ -35,10 +37,10 @@ internal class LoopConditionValidator
             return true;
 
         //Skip check if player is not in a pt.
-        if (Game.Party == null || Game.Party.Members == null)
+        if (Session.Party == null || Session.Party.Members == null)
             return true;
 
-        return Game.Party.Members.Count > LureConfig.NumPartyMember;
+        return Session.Party.Members.Count > LureConfig.NumPartyMember;
     }
 
     private static bool CheckNumPartyMemberDead()
@@ -47,10 +49,10 @@ internal class LoopConditionValidator
             return true;
 
         //Skip check if player is not in a pt.
-        if (Game.Party == null || Game.Party.Members == null)
+        if (Session.Party == null || Session.Party.Members == null)
             return true;
 
-        return Game.Party.Members.Count(p => p.Player != null && p.Player.State.LifeState == LifeState.Dead)
+        return Session.Party.Members.Count(p => p.Player != null && p.Player.State.LifeState == LifeState.Dead)
             < LureConfig.NumPartyMemberDead;
     }
 
@@ -60,10 +62,10 @@ internal class LoopConditionValidator
             return true;
 
         //Skip check if player is not in a pt.
-        if (Game.Party == null || Game.Party.Members == null)
+        if (Session.Party == null || Session.Party.Members == null)
             return true;
 
-        return Game.Party.Members.Count(p =>
+        return Session.Party.Members.Count(p =>
                 (
                     p.Player?.Movement.Source.DistanceTo(LureConfig.Area.Position)
                     ?? p.Position.DistanceTo(LureConfig.Area.Position)
@@ -77,7 +79,7 @@ internal class LoopConditionValidator
             return true;
 
         if (
-            !Game.SpawnManager.TryGetEntities<SpawnedMonster>(
+            !Session.SpawnManager.TryGetEntities<SpawnedMonster>(
                 m =>
                     m.Rarity >= LureConfig.SelectedMonsterType && m.Position.DistanceTo(LureConfig.Area.Position) <= 15,
                 out var mobs

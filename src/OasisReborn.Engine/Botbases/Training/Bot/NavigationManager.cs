@@ -14,6 +14,8 @@ namespace OasisReborn.Engine.Training.Bot;
 
 internal static class NavigationManager
 {
+    public static OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     private const string LinkageUrl =
         "https://github.com/Silkroad-Developer-Community/Silkroad-NavLink/releases/latest/download/navigation_linkage.json.gz";
     private static readonly string LinkagePath = Path.Combine(Kernel.BasePath, "Data", "navigation_linkage.json");
@@ -209,7 +211,7 @@ internal static class NavigationManager
 
         var targetPos = new Position(currentArea.Region, currentArea.X, currentArea.Y, currentArea.Z);
 
-        var playerPos = Game.Player.Movement.Source;
+        var playerPos = Session.Player.Movement.Source;
 
         // 1. Semantic Mapping: Map every raw ID to its simplified "X_Y_R" semantic name.
         var idToSid = new Dictionary<string, string>();
@@ -435,7 +437,7 @@ internal static class NavigationManager
         }
 
         var fileName = $"dynamic_walk_{DateTime.Now:yyyyMMdd_HHmmss}.rbs";
-        var dynamicScriptsDir = Path.Combine(Game.ScriptManager.InitialDirectory, "Dynamic");
+        var dynamicScriptsDir = Path.Combine(Session.ScriptManager.InitialDirectory, "Dynamic");
 
         if (!Directory.Exists(dynamicScriptsDir))
             Directory.CreateDirectory(dynamicScriptsDir);
@@ -443,7 +445,7 @@ internal static class NavigationManager
         var filePath = Path.Combine(dynamicScriptsDir, fileName);
         var rbsLines = new List<string>();
 
-        var lastPos = Game.Player.Movement.Source;
+        var lastPos = Session.Player.Movement.Source;
 
         foreach (var step in activePath)
         {
