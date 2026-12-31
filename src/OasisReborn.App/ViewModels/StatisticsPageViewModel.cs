@@ -15,7 +15,7 @@ public partial class StatisticRowViewModel : ObservableObject
     [ObservableProperty]
     private string _value = "—";
 
-    public StatisticRowViewModel(IStatisticCalculator calculator)
+    internal StatisticRowViewModel(IStatisticCalculator calculator)
     {
         _calculator = calculator;
     }
