@@ -12,6 +12,9 @@ namespace OasisReborn.Core.Components;
 /// </summary>
 public class ClientlessManager
 {
+    /// <summary>The session this manager works on.</summary>
+    public static Sessions.BotSession Session { get; set; }
+
     private static int _keepAliveGeneration;
 
     /// <summary>
@@ -36,6 +39,8 @@ public class ClientlessManager
     /// </summary>
     public static void Initialize()
     {
+        Session = Sessions.SessionManager.Current;
+
         EventManager.SubscribeEvent("OnAgentServerDisconnected", OnAgentServerDisconnected);
         EventManager.SubscribeEvent("OnAgentServerConnected", OnAgentServerConnected);
     }
@@ -50,14 +55,14 @@ public class ClientlessManager
 
     public static bool TryGoClientless()
     {
-        if (Game.Clientless)
+        if (Session.Clientless)
             return true;
 
         if (Kernel.Proxy == null)
             return false;
 
         Kernel.Proxy.Client?.Shutdown();
-        Game.Clientless = true;
+        Session.Clientless = true;
 
         KeepAlivePacketWorker();
         return true;
@@ -71,7 +76,7 @@ public class ClientlessManager
         if (Kernel.Proxy == null || !Kernel.Proxy.IsConnectedToGatewayserver)
             return;
 
-        Game.Packets.SendPacket(new Packet(0x6101, true), PacketDestination.Server);
+        Session.Packets.SendPacket(new Packet(0x6101, true), PacketDestination.Server);
     }
 
     /// <summary>
@@ -79,7 +84,7 @@ public class ClientlessManager
     /// </summary>
     private static async void OnAgentServerDisconnected()
     {
-        if (!Game.Clientless)
+        if (!Session.Clientless)
             return;
 
         var delay = 10000;
@@ -96,7 +101,7 @@ public class ClientlessManager
             return;
         }
 
-        Game.Start();
+        Session.Start();
     }
 
     /// <summary>
@@ -104,7 +109,7 @@ public class ClientlessManager
     /// </summary>
     private static void OnAgentServerConnected()
     {
-        if (!Game.Clientless)
+        if (!Session.Clientless)
             return;
 
         KeepAlivePacketWorker();
@@ -120,7 +125,7 @@ public class ClientlessManager
         while (
             ReferenceEquals(Kernel.Proxy, proxy)
             && proxy != null
-            && Game.Clientless
+            && Session.Clientless
             && proxy.IsConnectedToAgentserver
             && generation == Volatile.Read(ref _keepAliveGeneration)
         )
@@ -128,13 +133,13 @@ public class ClientlessManager
             await Task.Delay(10000);
             if (
                 !ReferenceEquals(Kernel.Proxy, proxy)
-                || !Game.Clientless
+                || !Session.Clientless
                 || !proxy.IsConnectedToAgentserver
                 || generation != Volatile.Read(ref _keepAliveGeneration)
             )
                 return;
 
-            Game.Packets.SendPacket(new Packet(0x2002), PacketDestination.Server);
+            Session.Packets.SendPacket(new Packet(0x2002), PacketDestination.Server);
         }
     }
 }

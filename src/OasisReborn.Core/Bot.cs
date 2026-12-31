@@ -13,6 +13,9 @@ namespace OasisReborn.Core;
 /// </summary>
 public class Bot
 {
+    /// <summary>The session this bot loop drives.</summary>
+    public Sessions.BotSession Session { get; set; }
+
     private readonly object _lock = new();
     private Task _workerTask;
 
@@ -71,7 +74,7 @@ public class Bot
 
             while (!token.IsCancellationRequested)
             {
-                if (Game.Ready)
+                if (Session.Ready)
                     Botbase.Tick();
 
                 await Task.Delay(100, token);
@@ -113,11 +116,11 @@ public class Bot
 
         CancelActionOnStop();
 
-        Game.SelectedEntity = null;
+        Session.SelectedEntity = null;
 
-        Game.ScriptManager.Stop();
-        Game.ShoppingManager.Stop();
-        Game.PickupManager.Stop();
+        Session.ScriptManager.Stop();
+        Session.ShoppingManager.Stop();
+        Session.PickupManager.Stop();
         Botbase.Stop();
 
         Log.Notify($"Stopped bot {Botbase.Name}");
@@ -126,7 +129,7 @@ public class Bot
 
     private void CancelActionOnStop()
     {
-        var player = Game.Player;
+        var player = Session.Player;
         if (player == null || !player.InAction)
             return;
 
@@ -139,10 +142,10 @@ public class Bot
 
             for (var i = 0; i < attempts; i++)
             {
-                if (Running || !Game.Ready || !ReferenceEquals(Game.Player, player) || !player.InAction)
+                if (Running || !Session.Ready || !ReferenceEquals(Session.Player, player) || !player.InAction)
                     return;
 
-                Game.SkillManager.CancelAction(0);
+                Session.SkillManager.CancelAction(0);
 
                 if (i == attempts - 1)
                     return;

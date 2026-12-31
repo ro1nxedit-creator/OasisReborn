@@ -38,10 +38,12 @@ public static class Startup
         BuiltInHandlers.RegisterHooks(session.Packets);
 
         ClientlessManager.Initialize();
-        Game.SkillManager.Initialize();
-        Game.ShoppingManager.Initialize();
-        Game.ScriptManager.Initialize();
-        Game.CommandManager.Initialize();
+        session.SkillManager.Initialize();
+        session.ShoppingManager.Initialize();
+        session.ScriptManager.Initialize();
+        session.CommandManager.Initialize();
+
+        Kernel.Bot.Session = session;
 
         var botbases = CreateBotbases();
         foreach (var botbase in botbases)

@@ -129,4 +129,12 @@ public class StartupTests
         Assert.Same(SessionManager.Current, PartyPlugin.Instance.Manager.Session);
         Assert.Same(SessionManager.Current, OasisReborn.Engine.Plugins.Party.Bundle.Container.AutoParty.Session);
     }
+
+    [Fact]
+    public void Startup_gives_the_bot_loop_its_session()
+    {
+        Startup.Initialize();
+
+        Assert.Same(SessionManager.Current, Kernel.Bot.Session);
+    }
 }
