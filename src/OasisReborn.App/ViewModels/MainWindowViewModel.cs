@@ -38,6 +38,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public QuestPageViewModel QuestPage { get; } = new();
 
+    public SkillsPageViewModel SkillsPage { get; } = new();
+
     public ObservableCollection<string> NavItems { get; } = new()
     {
         "التدريب",
@@ -53,6 +55,7 @@ public partial class MainWindowViewModel : ObservableObject
         "الشات",
         "الإحصائيات",
         "المهام",
+        "المهارات (plugin)",
     };
 
     public MainWindowViewModel()
@@ -81,6 +84,7 @@ public partial class MainWindowViewModel : ObservableObject
             10 => ChatPage,
             11 => StatisticsPage,
             12 => QuestPage,
+            13 => SkillsPage,
             _ => _sections.TryGetValue((SidebarSection)value, out var page) ? page : Training,
         };
     }
@@ -114,5 +118,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (SelectedNavIndex == 12)
             QuestPage.Refresh();
+
+        if (SelectedNavIndex == 13)
+            SkillsPage.Refresh();
     }
 }

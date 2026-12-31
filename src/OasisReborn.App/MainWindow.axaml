@@ -111,6 +111,9 @@
             <DataTemplate DataType="vm:QuestPageViewModel">
               <views:QuestPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:SkillsPageViewModel">
+              <views:SkillsPage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 
