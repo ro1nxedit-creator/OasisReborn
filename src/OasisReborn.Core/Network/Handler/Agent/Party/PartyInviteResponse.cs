@@ -29,7 +29,7 @@ internal class PartyInviteResponse : IPacketHandler
     /// <param name="packet">The packet.</param>
     public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        session.AcceptanceRequest = AcceptanceRequest.FromPacket(packet);
+        session.AcceptanceRequest = AcceptanceRequest.FromPacket(packet, session);
 
         switch (session.AcceptanceRequest.Type)
         {

@@ -8,6 +8,9 @@ namespace OasisReborn.Core.Objects;
 
 public class AcceptanceRequest
 {
+    /// <summary>The session this request belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets or sets the player unique identifier.
     /// </summary>
@@ -29,7 +32,7 @@ public class AcceptanceRequest
     /// <value>
     ///     The player.
     /// </value>
-    public SpawnedPlayer Player => Game.SpawnManager.GetEntity<SpawnedPlayer>(PlayerUniqueId);
+    public SpawnedPlayer Player => Session.SpawnManager.GetEntity<SpawnedPlayer>(PlayerUniqueId);
 
     /// <summary>
     ///     Accepts this party request
@@ -40,7 +43,7 @@ public class AcceptanceRequest
         packet.WriteByte(1);
         packet.WriteByte(1);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -65,7 +68,7 @@ public class AcceptanceRequest
                 break;
         }
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -73,10 +76,11 @@ public class AcceptanceRequest
     /// </summary>
     /// <param name="packet">The packet.</param>
     /// <returns>Created <seealso cref="AcceptanceRequest" /></returns>
-    public static AcceptanceRequest FromPacket(Packet packet)
+    public static AcceptanceRequest FromPacket(Packet packet, Sessions.BotSession session = null)
     {
         return new AcceptanceRequest
         {
+            Session = session,
             Type = (InviteRequestType)packet.ReadByte(),
             PlayerUniqueId = packet.ReadUInt(),
         };

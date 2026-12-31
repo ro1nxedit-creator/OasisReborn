@@ -29,7 +29,7 @@ internal class PartyCreateFromMatching : IPacketHandler
     /// <param name="packet">The packet.</param>
     public void Invoke(Sessions.BotSession session, Packet packet)
     {
-        var party = new Objects.Party.Party { Members = new List<PartyMember>() };
+        var party = new Objects.Party.Party { Session = session, Members = new List<PartyMember>() };
 
         packet.ReadByte(); //FF
 
@@ -42,7 +42,7 @@ internal class PartyCreateFromMatching : IPacketHandler
 
         var memberAmount = packet.ReadByte();
         for (var iMember = 0; iMember < memberAmount; iMember++)
-            party.Members.Add(PartyMember.FromPacket(packet));
+            party.Members.Add(PartyMember.FromPacket(packet, session));
 
         party.Leader = party.GetMemberById(leaderId);
 

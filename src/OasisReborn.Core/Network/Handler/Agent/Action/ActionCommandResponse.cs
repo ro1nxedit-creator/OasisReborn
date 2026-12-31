@@ -12,7 +12,7 @@ internal class ActionCommandResponse : IPacketHandler
         if (packet.ReadByte() != 0x01)
             return;
 
-        Objects.Action.DeserializeEnd(packet);
+        Objects.Action.DeserializeEnd(packet, session);
     }
 
     #region Properites

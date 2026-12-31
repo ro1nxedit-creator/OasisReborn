@@ -9,6 +9,9 @@ namespace OasisReborn.Core.Objects.Party;
 
 public class PartyMember
 {
+    /// <summary>The session this member belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets or sets the guild.
     /// </summary>
@@ -78,7 +81,7 @@ public class PartyMember
     /// <summary>
     ///     Get the party member spawned info
     /// </summary>
-    public SpawnedPlayer Player => Game.SpawnManager.GetEntity<SpawnedPlayer>(p => p.Name == Name);
+    public SpawnedPlayer Player => Session.SpawnManager.GetEntity<SpawnedPlayer>(p => p.Name == Name);
 
     /// <summary>
     ///     Gets the record.
@@ -93,9 +96,9 @@ public class PartyMember
     /// </summary>
     /// <param name="packet">The packet.</param>
     /// <returns></returns>
-    public static PartyMember FromPacket(Packet packet)
+    public static PartyMember FromPacket(Packet packet, Sessions.BotSession session = null)
     {
-        var result = new PartyMember();
+        var result = new PartyMember { Session = session };
 
         packet.ReadByte(); //FF
         result.MemberId = packet.ReadUInt();
@@ -119,12 +122,12 @@ public class PartyMember
     /// </summary>
     public void Banish()
     {
-        if (!Game.Party.IsLeader)
+        if (!Session.Party.IsLeader)
             return;
 
         var packet = new Packet(0x7063);
         packet.WriteUInt(MemberId);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 }

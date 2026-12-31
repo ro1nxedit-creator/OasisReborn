@@ -50,7 +50,7 @@ internal class PartyUpdateResponse : IPacketHandler
                 if (members == null)
                     break;
 
-                var memberJoined = PartyMember.FromPacket(packet);
+                var memberJoined = PartyMember.FromPacket(packet, session);
                 lock (members)
                     members.Add(memberJoined);
                 EventManager.FireEvent("OnPartyMemberJoin", memberJoined);

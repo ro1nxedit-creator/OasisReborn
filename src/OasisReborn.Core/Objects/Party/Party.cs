@@ -7,6 +7,9 @@ namespace OasisReborn.Core.Objects.Party;
 
 public class Party
 {
+    /// <summary>The session this party belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets a value indicating whether other party members can invite or not.
     /// </summary>
@@ -22,8 +25,8 @@ public class Party
     ///     <c>true</c> if this instance has pending request; otherwise, <c>false</c>.
     /// </value>
     public bool HasPendingRequest =>
-        Game.AcceptanceRequest?.Type == InviteRequestType.Party1
-        || (Game.AcceptanceRequest?.Type == InviteRequestType.Party2 && Game.AcceptanceRequest.Player != null);
+        Session.AcceptanceRequest?.Type == InviteRequestType.Party1
+        || (Session.AcceptanceRequest?.Type == InviteRequestType.Party2 && Session.AcceptanceRequest.Player != null);
 
     /// <summary>
     ///     Gets a value indicating whether the current player is the party leader or not.
@@ -39,7 +42,7 @@ public class Party
     /// <value>
     ///     <c>true</c> if this instance is leader; otherwise, <c>false</c>.
     /// </value>
-    public bool IsLeader => Leader?.Name == Game.Player.Name;
+    public bool IsLeader => Leader?.Name == Session.Player.Name;
 
     /// <summary>
     ///     Gets or sets the leader.
@@ -97,14 +100,14 @@ public class Party
             packet.WriteUInt(playerUniqueId);
             packet.WriteByte(Settings.GetPartyType());
 
-            Game.Packets.SendPacket(packet, PacketDestination.Server);
+            Session.Packets.SendPacket(packet, PacketDestination.Server);
         }
         else
         {
             var packet = new Packet(0x7062);
             packet.WriteUInt(playerUniqueId);
 
-            Game.Packets.SendPacket(packet, PacketDestination.Server);
+            Session.Packets.SendPacket(packet, PacketDestination.Server);
         }
     }
 
@@ -113,7 +116,7 @@ public class Party
     /// </summary>
     public void Leave()
     {
-        Game.Packets.SendPacket(new Packet(0x7061), PacketDestination.Server);
+        Session.Packets.SendPacket(new Packet(0x7061), PacketDestination.Server);
     }
 
     /// <summary>

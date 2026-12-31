@@ -451,7 +451,7 @@ public class SkillManager
                 if (result != 0x01)
                     return AwaitCallbackResult.Fail;
 
-                var action = Objects.Action.DeserializeBegin(response);
+                var action = Objects.Action.DeserializeBegin(response, Session);
 
                 return action.PlayerIsExecutor && action.SkillId == skill.Id
                     ? AwaitCallbackResult.Success

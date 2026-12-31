@@ -10,6 +10,9 @@ namespace OasisReborn.Core.Objects;
 
 public class Action
 {
+    /// <summary>The session this action belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     /// <summary>
     ///     Gets or sets the action identifier.
     /// </summary>
@@ -73,7 +76,7 @@ public class Action
     /// <value>
     ///     <c>true</c> if [player is executor]; otherwise, <c>false</c>.
     /// </value>
-    public bool PlayerIsExecutor => Game.Player.UniqueId == ExecutorId;
+    public bool PlayerIsExecutor => Session.Player.UniqueId == ExecutorId;
 
     /// <summary>
     ///     Gets a value indicating whether [player is target].
@@ -81,14 +84,14 @@ public class Action
     /// <value>
     ///     <c>true</c> if [player is target]; otherwise, <c>false</c>.
     /// </value>
-    public bool PlayerIsTarget => Game.Player.UniqueId == TargetId;
+    public bool PlayerIsTarget => Session.Player.UniqueId == TargetId;
 
     /// <summary>
     ///     Deserialize the packet. 0xB070
     /// </summary>
     /// <param name="packet">The packet.</param>
     /// <returns>Deserialized <see cref="Action" /></returns>
-    public static Action DeserializeBegin(Packet packet)
+    public static Action DeserializeBegin(Packet packet, Sessions.BotSession session = null)
     {
         var actionCode = packet.ReadByte();
 
@@ -148,9 +151,9 @@ public class Action
     /// </summary>
     /// <param name="packet">The packet.</param>
     /// <returns>Deserialized <see cref="Action" /></returns>
-    public static Action DeserializeEnd(Packet packet)
+    public static Action DeserializeEnd(Packet packet, Sessions.BotSession session = null)
     {
-        var action = new Action();
+        var action = new Action { Session = session };
         action.Id = packet.ReadUInt(); //ActionId
         action.TargetId = packet.ReadUInt(); //originalTargetId
 
@@ -170,7 +173,7 @@ public class Action
             for (var i = 0; i < affectedObjectCount; i++)
             {
                 var uniqueId = packet.ReadUInt();
-                if (!Game.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
+                if (!Session.SpawnManager.TryGetEntity<SpawnedBionic>(uniqueId, out var entity))
                     continue;
 
                 for (var j = 0; j < hitCount; j++)
@@ -225,7 +228,7 @@ public class Action
             var position = Position.FromPacketInt(packet);
             if (PlayerIsExecutor)
             {
-                Game.Player.SetSource(position);
+                Session.Player.SetSource(position);
             }
             else
             {
@@ -243,7 +246,7 @@ public class Action
     public bool TryGetExecutor<T>(out T entity)
         where T : SpawnedBionic
     {
-        return Game.SpawnManager.TryGetEntity(ExecutorId, out entity);
+        return Session.SpawnManager.TryGetEntity(ExecutorId, out entity);
     }
 
     /// <summary>
@@ -253,6 +256,6 @@ public class Action
     public bool TryGetTarget<T>(out T entity)
         where T : SpawnedBionic
     {
-        return Game.SpawnManager.TryGetEntity(TargetId, out entity);
+        return Session.SpawnManager.TryGetEntity(TargetId, out entity);
     }
 }

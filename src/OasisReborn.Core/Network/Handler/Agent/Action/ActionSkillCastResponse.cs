@@ -63,7 +63,7 @@ internal class ActionSkillCastResponse : IPacketHandler
             return;
         }
 
-        var action = Objects.Action.DeserializeBegin(packet);
+        var action = Objects.Action.DeserializeBegin(packet, session);
 
         if (action.PlayerIsExecutor)
         {
