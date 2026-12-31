@@ -108,6 +108,9 @@
             <DataTemplate DataType="vm:StatisticsPageViewModel">
               <views:StatisticsPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:QuestPageViewModel">
+              <views:QuestPage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 
