@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using OasisReborn.Core;
 using OasisReborn.Core.Client.ReferenceObjects;
 
@@ -43,7 +44,7 @@ internal static class RefMagicOptExtension
                 break;
         }
 
-        return Game.ReferenceManager.GetTranslation(translationGroup);
+        return ReferenceManager.Current.GetTranslation(translationGroup);
     }
 
     /// <summary>

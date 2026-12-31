@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿namespace OasisReborn.Core.Client.ReferenceObjects;
 
 public class RefSkillMastery : IReference<uint>

@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using OasisReborn.Core.Client.ReferenceObjects;
 using OasisReborn.Core.Extensions;
 using OasisReborn.Core.Network;
@@ -29,7 +30,7 @@ public class SpawnedPlayerStall
     /// <value>
     ///     The decoration.
     /// </value>
-    public RefObjItem Decoration => Game.ReferenceManager.GetRefItem(DecorationId);
+    public RefObjItem Decoration => ReferenceManager.Current.GetRefItem(DecorationId);
 
     /// <summary>
     ///     Froms the packet.

@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using System.Collections.Generic;
 using System.Linq;
 using OasisReborn.Core.Objects;

@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using OasisReborn.Core.Client.ReferenceObjects;
 using OasisReborn.Core.Components;
 using OasisReborn.Core.Network;
@@ -85,7 +86,7 @@ public class PartyMember
     /// <value>
     ///     The record.
     /// </value>
-    public RefObjChar Record => Game.ReferenceManager.GetRefObjChar(ObjectId);
+    public RefObjChar Record => ReferenceManager.Current.GetRefObjChar(ObjectId);
 
     /// <summary>
     ///     Froms the packet.

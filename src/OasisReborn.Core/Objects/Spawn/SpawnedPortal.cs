@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using System.Collections.Generic;
 using System.Linq;
 using OasisReborn.Core.Client.ReferenceObjects;
@@ -48,7 +49,7 @@ public sealed class SpawnedPortal : SpawnedBionic
         result.UniqueId = packet.ReadUInt();
         result.Movement.Source = Position.FromPacket(packet);
 
-        var teleportObj = Game.ReferenceManager.GetRefObjChar(result.Id);
+        var teleportObj = ReferenceManager.Current.GetRefObjChar(result.Id);
         if (teleportObj != null)
             result.Links = Game
                 .ReferenceManager.TeleportData.FirstOrDefault(t => t.AssocRefObjId == teleportObj.ID)

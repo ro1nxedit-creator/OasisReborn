@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using OasisReborn.Core.Client.ReferenceObjects;
 using OasisReborn.Core.Network;
 
@@ -28,7 +29,7 @@ public class MasteryInfo
     /// <value>
     ///     The record.
     /// </value>
-    public RefSkillMastery Record => Game.ReferenceManager.GetRefSkillMastery(Id);
+    public RefSkillMastery Record => ReferenceManager.Current.GetRefSkillMastery(Id);
 
     /// <summary>
     ///     Froms the packet.

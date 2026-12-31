@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿namespace OasisReborn.Core.Objects.Item;
 
 public struct InventoryItemCosInfo
@@ -25,7 +26,7 @@ public struct InventoryItemCosInfo
             if (ClientVersion.ClientType >= GameClientType.Chinese_Old)
                 return _level;
 
-            var record = Game.ReferenceManager.GetRefObjChar(Id);
+            var record = ReferenceManager.Current.GetRefObjChar(Id);
             if (record != null)
                 return record.Level;
 
@@ -39,3 +40,4 @@ public struct InventoryItemCosInfo
     /// </summary>
     public RentInfo Rental;
 }
+

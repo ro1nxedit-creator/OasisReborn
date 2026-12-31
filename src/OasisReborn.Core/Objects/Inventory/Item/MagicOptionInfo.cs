@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using OasisReborn.Core.Client.ReferenceObjects;
 using OasisReborn.Core.Network;
 
@@ -28,7 +29,7 @@ public class MagicOptionInfo
     /// <value>
     ///     The record.
     /// </value>
-    public RefMagicOpt Record => Game.ReferenceManager.GetMagicOption(Id);
+    public RefMagicOpt Record => ReferenceManager.Current.GetMagicOption(Id);
 
     /// <summary>
     ///     Creates a new MagicOptionInfo object from the given packet

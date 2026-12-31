@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using System;
 using OasisReborn.Core.Client.ReferenceObjects;
 using OasisReborn.Core.Components;
@@ -64,7 +65,7 @@ public class SkillInfo
     /// <summary>
     ///     Gets the record.
     /// </summary>
-    public RefSkill Record => Game.ReferenceManager.GetRefSkill(Id);
+    public RefSkill Record => ReferenceManager.Current.GetRefSkill(Id);
 
     /// <summary>
     ///     Gets a value indicating whether this <see cref="SkillInfo" /> is passive.

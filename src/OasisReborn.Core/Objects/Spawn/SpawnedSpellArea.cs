@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using OasisReborn.Core.Client.ReferenceObjects;
 using OasisReborn.Core.Network;
 
@@ -17,7 +18,7 @@ public class SpawnedSpellArea : SpawnedEntity
     /// <value>
     ///     The record.
     /// </value>
-    public new RefSkill Record => Game.ReferenceManager.GetRefSkill(SkillId);
+    public new RefSkill Record => ReferenceManager.Current.GetRefSkill(SkillId);
 
     /// <summary>
     ///     Froms the packet.

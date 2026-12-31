@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using OasisReborn.Core.Client.ReferenceObjects;
 
 namespace OasisReborn.Core.Objects.Quests;
@@ -17,5 +18,5 @@ public struct ActiveQuest
     public QuestStatus Status;
     public QuestObjective[] Objectives;
     public uint[] Npcs;
-    public RefQuest Quest => Game.ReferenceManager.GetRefQuest(Id);
+    public RefQuest Quest => ReferenceManager.Current.GetRefQuest(Id);
 }

@@ -1,5 +1,6 @@
 #nullable disable warnings
-﻿using System;
+﻿using OasisReborn.Core.Client;
+using System;
 using OasisReborn.Core.Objects;
 
 namespace OasisReborn.Core.Extensions;
@@ -13,7 +14,7 @@ public static class AttributesInfoExtension
     /// <returns></returns>
     public static string GetTranslation(this ItemAttributeGroup group)
     {
-        return Game.ReferenceManager.GetTranslation(GetAttributeTranslationName(group));
+        return ReferenceManager.Current.GetTranslation(GetAttributeTranslationName(group));
     }
 
     /// <summary>

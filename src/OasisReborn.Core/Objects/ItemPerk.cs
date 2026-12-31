@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using System.ComponentModel.DataAnnotations;
 using OasisReborn.Core.Client.ReferenceObjects;
 
@@ -18,7 +19,7 @@ public class ItemPerk
 
     public uint RemainingTime { get; set; }
 
-    public RefObjItem? Item => Game.ReferenceManager.GetRefItem(ItemId);
+    public RefObjItem? Item => ReferenceManager.Current.GetRefItem(ItemId);
 
     #endregion Properties
 }
