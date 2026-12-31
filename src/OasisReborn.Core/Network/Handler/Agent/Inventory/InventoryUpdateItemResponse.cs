@@ -186,7 +186,8 @@ internal class InventoryUpdateItemResponse : IPacketHandler
 
     private void ReadBindingOptions(Packet packet, InventoryItem item)
     {
-        item ??= new InventoryItem();
+        item ??= new InventoryItem { Session = _session };
+        item.Session ??= _session;
         item.BindingOptions = new List<BindingOption>();
 
         for (var bindingIndex = 0; bindingIndex < 4; bindingIndex++)

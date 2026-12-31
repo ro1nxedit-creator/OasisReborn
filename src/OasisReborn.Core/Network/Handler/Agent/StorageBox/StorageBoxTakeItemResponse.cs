@@ -29,7 +29,7 @@ public class StorageBoxTakeItemResponse : IPacketHandler
         var count = packet.ReadInt();
         for (var i = 0; i < count; i++)
         {
-            var item = InventoryItem.FromPacket(packet);
+            var item = InventoryItem.FromPacket(packet, 0xFE, session);
             if (item == null)
                 continue;
 

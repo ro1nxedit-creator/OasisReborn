@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using OasisReborn.Core;
 using OasisReborn.Core.Client;
 using OasisReborn.Core.Components.Scripting;
+using OasisReborn.Core.Objects.Inventory;
 using OasisReborn.Core.Objects.Spawn;
 using OasisReborn.Core.Sessions;
 using Xunit;
@@ -173,5 +174,14 @@ public class SessionTests
 
         Assert.Same(session, manager.Session);
         Assert.Same(manager, session.ReferenceManager);
+    }
+
+    [Fact]
+    public void Inventory_items_carry_their_session()
+    {
+        var session = SessionManager.Create("Items");
+        var item = new InventoryItem { Session = session };
+
+        Assert.Same(session, item.Session);
     }
 }

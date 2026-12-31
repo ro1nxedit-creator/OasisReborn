@@ -273,7 +273,7 @@ internal class InventoryOperationResponse : IPacketHandler
             return;
         }
 
-        var item = InventoryItem.FromPacket(packet, destinationSlot);
+        var item = InventoryItem.FromPacket(packet, destinationSlot, _session);
         var itemAtSlot = inventory.GetItemAt(item.Slot);
 
         if (itemAtSlot != null)
@@ -346,6 +346,7 @@ internal class InventoryOperationResponse : IPacketHandler
             inventory.Add(
                 new InventoryItem
                 {
+                    Session = _session,
                     Slot = destinationSlots[0],
                     Amount = amount,
                     ItemId = item.ID,
@@ -364,6 +365,7 @@ internal class InventoryOperationResponse : IPacketHandler
                 inventory.Add(
                     new InventoryItem
                     {
+                        Session = _session,
                         Slot = slot,
                         Amount = amount,
                         ItemId = item.ID,
@@ -488,7 +490,7 @@ internal class InventoryOperationResponse : IPacketHandler
         var destinationSlot = packet.ReadByte();
         packet.ReadByte(); //Reason?
 
-        _session.Player.Inventory.Add(InventoryItem.FromPacket(packet, destinationSlot));
+        _session.Player.Inventory.Add(InventoryItem.FromPacket(packet, destinationSlot, _session));
     }
 
     /// <summary>
@@ -673,6 +675,7 @@ internal class InventoryOperationResponse : IPacketHandler
             {
                 var item = new InventoryItem
                 {
+                    Session = _session,
                     Slot = slot,
                     Amount = (ushort)amount,
                     ItemId = itemInfo.ID,
@@ -735,7 +738,7 @@ internal class InventoryOperationResponse : IPacketHandler
         }
         else
         {
-            var item = InventoryItem.FromPacket(packet, destinationSlot);
+            var item = InventoryItem.FromPacket(packet, destinationSlot, _session);
             var itemAtSlot = _session.Player.Inventory.GetItemAt(destinationSlot);
 
             if (itemAtSlot == null)

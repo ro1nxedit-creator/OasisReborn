@@ -26,7 +26,7 @@ internal class MagicOptionUpdateResponse : IPacketHandler
             var slot = packet.ReadByte();
 
             var oldItem = session.Player.Inventory.GetItemAt(slot);
-            var item = InventoryItem.FromPacket(packet, slot);
+            var item = InventoryItem.FromPacket(packet, slot, session);
 
             EventManager.FireEvent("OnMagicOptionUpdate", oldItem, item);
         }

@@ -57,7 +57,7 @@ internal static class GenericAlchemyAckResponse
             }
         }
 
-        var newItem = InventoryItem.FromPacket(packet, slot);
+        var newItem = InventoryItem.FromPacket(packet, slot, session);
 
         session.Player.Inventory.RemoveAt(slot);
         session.Player.Inventory.Add(newItem);

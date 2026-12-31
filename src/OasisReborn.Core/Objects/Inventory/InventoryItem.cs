@@ -2,6 +2,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using OasisReborn.Core.Client;
 using OasisReborn.Core.Client.ReferenceObjects;
 using OasisReborn.Core.Network;
 using OasisReborn.Core.Objects.Inventory;
@@ -11,6 +12,9 @@ namespace OasisReborn.Core.Objects;
 
 public class InventoryItem
 {
+    /// <summary>The session this item belongs to.</summary>
+    public Sessions.BotSession Session { get; internal set; }
+
     private byte _optLevel;
 
     /// <summary>
@@ -51,7 +55,7 @@ public class InventoryItem
     /// <value>
     ///     The record.
     /// </value>
-    public RefObjItem Record => Game.ReferenceManager.GetRefItem(ItemId);
+    public RefObjItem Record => ReferenceManager.Current.GetRefItem(ItemId);
 
     /// <summary>
     ///     Gets or sets the opt level.
@@ -140,11 +144,11 @@ public class InventoryItem
             var refSkill = GetRefSkill();
 
             if (refSkill != null)
-                return Game.Player.State.ActiveBuffs.FirstOrDefault(b =>
+                return Session.Player.State.ActiveBuffs.FirstOrDefault(b =>
                         b.Record.ID == refSkill.ID || b.Record.Action_Overlap == refSkill.Action_Overlap
                     ) != null;
 
-            var perk = Game.Player.State.ActiveItemPerks.Values.FirstOrDefault(p =>
+            var perk = Session.Player.State.ActiveItemPerks.Values.FirstOrDefault(p =>
                 p.ItemId == Record.ID || (Record.Param1 > 0 && p.Item.Param1 == Record.Param1)
             );
 
@@ -173,7 +177,7 @@ public class InventoryItem
             0xB04C
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, asyncCallback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, asyncCallback);
         asyncCallback.AwaitResponse(500);
 
         return asyncCallback.IsCompleted;
@@ -203,7 +207,7 @@ public class InventoryItem
             0xB04C
         );
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server, asyncCallback);
+        Session.Packets.SendPacket(packet, PacketDestination.Server, asyncCallback);
         asyncCallback.AwaitResponse(500);
 
         return asyncCallback.IsCompleted;
@@ -225,7 +229,7 @@ public class InventoryItem
 
         packet.WriteUInt(uniqueId);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -236,9 +240,9 @@ public class InventoryItem
     {
         var attempt = 0;
         while (
-            !Game.Player.Inventory.MoveItem(Slot, slot)
+            !Session.Player.Inventory.MoveItem(Slot, slot)
             && Kernel.Bot.Running
-            && Game.Player.State.ScrollState == ScrollState.Cancel
+            && Session.Player.State.ScrollState == ScrollState.Cancel
         )
         {
             if (attempt++ > 5)
@@ -270,7 +274,7 @@ public class InventoryItem
         }
 
         packet.WriteByte(Slot);
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
 
         return true;
     }
@@ -282,10 +286,11 @@ public class InventoryItem
     /// <param name="destinationSlot">The destination slot</param>
     /// <param name="hasDestinationSlot">The has destination slot</param>
     /// <returns></returns>
-    public static InventoryItem FromPacket(Packet packet, byte destinationSlot = 0xFE)
+    public static InventoryItem FromPacket(Packet packet, byte destinationSlot = 0xFE, Sessions.BotSession session = null)
     {
         var item = new InventoryItem
         {
+            Session = session,
             MagicOptions = new List<MagicOptionInfo>(),
             BindingOptions = new List<BindingOption>(),
             Amount = 1,
@@ -450,11 +455,11 @@ public class InventoryItem
             return true;
         if (!Record.IsEquip)
             return false;
-        if (Record.ReqLevel1 > Game.Player.Level)
+        if (Record.ReqLevel1 > Session.Player.Level)
             return false;
-        if (Record.ReqGender != 2 && Record.ReqGender != (byte)Game.Player.Gender)
+        if (Record.ReqGender != 2 && Record.ReqGender != (byte)Session.Player.Gender)
             return false;
-        if (Record.Country != Game.Player.Record.Country)
+        if (Record.Country != Session.Player.Record.Country)
             return false;
 
         return true;
@@ -462,14 +467,14 @@ public class InventoryItem
 
     public bool HasAbility(out RefAbilityByItemOptLevel abilityItem)
     {
-        abilityItem = Game.ReferenceManager.GetAbilityItem(ItemId, OptLevel);
+        abilityItem = ReferenceManager.Current.GetAbilityItem(ItemId, OptLevel);
 
         return abilityItem != null;
     }
 
     public bool HasExtraAbility(out IEnumerable<RefExtraAbilityByEquipItemOptLevel> abilityItems)
     {
-        abilityItems = Game.ReferenceManager.GetExtraAbilityItems(ItemId, OptLevel);
+        abilityItems = ReferenceManager.Current.GetExtraAbilityItems(ItemId, OptLevel);
 
         return abilityItems != null;
     }
@@ -487,7 +492,7 @@ public class InventoryItem
         if (string.IsNullOrEmpty(Record.Desc1))
             return null;
 
-        return Game.ReferenceManager.GetRefSkill(Record.Desc1);
+        return ReferenceManager.Current.GetRefSkill(Record.Desc1);
     }
 
     public InventoryItem Clone()
