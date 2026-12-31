@@ -123,6 +123,9 @@
             <DataTemplate DataType="vm:ServerInfoPageViewModel">
               <views:ServerInfoPage />
             </DataTemplate>
+            <DataTemplate DataType="vm:CommandCenterPageViewModel">
+              <views:CommandCenterPage />
+            </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
 

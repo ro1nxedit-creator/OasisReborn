@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OasisReborn.App.ViewModels"
+             x:Class="OasisReborn.App.Views.CommandCenterPage"
+             x:DataType="vm:CommandCenterPageViewModel">
+
+  <Border Background="#1a2029" BorderBrush="#242c39" BorderThickness="1" CornerRadius="10" Padding="12">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+        <TextBlock Grid.Column="0" Text="مركز الأوامر" FontSize="16" FontWeight="SemiBold" Foreground="#e6edf3" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding Summary}" FontSize="12" Foreground="#8b98a8" VerticalAlignment="Center" />
+      </Grid>
+
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+        <TextBox Grid.Column="0" Text="{Binding Command, Mode=TwoWay}" Watermark="اسم الأمر..."
+                 FontSize="12" Background="#0f141b" Foreground="#e6edf3"
+                 BorderBrush="#242c39" BorderThickness="1" CornerRadius="6" Padding="8,4" />
+        <Button Grid.Column="1" Content="تشغيل" Command="{Binding RunCommandCommand}"
+                Margin="8,0,0,0" Padding="14,6" Background="#16282a" Foreground="#e6edf3"
+                BorderBrush="#242c39" BorderThickness="1" CornerRadius="8" />
+      </Grid>
+
+      <TextBlock DockPanel.Dock="Top" Text="{Binding Result}" FontSize="12" Foreground="#3fb6a8"
+                 Margin="0,0,0,8" />
+
+      <ListBox ItemsSource="{Binding Commands}" Background="Transparent" BorderThickness="0" Padding="0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:CommandRowViewModel">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12" Foreground="#e6edf3"
+                         Width="90" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Description}" FontSize="11" Foreground="#8b98a8"
+                         VerticalAlignment="Center" TextWrapping="Wrap" />
+              <Button Grid.Column="2" Content="تشغيل" Command="{Binding RunCommand}"
+                      Padding="10,4" Background="#16282a" Foreground="#e6edf3"
+                      BorderBrush="#242c39" BorderThickness="1" CornerRadius="8" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Border>
+</UserControl>
