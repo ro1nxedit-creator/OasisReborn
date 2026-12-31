@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using OasisReborn.Core;
 using OasisReborn.Core.Client;
 using OasisReborn.Core.Components.Scripting;
-using OasisReborn.Core.Objects.Inventory;
+using OasisReborn.Core.Objects;
 using OasisReborn.Core.Objects.Spawn;
 using OasisReborn.Core.Sessions;
 using Xunit;
