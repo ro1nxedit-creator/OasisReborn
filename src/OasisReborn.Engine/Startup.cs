@@ -54,12 +54,32 @@ public static class Startup
 
         InitializePlugins();
 
+        return EnsureGameData(session);
+    }
+
+    /// <summary>
+    ///     Opens the game archives and loads the game data (the reference manager) of a session.
+    ///     Called at startup, and again when the Silkroad directory is set later (Settings page).
+    /// </summary>
+    public static bool EnsureGameData(BotSession session)
+    {
+        if (session.ReferenceManager != null)
+            return true;
+
         if (!InitializeArchiveFiles(session))
             return false;
 
         var referenceManager = new ReferenceManager { Session = session };
         session.ReferenceManager = referenceManager;
         referenceManager.Load();
+
+        // the game data and the archives are the same for every session
+        foreach (var other in SessionManager.Sessions)
+        {
+            other.ReferenceManager ??= referenceManager;
+            other.MediaPk2 ??= session.MediaPk2;
+            other.DataPk2 ??= session.DataPk2;
+        }
 
         return true;
     }

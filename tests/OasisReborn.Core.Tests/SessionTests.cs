@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using OasisReborn.Core;
 using OasisReborn.Core.Client;
@@ -183,5 +184,15 @@ public class SessionTests
         var item = new InventoryItem { Session = session };
 
         Assert.Same(session, item.Session);
+    }
+
+    [Fact]
+    public void Starting_a_session_without_game_data_fails_with_a_clear_message()
+    {
+        var session = new BotSession();
+
+        var error = Assert.Throws<InvalidOperationException>(() => session.Start());
+
+        Assert.Contains("Silkroad directory", error.Message);
     }
 }

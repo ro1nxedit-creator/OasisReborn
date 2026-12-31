@@ -114,6 +114,11 @@ public sealed class BotSession
 
         Proxy?.Shutdown();
 
+        if (ReferenceManager == null)
+            throw new InvalidOperationException(
+                "The game data is not loaded: set the Silkroad directory in the Settings page and try again."
+            );
+
         var divisionIndex = GlobalConfig.Profile.DivisionIndex;
         var serverIndex = GlobalConfig.Profile.GatewayIndex;
 

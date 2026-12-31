@@ -293,11 +293,28 @@ namespace OasisReborn.Engine.Plugins.General
 
         public async Task StartClientAsync()
         {
-            var userAuthenticated = await HandleRegionalAuth();
-
-            if (userAuthenticated)
+            try
             {
+                var userAuthenticated = await HandleRegionalAuth();
+                if (!userAuthenticated)
+                {
+                    Log.Warn("Regional auth failed!");
+                    return;
+                }
+
+                // the game data is loaded at startup only when the Silkroad directory is set;
+                // it may have been set later in the Settings page
+                if (!Startup.EnsureGameData(Session))
+                {
+                    Log.Error("[General] The game data is not loaded: set the Silkroad directory in the Settings page.");
+                    return;
+                }
+
                 await StartClientProcess();
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"[General] Could not start the client: {ex.Message}");
             }
         }
 

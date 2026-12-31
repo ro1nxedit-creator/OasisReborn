@@ -24,6 +24,9 @@ public partial class AccountsPageViewModel : ObservableObject
     [ObservableProperty]
     private string? _selectedAccount;
 
+    [ObservableProperty]
+    private string _status = string.Empty;
+
     public ObservableCollection<string> SavedAccounts { get; } = new();
 
     [RelayCommand]
@@ -46,9 +49,27 @@ public partial class AccountsPageViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Login()
+    private async Task LoginAsync()
     {
-        _ = GeneralPlugin.Instance?.Manager?.StartClientAsync();
+        var manager = GeneralPlugin.Instance?.Manager;
+        if (manager == null)
+        {
+            Status = "الـ General plugin مش متحمّل";
+            return;
+        }
+
+        Status = "بيشغّل الكلانت...";
+
+        try
+        {
+            await manager.StartClientAsync();
+            Status = "شوف صفحة اللوج";
+        }
+        catch (Exception ex)
+        {
+            Status = ex.Message;
+            Log.Error($"[Login] {ex.Message}");
+        }
     }
 
     /// <summary>
