@@ -32,7 +32,7 @@ public class SectionPageViewModelTests
         {
             row.SelectedOption = nameof(GameClientType.Global);
             Assert.Equal(GameClientType.Global, GlobalConfig.Profile.Bot.ClientType);
-            Assert.Equal(GameClientType.Global, Game.ClientType);
+            Assert.Equal(GameClientType.Global, ClientVersion.ClientType);
         }
         finally
         {

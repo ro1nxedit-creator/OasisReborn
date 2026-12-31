@@ -20,11 +20,11 @@ public class SessionTests
         second.JoinedServer = "Xian";
 
         SessionManager.Current = first;
-        Assert.Equal("Aurora", Game.JoinedServer);
+        Assert.Equal("Aurora", SessionManager.Current.JoinedServer);
         Assert.Contains(first, SessionManager.Sessions);
 
         SessionManager.Current = second;
-        Assert.Equal("Xian", Game.JoinedServer);
+        Assert.Equal("Xian", SessionManager.Current.JoinedServer);
         Assert.Contains(second, SessionManager.Sessions);
     }
 

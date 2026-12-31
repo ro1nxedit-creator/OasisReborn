@@ -1,4 +1,5 @@
 #nullable disable warnings
+using OasisReborn.Core.Client;
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +11,6 @@ using OasisReborn.Core.Objects;
 using OasisReborn.Core.Objects.Cos;
 using OasisReborn.Core.Objects.Inventory;
 using OasisReborn.Core.Objects.Spawn;
-using static OasisReborn.Core.Game;
 
 namespace OasisReborn.Core.Components;
 
@@ -149,7 +149,7 @@ public class ShoppingManager
             }
         }
 
-        var shopGroup = ReferenceManager.GetRefShopGroup(npcCodeName);
+        var shopGroup = ReferenceManager.Current.GetRefShopGroup(npcCodeName);
         if (shopGroup == null)
         {
             Log.Warn("Could not buy anything from this NPC - It's not a shop!");
@@ -161,7 +161,7 @@ public class ShoppingManager
             return;
         }
 
-        var shopGoods = ReferenceManager.GetRefShopGoods(shopGroup);
+        var shopGoods = ReferenceManager.Current.GetRefShopGoods(shopGroup);
 
         foreach (var item in ShoppingList)
         {
@@ -173,16 +173,16 @@ public class ShoppingManager
             if (actualItem == null)
                 continue;
 
-            var tabIndex = ReferenceManager.GetRefShopGoodTabIndex(npcCodeName, actualItem);
+            var tabIndex = ReferenceManager.Current.GetRefShopGoodTabIndex(npcCodeName, actualItem);
             if (tabIndex == 0xFF) //Specified item not available in this shop!
                 continue;
 
-            var refPackageItem = ReferenceManager.GetRefPackageItem(item.Key.RefPackageItemCodeName);
+            var refPackageItem = ReferenceManager.Current.GetRefPackageItem(item.Key.RefPackageItemCodeName);
 
             var holdingAmount = Session.Player.Inventory.GetSumAmount(refPackageItem.RefItemCodeName);
             var totalAmountToBuy = item.Value - holdingAmount;
 
-            var refItem = ReferenceManager.GetRefItem(refPackageItem.RefItemCodeName);
+            var refItem = ReferenceManager.Current.GetRefItem(refPackageItem.RefItemCodeName);
             if (refItem == null)
                 continue; //Should not happen
 
@@ -236,7 +236,7 @@ public class ShoppingManager
     /// <param name="cos"></param>
     public void SellItem(InventoryItem item, SpawnedBionic cos = null)
     {
-        if (SelectedEntity == null)
+        if (Session.SelectedEntity == null)
             return;
 
         var packet = new Packet(0x7034);
@@ -247,7 +247,7 @@ public class ShoppingManager
 
         packet.WriteByte(item.Slot);
         packet.WriteUShort(item.Amount);
-        packet.WriteUInt(SelectedEntity.UniqueId);
+        packet.WriteUInt(Session.SelectedEntity.UniqueId);
 
         var awaitResult = new AwaitCallback(null, 0xB034);
         Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
@@ -264,7 +264,7 @@ public class ShoppingManager
     /// <param name="amount">The amount.</param>
     public void PurchaseItem(int tab, int slot, ushort amount)
     {
-        if (SelectedEntity == null)
+        if (Session.SelectedEntity == null)
         {
             Log.Debug("Cannot buy items, because no shop is selected!");
             return;
@@ -275,7 +275,7 @@ public class ShoppingManager
         packet.WriteByte(tab);
         packet.WriteByte(slot);
         packet.WriteUShort(amount);
-        packet.WriteUInt(SelectedEntity.UniqueId);
+        packet.WriteUInt(Session.SelectedEntity.UniqueId);
 
         var awaitResult = new AwaitCallback(null, 0xB034);
         Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
@@ -291,7 +291,7 @@ public class ShoppingManager
     /// <param name="amount"></param>
     public void PurchaseItem(Cos transport, int tab, int slot, ushort amount)
     {
-        if (SelectedEntity == null)
+        if (Session.SelectedEntity == null)
         {
             Log.Debug("Cannot buy items, because no shop is selected!");
             return;
@@ -304,7 +304,7 @@ public class ShoppingManager
         packet.WriteByte(tab);
         packet.WriteByte(slot);
         packet.WriteUShort(amount);
-        packet.WriteUInt(SelectedEntity.UniqueId);
+        packet.WriteUInt(Session.SelectedEntity.UniqueId);
 
         var awaitResult = new AwaitCallback(null, 0xB034);
         Session.Packets.SendPacket(packet, PacketDestination.Server, awaitResult);
@@ -331,7 +331,7 @@ public class ShoppingManager
         else
             excludedItemCodeNames.AddRange(["ITEM_ETC_LEVEL_ARROW", "ITEM_ETC_LEVEL_BOLT"]);
 
-        items = ReferenceManager
+        items = ReferenceManager.Current
             .GetEventRewardItems(questId)
             .Where(r =>
                 Session.Player.Level >= r.MinRequiredLevel
@@ -395,14 +395,14 @@ public class ShoppingManager
 
         SelectNPC(npcCodeName);
 
-        if (SelectedEntity == null)
+        if (Session.SelectedEntity == null)
         {
             Log.Debug("Cannot repair items because there is no smith selected!");
             return;
         }
 
         var packet = new Packet(0x703E);
-        packet.WriteUInt(SelectedEntity.UniqueId);
+        packet.WriteUInt(Session.SelectedEntity.UniqueId);
         packet.WriteByte(2); //repair all items
 
         var awaitCallback = new AwaitCallback(
@@ -453,7 +453,7 @@ public class ShoppingManager
         );
 
         SelectNPC(npcCodeName);
-        var npc = SelectedEntity;
+        var npc = Session.SelectedEntity;
         if (npc == null)
         {
             Log.Debug("Cannot store items because there is no storage NPC selected!");
@@ -505,7 +505,7 @@ public class ShoppingManager
     public void SortItems(string npcCodeName)
     {
         SelectNPC(npcCodeName);
-        var npc = SelectedEntity;
+        var npc = Session.SelectedEntity;
         if (npc == null)
         {
             Log.Debug("Cannot sort items because there is no storage NPC selected!");
@@ -624,8 +624,8 @@ public class ShoppingManager
     {
         Running = false;
 
-        if (SelectedEntity != null && SelectedEntity.TryDeselect())
-            SelectedEntity = null;
+        if (Session.SelectedEntity != null && Session.SelectedEntity.TryDeselect())
+            Session.SelectedEntity = null;
     }
 
     /// <summary>
@@ -635,8 +635,8 @@ public class ShoppingManager
     {
         Running = false;
 
-        if (SelectedEntity != null)
-            SelectedEntity = null;
+        if (Session.SelectedEntity != null)
+            Session.SelectedEntity = null;
     }
 
     /// <summary>
@@ -713,7 +713,7 @@ public class ShoppingManager
     /// <param name="npcCodeName">Name of the NPC code.</param>
     public void SelectNPC(string npcCodeName)
     {
-        if (SelectedEntity != null && SelectedEntity.Record.CodeName == npcCodeName)
+        if (Session.SelectedEntity != null && Session.SelectedEntity.Record.CodeName == npcCodeName)
             return;
 
         if (!Session.SpawnManager.TryGetEntity<SpawnedNpcNpc>(p => p.Record.CodeName == npcCodeName, out var entity))

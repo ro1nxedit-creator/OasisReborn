@@ -51,7 +51,7 @@ public class StartupTests
     {
         Startup.Initialize();
 
-        Assert.True(Game.CommandManager.GetCommandDescriptions().Count > 1);
+        Assert.True(SessionManager.Current.CommandManager.GetCommandDescriptions().Count > 1);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class StartupTests
     {
         Startup.Initialize();
 
-        var executor = Game.CommandManager.GetExecutor("start");
+        var executor = SessionManager.Current.CommandManager.GetExecutor("start");
 
         Assert.NotNull(executor);
         Assert.Same(SessionManager.Current, executor.Session);

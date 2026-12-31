@@ -50,7 +50,7 @@ public sealed class GameClientLauncher : IGameClientLauncher
                 WorkingDirectory = directory,
                 UseShellExecute = false,
             };
-            startInfo.Environment["OASISREBORN_PROXY_PORT"] = Game.Port.ToString();
+            startInfo.Environment["OASISREBORN_PROXY_PORT"] = SessionManager.Current.Port.ToString();
 
             _process = Process.Start(startInfo);
             if (_process == null)

@@ -25,7 +25,7 @@ public class SessionTabViewModelTests
     public void Tab_reads_the_player_stats()
     {
         // The Player constructor reads its record through the reference manager.
-        Game.ReferenceManager = new ReferenceManager();
+        SessionManager.Current.ReferenceManager = new ReferenceManager();
 
         var session = new BotSession
         {
