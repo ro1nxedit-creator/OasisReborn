@@ -14,7 +14,9 @@ namespace OasisReborn.Engine.Plugins.General
         public void Initialize()
         {
             Instance = this;
-            Manager = new GeneralManager();
+            Manager = new GeneralManager { Session = OasisReborn.Core.Sessions.SessionManager.Current };
+            AutoLogin.Session = Manager.Session;
+            Serverlist.Session = Manager.Session;
             Accounts.Load();
 
             CLIManager.Register(new StartClientCommand());

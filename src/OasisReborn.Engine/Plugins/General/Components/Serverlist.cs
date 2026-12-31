@@ -8,6 +8,8 @@ namespace OasisReborn.Engine.Plugins.General.Components;
 
 public static class Serverlist
 {
+    public static OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     Gets or sets the servers.
     /// </summary>
@@ -41,6 +43,6 @@ public static class Serverlist
     internal static void SetJoining(ushort shardId)
     {
         Joining = Servers.FirstOrDefault(p => p.Id == shardId);
-        Game.JoinedServer = Joining.Name;
+        Session.JoinedServer = Joining.Name;
     }
 }

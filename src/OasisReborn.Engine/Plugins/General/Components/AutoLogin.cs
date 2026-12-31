@@ -16,6 +16,8 @@ namespace OasisReborn.Engine.Plugins.General.Components;
 
 internal static class AutoLogin
 {
+    public static OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
     /// <summary>
     ///     Is the auto login pending <c>true</c> otherwise; <c>false</c>
     /// </summary>
@@ -74,7 +76,7 @@ internal static class AutoLogin
             Log.NotifyLang("SelectedFirstServer", server.Name);
         }
 
-        Game.JoinedServer = server.Name;
+        Session.JoinedServer = server.Name;
 
         // is server check [Lazy :)]
         if (!server.Status)
@@ -135,7 +137,7 @@ internal static class AutoLogin
         Blowfish blowfish = new();
         byte[] key = { 0x0F, 0x07, 0x3D, 0x20, 0x56, 0x62, 0xC9, 0xEB };
 
-        if (Game.ClientType == GameClientType.Rigid)
+        if (Session.ClientType == GameClientType.Rigid)
             key = key.Reverse().ToArray();
 
         blowfish.Initialize(key);
@@ -146,7 +148,7 @@ internal static class AutoLogin
         packet.WriteByte(4);
         packet.WriteUShort(secondaryPassword.Length);
         packet.WriteBytes(encodedBuffer);
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -159,17 +161,17 @@ internal static class AutoLogin
         Log.NotifyLang("LoginCredentials", server.Name);
 
         ushort opcode = 0x6102;
-        if (Game.ClientType >= GameClientType.Chinese)
+        if (Session.ClientType >= GameClientType.Chinese)
             opcode = 0x610A;
 
         var loginPacket = new Packet(opcode, true);
-        loginPacket.WriteByte(Game.ReferenceManager.DivisionInfo.Locale);
-        if (Game.ClientType == GameClientType.RuSro)
+        loginPacket.WriteByte(Session.ReferenceManager.DivisionInfo.Locale);
+        if (Session.ClientType == GameClientType.RuSro)
         {
             loginPacket.WriteString(GlobalConfig.Profile.RuSro.Login);
             loginPacket.WriteString(GlobalConfig.Profile.RuSro.Password);
         }
-        else if (Game.ClientType == GameClientType.Japanese)
+        else if (Session.ClientType == GameClientType.Japanese)
         {
             loginPacket.WriteString(string.Empty);
             loginPacket.WriteString(GlobalConfig.Profile.Jsro.Token);
@@ -180,21 +182,21 @@ internal static class AutoLogin
             loginPacket.WriteString(account.Password);
         }
 
-        Game.MacAddress = GenerateMacAddress();
+        Session.MacAddress = GenerateMacAddress();
 
         if (
-            Game.ClientType == GameClientType.Turkey
-            || Game.ClientType == GameClientType.VTC_Game
-            || Game.ClientType == GameClientType.RuSro
-            || Game.ClientType == GameClientType.Korean
-            || Game.ClientType == GameClientType.Japanese
-            || Game.ClientType == GameClientType.Taiwan
+            Session.ClientType == GameClientType.Turkey
+            || Session.ClientType == GameClientType.VTC_Game
+            || Session.ClientType == GameClientType.RuSro
+            || Session.ClientType == GameClientType.Korean
+            || Session.ClientType == GameClientType.Japanese
+            || Session.ClientType == GameClientType.Taiwan
         )
-            loginPacket.WriteBytes(Game.MacAddress);
+            loginPacket.WriteBytes(Session.MacAddress);
 
         loginPacket.WriteUShort(server.Id);
 
-        if (Game.ClientType == GameClientType.Chinese)
+        if (Session.ClientType == GameClientType.Chinese)
         {
             if (!ChineseGatewayLogin.TryWriteVerificationAndTicket(loginPacket, account.Username))
             {
@@ -205,7 +207,7 @@ internal static class AutoLogin
         else if (opcode == 0x610A)
             loginPacket.WriteByte(account.Channel);
 
-        Game.Packets.SendPacket(loginPacket, PacketDestination.Server);
+        Session.Packets.SendPacket(loginPacket, PacketDestination.Server);
 
         Accounts.Joined = account;
         Serverlist.Joining = server;
@@ -248,7 +250,7 @@ internal static class AutoLogin
         var packet = new Packet(0x6323);
         packet.WriteString(captcha);
 
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
     }
 
     /// <summary>
@@ -262,7 +264,7 @@ internal static class AutoLogin
 
         var packet = new Packet(0x7001);
         packet.WriteString(character);
-        Game.Packets.SendPacket(packet, PacketDestination.Server);
+        Session.Packets.SendPacket(packet, PacketDestination.Server);
 
         PlayerConfig.Load(character);
 

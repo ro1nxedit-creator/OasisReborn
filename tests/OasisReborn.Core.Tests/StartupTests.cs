@@ -1,6 +1,7 @@
 using OasisReborn.Core;
 using OasisReborn.Core.Sessions;
 using OasisReborn.Engine;
+using OasisReborn.Engine.Plugins.General;
 using OasisReborn.Engine.Plugins.Skills;
 using OasisReborn.Engine.Plugins.Statistics.Stats;
 using OasisReborn.Engine.Training.Bundle;
@@ -84,5 +85,13 @@ public class StartupTests
 
         Assert.NotEmpty(CalculatorRegistry.Calculators);
         Assert.All(CalculatorRegistry.Calculators, c => Assert.Same(SessionManager.Current, c.Session));
+    }
+
+    [Fact]
+    public void Startup_gives_the_general_plugin_manager_its_session()
+    {
+        Startup.Initialize();
+
+        Assert.Same(SessionManager.Current, GeneralPlugin.Instance.Manager.Session);
     }
 }

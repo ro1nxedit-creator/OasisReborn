@@ -11,10 +11,12 @@ namespace OasisReborn.Engine.Plugins.General
 {
     public class GeneralManager
     {
-        private static int _reloginSeq;
-        public static bool IsClientless =>
-            Game.Clientless && Kernel.Proxy != null && Kernel.Proxy.IsConnectedToAgentserver;
-        public static bool IsConnected => Kernel.Proxy != null && Kernel.Proxy.IsConnectedToAgentserver;
+        public OasisReborn.Core.Sessions.BotSession Session { get; set; }
+
+        private int _reloginSeq;
+        public bool IsClientless =>
+            Session.Clientless && Kernel.Proxy != null && Kernel.Proxy.IsConnectedToAgentserver;
+        public bool IsConnected => Kernel.Proxy != null && Kernel.Proxy.IsConnectedToAgentserver;
 
         public GeneralManager()
         {
@@ -33,11 +35,11 @@ namespace OasisReborn.Engine.Plugins.General
             EventManager.SubscribeEvent("OnProfileChanged", OnProfileChanged);
         }
 
-        private static async Task<bool> HandleRegionalAuth()
+        private async Task<bool> HandleRegionalAuth()
         {
-            if (Game.ClientType == GameClientType.RuSro)
+            if (Session.ClientType == GameClientType.RuSro)
                 return await RuSroAuthService.Auth();
-            else if (Game.ClientType == GameClientType.Japanese)
+            else if (Session.ClientType == GameClientType.Japanese)
                 return await JSROAuthService.GetTokenAsync();
             return true;
         }
@@ -54,7 +56,7 @@ namespace OasisReborn.Engine.Plugins.General
             Kernel.Bot.Stop();
 
             // Skiped: Cuz managing from ClientlessManager
-            if (Game.Clientless)
+            if (Session.Clientless)
                 return;
 
             ClientManager.Kill();
@@ -93,7 +95,7 @@ namespace OasisReborn.Engine.Plugins.General
             AutoLogin.Pending = false;
             EventManager.FireEvent("OnAutoLoginAborted");
 
-            var wasClientless = Game.Clientless;
+            var wasClientless = Session.Clientless;
 
             if (!Kernel.Proxy.IsConnectedToAgentserver && !Kernel.Proxy.IsSwitchingToAgentserver)
             {
@@ -139,8 +141,8 @@ namespace OasisReborn.Engine.Plugins.General
                     if (wasClientless)
                     {
                         // Clientless relogin: restart proxy flow only.
-                        Game.Clientless = true;
-                        Game.Start();
+                        Session.Clientless = true;
+                        Session.Start();
                     }
                     else
                     {
@@ -157,20 +159,20 @@ namespace OasisReborn.Engine.Plugins.General
                 Log.StatusLang("Ready");
                 Kernel.Proxy.Shutdown();
 
-                Game.Clientless = false;
+                Session.Clientless = false;
             }
         }
 
         private async void OnEnterGame()
         {
-            while (!Game.Ready)
+            while (!Session.Ready)
                 await Task.Delay(100);
 
             var startBot = GlobalConfig.Profile.Bot.StartBot;
             var useReturnScroll = GlobalConfig.Profile.Bot.UseReturnScroll;
 
             if (useReturnScroll)
-                Game.Player.UseReturnScroll();
+                Session.Player.UseReturnScroll();
 
             if (startBot)
                 Kernel.Bot.Start();
@@ -180,7 +182,7 @@ namespace OasisReborn.Engine.Plugins.General
         {
             Log.StatusLang("Ready");
 
-            if (Game.Clientless)
+            if (Session.Clientless)
                 return;
 
             if (!GlobalConfig.Profile.Bot.StayConnected)
@@ -209,7 +211,7 @@ namespace OasisReborn.Engine.Plugins.General
         private async Task StartClientProcess()
         {
             EventManager.FireEvent("OnClientProcessStarted");
-            Game.Start();
+            Session.Start();
 
             await Task.Run(async () =>
             {
@@ -222,16 +224,16 @@ namespace OasisReborn.Engine.Plugins.General
             });
         }
 
-        public static void ChangeSilkroadPath(string path)
+        public void ChangeSilkroadPath(string path)
         {
             GlobalConfig.Profile.SilkroadDirectory = Path.GetDirectoryName(path);
             GlobalConfig.Profile.SilkroadExecutable = Path.GetFileName(path);
             GlobalConfig.Save();
         }
 
-        public static void GoClientless()
+        public void GoClientless()
         {
-            if (Game.Clientless)
+            if (Session.Clientless)
                 return;
 
             if (!ClientlessManager.TryGoClientless())
@@ -241,15 +243,15 @@ namespace OasisReborn.Engine.Plugins.General
             EventManager.FireEvent("OnSwitchToClientless");
         }
 
-        public static async Task StartClientlessAsync()
+        public async Task StartClientlessAsync()
         {
             await Task.Run(async () =>
             {
-                if (Game.Clientless)
+                if (Session.Clientless)
                     return;
 
                 var started = false;
-                Game.Clientless = true;
+                Session.Clientless = true;
                 try
                 {
                     Log.StatusLang("StartingClientless");
@@ -262,26 +264,26 @@ namespace OasisReborn.Engine.Plugins.General
                         return;
                     }
 
-                    Game.Start();
+                    Session.Start();
                     started = true;
                 }
                 finally
                 {
                     if (!started)
                     {
-                        Game.Clientless = false;
+                        Session.Clientless = false;
                         EventManager.FireEvent("OnClientDisconnected");
                     }
                 }
             });
         }
 
-        public static async Task DisconnectAsync()
+        public async Task DisconnectAsync()
         {
             var proxy = Kernel.Proxy;
             await Task.Run(() =>
             {
-                Game.Clientless = false;
+                Session.Clientless = false;
                 AutoLogin.Pending = false;
                 EventManager.FireEvent("OnAutoLoginAborted");
                 EventManager.FireEvent("OnAutoReloginOngoing");
@@ -299,7 +301,7 @@ namespace OasisReborn.Engine.Plugins.General
             }
         }
 
-        public static void KillClient()
+        public void KillClient()
         {
             if (!IsClientless)
             {
